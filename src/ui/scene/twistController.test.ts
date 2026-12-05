@@ -1,0 +1,129 @@
+import { describe, expect, it, vi } from 'vitest'
+import { engine3x3, SOLVED_3x3 } from '../../core/cube/cube3'
+import type { Move } from '../../core/cube/types'
+import { createTwistController } from './twistController'
+
+const R: Move = { face: 'R', turn: '' }
+const U: Move = { face: 'U', turn: '' }
+const after = (...m: Move[]) => engine3x3.applyMoves(SOLVED_3x3, m)
+
+describe('createTwistController', () => {
+  it('starts idle on solved cube', () => {
+    const c = createTwistController()
+    expect(c.cube).toBe(SOLVED_3x3)
+    expect(c.phase).toBe('idle')
+    expect(c.queue).toEqual([])
+    expect(c.current).toBeNull()
+    expect(c.progress).toBe(0)
+  })
+  it('enqueue animates then lands after duration', () => {
+    const c = createTwistController()
+    c.enqueue([R])
+    expect(c.phase).toBe('animating')
+    expect(c.current).toEqual(R)
+    expect(c.queue).toEqual([R]) // in-flight move counts as queued
+    expect(c.cube).toBe(SOLVED_3x3)
+    c.tick(90)
+    expect(c.progress).toBeCloseTo(0.5)
+    expect(c.cube).toBe(SOLVED_3x3)
+    c.tick(100)
+    expect(c.cube).toBe(after(R))
+    expect(c.queue).toEqual([])
+    expect(c.phase).toBe('idle')
+    expect(c.current).toBeNull()
+    expect(c.progress).toBe(0)
+  })
+  it('custom durationMs', () => {
+    const c = createTwistController({ durationMs: 50 })
+    c.enqueue([R])
+    c.tick(50)
+    expect(c.cube).toBe(after(R))
+  })
+  it('reducedMotion applies instantly on tick(0)', () => {
+    const c = createTwistController({ reducedMotion: true })
+    c.enqueue([R, U])
+    expect(c.phase).toBe('idle')
+    c.tick(0)
+    expect(c.cube).toBe(after(R, U))
+    expect(c.queue).toEqual([])
+    expect(c.phase).toBe('idle')
+  })
+  it('animates queued moves in order, carrying leftover dt', () => {
+    const c = createTwistController()
+    c.enqueue([R, U])
+    c.tick(270)
+    expect(c.cube).toBe(after(R))
+    expect(c.phase).toBe('animating')
+    expect(c.queue).toEqual([U])
+    expect(c.progress).toBeCloseTo(0.5)
+    c.tick(90)
+    expect(c.cube).toBe(after(R, U))
+    expect(c.phase).toBe('idle')
+  })
+  it('large dt applies all moves without skipping', () => {
+    const c = createTwistController()
+    c.enqueue([R, U, R])
+    c.tick(100000)
+    expect(c.cube).toBe(after(R, U, R))
+    expect(c.phase).toBe('idle')
+    expect(c.progress).toBe(0)
+  })
+  it('enqueue while animating appends', () => {
+    const c = createTwistController()
+    c.enqueue([R])
+    c.tick(90)
+    c.enqueue([U])
+    expect(c.queue).toEqual([R, U])
+    c.tick(90)
+    expect(c.cube).toBe(after(R))
+    c.tick(180)
+    expect(c.cube).toBe(after(R, U))
+  })
+  it('enqueue empty is a no-op', () => {
+    const c = createTwistController()
+    c.enqueue([])
+    expect(c.phase).toBe('idle')
+  })
+  it('idle tick does not notify; negative dt ignored', () => {
+    const c = createTwistController()
+    const l = vi.fn()
+    c.subscribe(l)
+    c.tick(500)
+    expect(l).not.toHaveBeenCalled()
+    c.enqueue([R])
+    c.tick(-50)
+    expect(c.progress).toBe(0)
+  })
+  it('subscribe fires when move lands and on phase change; unsubscribe stops', () => {
+    const c = createTwistController()
+    const l = vi.fn()
+    const off = c.subscribe(l)
+    c.enqueue([R, U])
+    c.tick(90) // nothing changed
+    expect(l).not.toHaveBeenCalled()
+    c.tick(100) // R lands
+    expect(l).toHaveBeenCalledTimes(1)
+    off()
+    c.tick(500)
+    expect(c.cube).toBe(after(R, U))
+    expect(l).toHaveBeenCalledTimes(1)
+  })
+  it('reducedMotion notifies once per tick', () => {
+    const c = createTwistController({ reducedMotion: true })
+    const l = vi.fn()
+    c.subscribe(l)
+    c.enqueue([R, U])
+    c.tick(0)
+    expect(l).toHaveBeenCalledTimes(1)
+  })
+  it('returned queue is a copy', () => {
+    const c = createTwistController()
+    c.enqueue([R])
+    c.queue.pop()
+    expect(c.queue).toEqual([R])
+    const input = [U]
+    c.enqueue(input)
+    input.pop()
+    expect(c.queue).toEqual([R, U])
+  })
+})
