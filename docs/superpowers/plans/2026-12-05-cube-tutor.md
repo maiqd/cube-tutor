@@ -147,7 +147,7 @@ invertMove({face:'R',turn:'2'}) → {face:'R',turn:'2'}
   - `validate(state: CubeState): ValidationResult` — checks length, corner-permutation parity vs edge-permutation parity, corner twist ≡ 0 (mod 3), edge flip ≡ 0 (mod 2); friendly `reason` strings
   - Two deliberate departures from the spec's interface sketch, both to keep the plugin seam honest: `solved` is a property rather than a `solved()` method (the solved state is a constant, not a computation), and `validate` sits on the engine so a future cube type brings its own rules instead of the solver pipeline special-casing 3x3.
 
-- [ ] **Step 1: Write the failing tests**:
+- [x] **Step 1: Write the failing tests**:
 
 ```ts
 SOLVED_3x3.length === 54
@@ -165,15 +165,15 @@ validate(scramble()).ok === true
 validate("abc").ok === false
 ```
 
-- [ ] **Step 2: Run `npm test`** — Expected: FAIL.
+- [x] **Step 2: Run `npm test`** — Expected: FAIL.
 
-- [ ] **Step 3: Implement `cube3.ts`** — standard facelet model (U1..U9, R1..R9, F1..F9, D1..D9, L1..L9, B1..B9); each of the 6 faces has a precomputed facelet-index permutation; `applyMoves` permutes indices (`'2'` applies twice); `scramble` draws random moves from the 18, avoiding an immediate same-face repeat, redrawing if the result is solved.
+- [x] **Step 3: Implement `cube3.ts`** — standard facelet model (U1..U9, R1..R9, F1..F9, D1..D9, L1..L9, B1..B9); each of the 6 faces has a precomputed facelet-index permutation; `applyMoves` permutes indices (`'2'` applies twice); `scramble` draws random moves from the 18, avoiding an immediate same-face repeat, redrawing if the result is solved.
 
-- [ ] **Step 4: Implement `validate.ts`** — reconstruct corner/edge permutations and orientations from the facelets; edge orientation: an edge is oriented iff a W/Y sticker sits on a U or D facelet; corner orientation: index of the W/Y sticker among the corner's three facelets. Parity mismatch / nonzero twist sum / nonzero flip sum → `{ ok: false, reason }` with a human-readable reason (e.g. "two pieces are swapped — this cube can't be solved by turning").
+- [x] **Step 4: Implement `validate.ts`** — reconstruct corner/edge permutations and orientations from the facelets; edge orientation: an edge is oriented iff a W/Y sticker sits on a U or D facelet; corner orientation: index of the W/Y sticker among the corner's three facelets. Parity mismatch / nonzero twist sum / nonzero flip sum → `{ ok: false, reason }` with a human-readable reason (e.g. "two pieces are swapped — this cube can't be solved by turning").
 
-- [ ] **Step 5: Run `npm test`** — Expected: PASS.
+- [x] **Step 5: Run `npm test`** — Expected: PASS.
 
-- [ ] **Step 6: Commit** — `git add src/core && git commit -m "feat: 3x3 facelet engine with scramble and validation"`
+- [x] **Step 6: Commit** — `git add src/core && git commit -m "feat: 3x3 facelet engine with scramble and validation"`
 
 ---
 
