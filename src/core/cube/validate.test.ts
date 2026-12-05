@@ -16,23 +16,29 @@ describe('validate', () => {
   })
 
   it('rejects two swapped stickers of different colors', () => {
-    // U1 (index 0) <-> R1 (index 9)
-    expect(validate(swap(SOLVED_3x3, 0, 9)).ok).toBe(false)
-    // an edge sticker pair: U6 (5) <-> R2 (10) is a flipped edge
-    expect(validate(swap(SOLVED_3x3, 5, 10)).ok).toBe(false)
+    // U1 (index 0) <-> R1 (index 9): corner colors no longer form a real corner
+    const a = validate(swap(SOLVED_3x3, 0, 9))
+    expect(a.ok).toBe(false)
+    if (!a.ok) expect(a.reason).toMatch(/corner/i)
+    // U6 (5) <-> R2 (10): one edge flipped in place
+    const b = validate(swap(SOLVED_3x3, 5, 10))
+    expect(b.ok).toBe(false)
+    if (!b.ok) expect(b.reason).toMatch(/flipped/i)
   })
 
   it('rejects a single twisted corner', () => {
-    // URF corner facelets: U9=8, R1=9, F1=18 -> cycle
+    // URF corner facelets: U9=8, R1=9, F3=20 -> cycle in place
     const a = SOLVED_3x3.split('')
-    ;[a[8], a[9], a[18]] = [a[9], a[18], a[8]]
+    ;[a[8], a[9], a[20]] = [a[9], a[20], a[8]]
     const r = validate(a.join(''))
     expect(r.ok).toBe(false)
+    if (!r.ok) expect(r.reason).toMatch(/twisted/i)
   })
 
   it('rejects a single flipped edge', () => {
     const r = validate(swap(SOLVED_3x3, 7, 19))
     expect(r.ok).toBe(false)
+    if (!r.ok) expect(r.reason).toMatch(/flipped/i)
   })
 
   it('rejects two swapped edges (parity)', () => {
@@ -45,8 +51,14 @@ describe('validate', () => {
   })
 
   it('rejects wrong length and garbage', () => {
-    expect(validate('abc').ok).toBe(false)
-    expect(validate('x'.repeat(54)).ok).toBe(false)
-    expect(validate('').ok).toBe(false)
+    for (const [input, re] of [
+      ['abc', /54 stickers/],
+      ['', /54 stickers/],
+      ['x'.repeat(54), /exactly 9/],
+    ] as const) {
+      const r = validate(input)
+      expect(r.ok).toBe(false)
+      if (!r.ok) expect(r.reason).toMatch(re)
+    }
   })
 })
