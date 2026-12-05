@@ -496,7 +496,7 @@ stage ids deep-equal ['notation','cross','first-layer','second-layer','yellow-cr
 - Consumes: `beginnerCurriculum` (Task 8), progress store (Task 9), router (Task 12).
 - Produces: `/path` route — seven stage nodes in `order`, each showing title, goal, algorithm count, and status (`selectStageStatus`); `locked` nodes render with `aria-disabled="true"` and do not navigate; `done`/`in-progress` nodes link to `/learn/:stageId`.
 
-- [ ] **Step 1: Write the failing component tests** (mock the scene; drive the store with a `MemoryStorage` fake):
+- [x] **Step 1: Write the failing component tests** (mock the scene; drive the store with a `MemoryStorage` fake):
 
 ```tsx
 // renders 7 stage titles in order
@@ -505,13 +505,13 @@ stage ids deep-equal ['notation','cross','first-layer','second-layer','yellow-cr
 // algorithm count shown per node
 ```
 
-- [ ] **Step 2: Run `npm test`** — Expected: FAIL.
+- [x] **Step 2: Run `npm test`** — Expected: FAIL.
 
-- [ ] **Step 3: Implement `Path.tsx`**.
+- [x] **Step 3: Implement `Path.tsx`**.
 
-- [ ] **Step 4: Run `npm test`** — Expected: PASS.
+- [x] **Step 4: Run `npm test`** — Expected: PASS.
 
-- [ ] **Step 5: Commit** — `git add src/ui && git commit -m "feat: learning path screen"`
+- [x] **Step 5: Commit** — `git add src/ui && git commit -m "feat: learning path screen"`
 
 ---
 
