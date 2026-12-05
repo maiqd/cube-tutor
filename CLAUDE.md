@@ -1,0 +1,61 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Current state
+
+This repo is **docs-only** — there is no source code yet. Two documents are the whole project:
+
+- `docs/superpowers/specs/2026-12-05-cube-tutor-design.md` — the design: intent, goals / non-goals / anti-goals, product design, and the architecture decisions already made *with their reasoning*. Read this before changing anything structural; it records why each option was rejected.
+- `docs/superpowers/plans/2026-12-05-cube-tutor.md` — the v1 implementation plan: 18 tasks, each listing files, the interfaces produced/consumed, and TDD steps.
+
+The plan is the work queue. To execute it, use the `superpowers:subagent-driven-development` (recommended) or `superpowers:executing-plans` skill — the plan requires it. Tasks track progress with `- [ ]` checkboxes: check them off as you go, and commit at the end of every task using the commit message the task specifies. New specs/plans go in those same `docs/superpowers/` subdirectories.
+
+## Commands
+
+Nothing is runnable until Task 1 scaffolds the Vite app. Once it exists:
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | dev server at `http://localhost:5173/cube-tutor/` (note the base path) |
+| `npm test` | vitest — core unit + property tests |
+| `npx vitest run <path> -t "<name>"` | a single test file / single test |
+| `npm run test:e2e` | Playwright (chromium) specs in `e2e/` |
+| `npm run build` | production build to `dist/` |
+
+Node 22 / npm 11. The plan defines no lint step; the Vite template ships an eslint config but it is not wired into any script.
+
+## Architecture
+
+**The core/UI split is the load-bearing constraint.** `src/core/**` is pure TypeScript and imports nothing from React, the DOM, or zustand. `src/ui/**` is React and consumes the core. The core owns all cube and solving logic; the renderer consumes `CubeState` and never owns logic. This boundary is held by discipline, not by a linter rule.
+
+**Plugin model.** Everything beyond 3x3/beginner is a plugin behind a stable interface, registered in `src/core/registry.ts` (`cubeTypes` and `methods` maps). Three interfaces: `CubeEngine` (one per cube type), `SolveStrategy` (one per solving method), `CurriculumModule` (one per method — data-driven stages/lessons/algorithms). v1 registers exactly one cube type (`3x3`) and one method (`beginner`). Adding 2x2 or CFOP means implementing an interface and registering it — never special-casing inside existing code.
+
+**`CubeState` is the currency.** A 54-character facelet string: 9 per face in the order U R F D L B, row-major as seen from that face. It is the only thing passed between the engine, the solver, the 3D scene, and the progress store.
+
+**Solver pipeline.** `runPipeline` validates the state first (invalid → `{ solved: false, error }`, no steps), then runs allowed stages in order, applying each stage's moves to a working state and accumulating `SolutionStep`s. A `StageSolver.solve()` returning `null` means "cannot/should not solve from here" and stops the pipeline, keeping prior steps. `allowedStages` restricts solving to what the learner has actually learned.
+
+## Conventions that are easy to get wrong
+
+- **White on the bottom.** The solved cube has D white and U yellow. Solver stages and lessons both assume this; the cube is never flipped.
+- **HTM notation, uppercase faces only.** `parseNotation` accepts `U D L R F B` with optional `'` or `2`. Input layers normalize case *before* calling it. Invalid tokens throw `NotationError`.
+- **localStorage key `cube-tutor/progress/v1`.** The app must work when storage is unavailable — in-memory fallback, no crash.
+- **Vite `base: '/cube-tutor/'` plus hash routing.** Both are required for deep links to survive on GitHub Pages.
+- **Stage status is all-or-nothing.** A stage is `done` only when *every* lesson in it is complete; stage N stays `locked` until N-1 is `done`.
+
+## Acceptance invariants
+
+The plan pins these five behaviors with specific tasks; a change that breaks one is a regression even if tests elsewhere pass:
+
+1. An impossible cube state (e.g. two stickers swapped) in Practice → a friendly "this cube can't be solved by turning" message, never a crash or a garbage walkthrough.
+2. A typo'd or empty scramble → an inline parse error or disabled Solve button, never a crash.
+3. A partially-learned user hitting "Solve it" → a partial solution covering exactly the learned stages plus a celebration, never a full spoiler and never an error.
+4. A refresh or deep link on a hash route → the right screen loads, never a 404.
+5. `prefers-reduced-motion` → animations suppressed and the app fully usable.
+
+Also from the spec's anti-goals: visual polish must never obscure learning clarity (every animation exists to teach), and the app must not become a pure calculator — a raw ~20-move optimal solution is demoralizing for a learner.
+
+## Gates that need the owner
+
+- **Task 17:** produce 2–3 visual-direction mockups in `docs/mockups/`, then **pause and present them** before implementing. The owner reacts to mockups before the look locks in.
+- **Task 18:** flipping `maiqd/cube-tutor` from private to public is the owner's decision. Get an explicit go-ahead before running `gh repo edit`.
