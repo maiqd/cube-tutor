@@ -1,19 +1,28 @@
-import { useState } from 'react'
-import { CubeScene } from './ui/scene/CubeScene'
-import { prefersReducedMotion } from './ui/scene/reducedMotion'
-import { createTwistController } from './ui/scene/twistController'
+import { createHashRouter, RouterProvider, type RouteObject } from 'react-router-dom'
+import { Layout, LessonPlaceholder } from './ui/Layout'
+import { Home } from './ui/screens/Home'
+import { NotFound } from './ui/screens/NotFound'
+import { Placeholder } from './ui/screens/Placeholder'
+
+export const routes: RouteObject[] = [
+  {
+    element: <Layout />,
+    children: [
+      { path: '/', element: <Home /> },
+      { path: '/path', element: <Placeholder title="Learning path" /> },
+      { path: '/learn/:stageId', element: <LessonPlaceholder /> },
+      { path: '/practice', element: <Placeholder title="Practice" /> },
+      { path: '/library', element: <Placeholder title="Algorithm library" /> },
+      { path: '*', element: <NotFound /> },
+    ],
+  },
+]
+
+// Hash routing + vite base '/cube-tutor/' keep deep links working on GitHub Pages.
+const router = createHashRouter(routes)
 
 function App() {
-  // prefers-reduced-motion is read once, when the controller is created.
-  const [controller] = useState(() => createTwistController({ reducedMotion: prefersReducedMotion() }))
-  return (
-    <main>
-      <h1>Cube Tutor</h1>
-      <div style={{ height: '70vh' }}>
-        <CubeScene controller={controller} />
-      </div>
-    </main>
-  )
+  return <RouterProvider router={router} />
 }
 
 export default App
