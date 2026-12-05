@@ -467,7 +467,7 @@ stage ids deep-equal ['notation','cross','first-layer','second-layer','yellow-cr
   - `src/ui/theme.ts` — CSS custom properties (colors, typography, spacing) exported as a class/string; screens consume it so Task 17 can restyle without touching screen logic.
   - Home: hero `<CubeScene autoRotate />`, primary CTA "Learn the 3x3" → `/path` (or "Continue" when progress exists), cube-type picker: 3x3 enabled; 2x2 / 4x4 / Pyraminx disabled with a "soon" badge.
 
-- [ ] **Step 1: `npm i react-router-dom`**, then write the failing E2E test `e2e/app.spec.ts`:
+- [x] **Step 1: `npm i react-router-dom`**, then write the failing E2E test `e2e/app.spec.ts`:
 
 ```ts
 // / → heading "Cube Tutor" + CTA visible; clicking CTA → URL ends with #/path
@@ -476,13 +476,13 @@ stage ids deep-equal ['notation','cross','first-layer','second-layer','yellow-cr
 // with PROGRESS_KEY holding completed lessons, the CTA label matches /continue/i
 ```
 
-- [ ] **Step 2: Run `npm run test:e2e`** — Expected: FAIL.
+- [x] **Step 2: Run `npm run test:e2e`** — Expected: FAIL.
 
-- [ ] **Step 3: Implement** the hash router + `theme.ts` + `Home.tsx`; update `App.tsx`.
+- [x] **Step 3: Implement** the hash router + `theme.ts` + `Home.tsx`; update `App.tsx`.
 
-- [ ] **Step 4: Run `npm run test:e2e`** — Expected: PASS (existing scene spec still passes).
+- [x] **Step 4: Run `npm run test:e2e`** — Expected: PASS (existing scene spec still passes).
 
-- [ ] **Step 5: Commit** — `git add -A && git commit -m "feat: app shell, hash routing, and home screen"`
+- [x] **Step 5: Commit** — `git add -A && git commit -m "feat: app shell, hash routing, and home screen"`
 
 ---
 
