@@ -365,7 +365,7 @@ stage ids deep-equal ['notation','cross','first-layer','second-layer','yellow-cr
   - `selectLearnedStageIds(data: ProgressData, curriculum: CurriculumModule): string[]` — a stage is learned when ALL its lessons are in `completedLessons`.
   - `selectStageStatus(data: ProgressData, curriculum: CurriculumModule, stageId: string): 'locked' | 'in-progress' | 'done'` — checked in order: all of the stage's lessons complete → `'done'`; any earlier stage not `'done'` → `'locked'`; else → `'in-progress'`. Stage 0 has no earlier stage, so it is never locked.
 
-- [ ] **Step 1: Write the failing tests** — with a `MemoryStorage` fake:
+- [x] **Step 1: Write the failing tests** — with a `MemoryStorage` fake:
 
 ```ts
 // completeLesson('l1') → state.completedLessons includes 'l1' && storage[PROGRESS_KEY] written
@@ -376,13 +376,13 @@ stage ids deep-equal ['notation','cross','first-layer','second-layer','yellow-cr
 // storage unavailable (pass undefined, no globalThis.localStorage) → in-memory fallback, no crash
 ```
 
-- [ ] **Step 2: Run `npm test`** — Expected: FAIL.
+- [x] **Step 2: Run `npm test`** — Expected: FAIL.
 
-- [ ] **Step 3: Implement** with `create` from `zustand/vanilla`.
+- [x] **Step 3: Implement** with `create` from `zustand/vanilla`.
 
-- [ ] **Step 4: Run `npm test`** — Expected: PASS.
+- [x] **Step 4: Run `npm test`** — Expected: PASS.
 
-- [ ] **Step 5: Commit** — `git add src/ui && git commit -m "feat: progress store with localStorage persistence"`
+- [x] **Step 5: Commit** — `git add src/ui && git commit -m "feat: progress store with localStorage persistence"`
 
 ---
 
