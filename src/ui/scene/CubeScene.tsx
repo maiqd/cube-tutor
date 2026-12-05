@@ -1,0 +1,102 @@
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Canvas, useFrame } from '@react-three/fiber'
+import { OrbitControls } from '@react-three/drei'
+import type { CubeState, Move } from '../../core/cube/types'
+import { CubeMesh } from './CubeMesh'
+import { MoveKeyBuffer } from './inputMap'
+import { prefersReducedMotion } from './reducedMotion'
+import type { TwistController } from './twistController'
+
+declare global {
+  interface Window {
+    /** Test/debug hook (e2e drives the cube through this). */
+    __cubeTutor?: { readonly cube: CubeState; enqueue(moves: Move[]): void }
+  }
+}
+
+/** The only clock: ticks unconditionally every frame (reduced-motion queues apply on the next tick). */
+function Ticker({ controller }: { controller: TwistController }) {
+  useFrame((_, delta) => controller.tick(delta * 1000), -1)
+  return null
+}
+
+/** Calls onReady once, after the first frame has rendered (meshes are then raycastable). */
+function FirstFrame({ onReady }: { onReady: () => void }) {
+  const done = useRef(false)
+  useFrame(() => {
+    if (done.current) return
+    done.current = true
+    // Runs before this frame's render; defer one more frame so matrices are rendered/updated.
+    requestAnimationFrame(onReady)
+  })
+  return null
+}
+
+const MODIFIER_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'AltGraph'])
+
+function isTextTarget(t: EventTarget | null): boolean {
+  if (!(t instanceof HTMLElement)) return false
+  return t.isContentEditable || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT'
+}
+
+interface Props {
+  controller: TwistController
+  /** Slowly orbit the camera (Home hero). Suppressed under prefers-reduced-motion. */
+  autoRotate?: boolean
+}
+
+export function CubeScene({ controller, autoRotate = false }: Props) {
+  const cube = useSyncExternalStore(controller.subscribe, () => controller.cube)
+  const [ready, setReady] = useState(false)
+
+  // Global keyboard: letters (+ ' or 2) → MoveKeyBuffer → controller.
+  useEffect(() => {
+    const buffer = new MoveKeyBuffer()
+    const send = (moves: Move[]) => {
+      if (moves.length > 0) controller.enqueue(moves)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
+      if (MODIFIER_KEYS.has(e.key) || isTextTarget(e.target)) return
+      send(buffer.push(e.key))
+    }
+    const onBlur = () => send(buffer.flush())
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('blur', onBlur)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('blur', onBlur)
+      send(buffer.flush())
+    }
+  }, [controller])
+
+  useEffect(() => {
+    const hook = {
+      get cube() {
+        return controller.cube
+      },
+      enqueue: (moves: Move[]) => controller.enqueue(moves),
+    }
+    window.__cubeTutor = hook
+    return () => {
+      if (window.__cubeTutor === hook) delete window.__cubeTutor
+    }
+  }, [controller])
+
+  // Read once at mount; live changes to the OS setting are not tracked (documented in Task 11 report).
+  const spin = autoRotate && !prefersReducedMotion()
+
+  return (
+    <div className="cube-scene" data-scene-ready={ready || undefined} style={{ width: '100%', height: '100%', minHeight: 320, touchAction: 'none' }}>
+      <Canvas camera={{ position: [4.2, 3.6, 5.4], fov: 40 }} dpr={[1, 2]}>
+        <ambientLight intensity={1.4} />
+        <directionalLight position={[5, 8, 6]} intensity={1.6} />
+        <directionalLight position={[-6, -4, -5]} intensity={0.6} />
+        <Ticker controller={controller} />
+        <FirstFrame onReady={() => setReady(true)} />
+        <CubeMesh controller={controller} cube={cube} />
+        <OrbitControls makeDefault enablePan={false} enableZoom={false} autoRotate={spin} autoRotateSpeed={1} />
+      </Canvas>
+    </div>
+  )
+}
