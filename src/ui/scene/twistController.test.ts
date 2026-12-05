@@ -16,6 +16,22 @@ describe('createTwistController', () => {
     expect(c.current).toBeNull()
     expect(c.progress).toBe(0)
   })
+  it('initial option starts from the given cube (no reset API: a new controller is the reset)', () => {
+    const start = after(R, U)
+    const c = createTwistController({ initial: start })
+    expect(c.cube).toBe(start)
+    expect(c.phase).toBe('idle')
+    expect(c.queue).toEqual([])
+    c.enqueue([{ face: 'U', turn: "'" }, { face: 'R', turn: "'" }])
+    c.tick(1e6)
+    expect(c.cube).toBe(SOLVED_3x3)
+  })
+  it('initial option with reducedMotion applies on top of the initial cube', () => {
+    const c = createTwistController({ initial: after(R), reducedMotion: true })
+    c.enqueue([U])
+    c.tick(0)
+    expect(c.cube).toBe(after(R, U))
+  })
   it('enqueue animates then lands after duration', () => {
     const c = createTwistController()
     c.enqueue([R])

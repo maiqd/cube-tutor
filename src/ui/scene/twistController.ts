@@ -4,6 +4,8 @@ import type { CubeState, Move } from '../../core/cube/types'
 export interface TwistControllerOptions {
   durationMs?: number
   reducedMotion?: boolean
+  /** Starting cube (default: solved). There is no reset API: create a new controller to reset. */
+  initial?: CubeState
 }
 
 export interface TwistController {
@@ -31,7 +33,7 @@ export interface TwistController {
 export function createTwistController(opts: TwistControllerOptions = {}): TwistController {
   const durationMs = opts.durationMs ?? 180
   const reduced = opts.reducedMotion ?? false
-  let cube: CubeState = SOLVED_3x3
+  let cube: CubeState = opts.initial ?? SOLVED_3x3
   let pending: Move[] = []
   let elapsed = 0
   let phase: 'idle' | 'animating' = 'idle'

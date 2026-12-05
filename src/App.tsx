@@ -5,6 +5,7 @@ import { Lesson } from './ui/screens/Lesson'
 import { NotFound } from './ui/screens/NotFound'
 import { Path } from './ui/screens/Path'
 import { Placeholder } from './ui/screens/Placeholder'
+import { Practice } from './ui/screens/Practice'
 
 export const routes: RouteObject[] = [
   {
@@ -13,7 +14,7 @@ export const routes: RouteObject[] = [
       { path: '/', element: <Home /> },
       { path: '/path', element: <Path /> },
       { path: '/learn/:stageId', element: <Lesson /> },
-      { path: '/practice', element: <Placeholder title="Practice" /> },
+      { path: '/practice', element: <Practice /> },
       { path: '/library', element: <Placeholder title="Algorithm library" /> },
       { path: '*', element: <NotFound /> },
     ],
