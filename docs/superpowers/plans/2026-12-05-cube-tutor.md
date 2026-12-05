@@ -527,7 +527,7 @@ stage ids deep-equal ['notation','cross','first-layer','second-layer','yellow-cr
   - `src/ui/lesson/tryIt.ts`: `expectedStateAfter(algorithm: Algorithm, from: CubeState): CubeState` (= `engine3x3.applyMoves(from, algorithm.moves)`); `checkTryIt(from: CubeState, algorithm: Algorithm): boolean` — compares the learner's resulting state to `expectedStateAfter` (state equality, so any equivalent sequence passes).
   - `/learn/:stageId` screen: the stage's lessons with prev/next; algorithm notation shown move-by-move with the current move highlighted during playback (driven by the controller); **Play** animates the algorithm on the `CubeScene`; **Try it** panel: resets the cube to `SOLVED_3x3`, collects the learner's moves through the scene input, and when the queue drains checks `checkTryIt` — success calls `completeLesson(lessonId)` + shows an encouraging message; failure shows a retry hint. Unit tests mock `CubeScene` with a stub component.
 
-- [ ] **Step 1: Write the failing tests**:
+- [x] **Step 1: Write the failing tests**:
 
 ```ts
 // tryIt: expectedStateAfter(SOLVED, rightHook) === applyMoves(SOLVED, parseNotation("R U R' U'"))
@@ -536,13 +536,13 @@ stage ids deep-equal ['notation','cross','first-layer','second-layer','yellow-cr
 // Lesson component: notation renders; Play enqueues the algorithm; Try-it success → completeLesson called; failure → retry hint visible
 ```
 
-- [ ] **Step 2: Run `npm test`** — Expected: FAIL.
+- [x] **Step 2: Run `npm test`** — Expected: FAIL.
 
-- [ ] **Step 3: Implement** `tryIt.ts` + `Lesson.tsx`.
+- [x] **Step 3: Implement** `tryIt.ts` + `Lesson.tsx`.
 
-- [ ] **Step 4: Run `npm test`** — Expected: PASS.
+- [x] **Step 4: Run `npm test`** — Expected: PASS.
 
-- [ ] **Step 5: Commit** — `git add src/ui && git commit -m "feat: lesson screen with Try-it challenges"`
+- [x] **Step 5: Commit** — `git add src/ui && git commit -m "feat: lesson screen with Try-it challenges"`
 
 ---
 
