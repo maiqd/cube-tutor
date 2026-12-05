@@ -23,7 +23,7 @@ Nothing is runnable until Task 1 scaffolds the Vite app. Once it exists:
 | `npm run test:e2e` | Playwright (chromium) specs in `e2e/` |
 | `npm run build` | production build to `dist/` |
 
-Node 22 / npm 11. The plan defines no lint step; the Vite template ships an eslint config but it is not wired into any script.
+Node 22 / npm 11. The plan defines no lint step; create-vite 9 ships an **oxlint** config (`.oxlintrc.json`, `lint` script) that is not wired into any test or build step.
 
 ## Architecture
 

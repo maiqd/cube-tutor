@@ -42,7 +42,7 @@
 - Consumes: nothing (first task).
 - Produces: a running Vite + React + TS app with vitest configured (`npm test`), dependencies installed, `base: '/cube-tutor/'` set. Later tasks build on `npm run dev`, `npm test`, `npm run build`.
 
-- [ ] **Step 1: Scaffold Vite react-ts into the repo** (non-interactive; scaffold into a temp dir because the repo root already has files):
+- [x] **Step 1: Scaffold Vite react-ts into the repo** (non-interactive; scaffold into a temp dir because the repo root already has files):
 
 ```bash
 tmp=$(mktemp -d) && npm create vite@latest "$tmp/scaffold" -- --template react-ts && cp README.md "$tmp/README.keep" && cp -R "$tmp/scaffold/." /Users/datmai/Code/cube-tutor/ && cp "$tmp/README.keep" README.md && rm -rf "$tmp"
@@ -50,7 +50,9 @@ tmp=$(mktemp -d) && npm create vite@latest "$tmp/scaffold" -- --template react-t
 
 Expected: `package.json`, `vite.config.ts`, `index.html`, `src/` present; `.git` and the existing `README.md` untouched (the scaffold ships its own README — the `cp` back is what stops it clobbering ours).
 
-- [ ] **Step 2: Install dependencies**
+> **Deviation (as implemented, Task 1):** with create-vite@9.4.0 the command above mis-resolves the target path relative to cwd; the implementer scaffolded to a verified temp path, copied, and restored `README.md` — final state identical. Also merge the scaffold's `.gitignore` with the repo's existing `.superpowers/` entry rather than letting it clobber.
+
+- [x] **Step 2: Install dependencies**
 
 ```bash
 npm install
@@ -58,9 +60,9 @@ npm install three @react-three/fiber @react-three/drei zustand framer-motion
 npm install -D vitest @testing-library/react @testing-library/jest-dom jsdom @types/three
 ```
 
-- [ ] **Step 3: Configure tooling** — in `vite.config.ts`: add `/// <reference types="vitest" />`, set `base: '/cube-tutor/'`, and add a `test` block: `{ environment: 'jsdom', globals: true, setupFiles: ['./src/test-setup.ts'] }`. Create `src/test-setup.ts` containing `import '@testing-library/jest-dom/vitest';`. Add `"types": ["vitest/globals"]` to the app tsconfig compilerOptions. Add npm scripts: `"test": "vitest run"`, `"test:e2e": "playwright test"`.
+- [x] **Step 3: Configure tooling** — in `vite.config.ts`: use `defineConfig` from `vitest/config` (the older `/// <reference types="vitest" />` style no longer types the `test` block under vitest 5 — it fails `tsc -b` with TS2769), set `base: '/cube-tutor/'`, and add a `test` block: `{ environment: 'jsdom', globals: true, setupFiles: ['./src/test-setup.ts'] }`. Create `src/test-setup.ts` containing `import '@testing-library/jest-dom/vitest';`. Add `"vitest/globals"` to the app tsconfig compilerOptions `types` array (keep `vite/client`). Add npm scripts: `"test": "vitest run"`, `"test:e2e": "playwright test"`.
 
-- [ ] **Step 4: Write the failing smoke test** — `src/App.test.tsx`:
+- [x] **Step 4: Write the failing smoke test** — `src/App.test.tsx`:
 
 ```tsx
 import { render, screen } from '@testing-library/react';
@@ -72,13 +74,13 @@ test('app renders the title', () => {
 });
 ```
 
-- [ ] **Step 5: Run `npm test`** — Expected: FAIL (placeholder App has no heading).
+- [x] **Step 5: Run `npm test`** — Expected: FAIL (placeholder App has no heading).
 
-- [ ] **Step 6: Implement minimal `src/App.tsx`** — render `<main><h1>Cube Tutor</h1></main>` (placeholder; real screens come in Tasks 12–16). Delete the scaffold's `src/App.css` usage.
+- [x] **Step 6: Implement minimal `src/App.tsx`** — render `<main><h1>Cube Tutor</h1></main>` (placeholder; real screens come in Tasks 12–16). Delete the scaffold's `src/App.css` usage.
 
-- [ ] **Step 7: Run `npm test` and `npm run build`** — Expected: PASS; build succeeds.
+- [x] **Step 7: Run `npm test` and `npm run build`** — Expected: PASS; build succeeds.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add -A && git commit -m "chore: scaffold Vite + React + TS + R3F + vitest"
