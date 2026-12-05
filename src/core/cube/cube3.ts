@@ -4,7 +4,7 @@ import { validate } from './validate'
 /** Solved cube, white on the bottom: U=yellow R=orange F=green D=white L=red B=blue (physically valid). */
 export const SOLVED_3x3: CubeState = 'Y'.repeat(9) + 'O'.repeat(9) + 'G'.repeat(9) + 'W'.repeat(9) + 'R'.repeat(9) + 'B'.repeat(9)
 
-type Vec = [number, number, number]
+export type Vec = [number, number, number]
 
 const FACE_ORDER: Face[] = ['U', 'R', 'F', 'D', 'L', 'B']
 
@@ -29,9 +29,10 @@ function position(face: Face, row: number, col: number): Vec {
   }
 }
 
-interface Facelet { pos: Vec; normal: Vec }
+/** Geometry of each of the 54 facelets (cube coordinates); solvers derive pieces from this. */
+export interface Facelet { pos: Vec; normal: Vec }
 
-const FACELETS: Facelet[] = FACE_ORDER.flatMap((face) =>
+export const FACELETS: Facelet[] = FACE_ORDER.flatMap((face) =>
   Array.from({ length: 9 }, (_, i) => ({
     pos: position(face, Math.floor(i / 3), i % 3),
     normal: NORMAL[face],
