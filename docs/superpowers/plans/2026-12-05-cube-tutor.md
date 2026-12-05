@@ -193,7 +193,7 @@ validate("abc").ok === false
   - `interface SolveStrategy { readonly methodId: string; solve(state: CubeState, opts?: SolveOptions): Solution }`
   - `runPipeline(state: CubeState, stages: StageSolver[], allowedStages: string[] | undefined, engine: CubeEngine): Solution` — validates first through `engine.validate(state)` (fail → `{ solved: false, steps: [], solvedStages: 0, error: reason }`); then runs stages in order that are allowed, applying each stage's moves to the working state via the engine and accumulating steps; `solvedStages` = stages run; `solved` = `engine.isSolved(final)`; a stage returning `null` stops the pipeline, keeping prior steps.
 
-- [ ] **Step 1: Write the failing tests** — with two fake stage solvers `a` and `b` (fixed move lists):
+- [x] **Step 1: Write the failing tests** — with two fake stage solvers `a` and `b` (fixed move lists):
 
 ```ts
 runPipeline(scrambled, [a, b], undefined, engine) → steps.length === 2 && solvedStages === 2
@@ -203,13 +203,13 @@ runPipeline(scrambled, [a, b], ['a'], engine) → steps.length === 1 && solvedSt
 runPipeline(invalidState, [a], undefined, engine) → error set && steps === [] && solvedStages === 0
 ```
 
-- [ ] **Step 2: Run `npm test`** — Expected: FAIL.
+- [x] **Step 2: Run `npm test`** — Expected: FAIL.
 
-- [ ] **Step 3: Implement `pipeline.ts`** per the contract above.
+- [x] **Step 3: Implement `pipeline.ts`** per the contract above.
 
-- [ ] **Step 4: Run `npm test`** — Expected: PASS.
+- [x] **Step 4: Run `npm test`** — Expected: PASS.
 
-- [ ] **Step 5: Commit** — `git add src/core && git commit -m "feat: solver contracts and stage pipeline"`
+- [x] **Step 5: Commit** — `git add src/core && git commit -m "feat: solver contracts and stage pipeline"`
 
 ---
 
