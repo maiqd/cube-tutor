@@ -115,7 +115,7 @@ lessons and solver both assume it.
 | 3 | Second-layer edges | Inserting middle edges | `U R U' R' U' F' U F`, `U' F' U F U R U' R'` |
 | 4 | The yellow cross | Edge orientation cases (dot / L / line) | `F R U R' U' F'` |
 | 5 | Orient last corners | Yellow stickers up (sune family) | `R U R' U R U2 R'` (+ mirror) |
-| 6 | Permute last corners | Placing the last corners | `U R U' L' U R' U' L` |
+| 6 | Permute last corners | Placing the last corners | `R' F R' B2 R F' R' B2 R2` *(corrected, see note)* |
 
 ≈ 7 distinct algorithms — genuinely enough to solve any scrambled 3x3 in real
 life. Stage completion = all lessons read + Try-it challenges passed. Later
@@ -231,6 +231,10 @@ Nothing important is left for the owner. Minor calls settled:
   the sune family alters orientation *and* permutation, while
   `U R U' L' U R' U' L` is a pure corner 3-cycle that preserves orientation,
   so this is the only order that works with this algorithm set. *(Verified.)*
+- **Correction (Task 7, 2026-12-06)**: engine verification showed `U R U' L' U R' U' L` twists the corners it
+  moves (it is not orientation-preserving), and the mirror sune must be `L' U' L U' L' U2 L`. Stage 6 therefore
+  teaches the orientation-preserving A-perm `R' F R' B2 R F' R' B2 R2`, and the stage also places the top edges
+  (via the sune family already taught). Orient-before-permute order stands.
 - **Pages routing**: client-side router with basename `/cube-tutor/`; hash
   routing or a `404.html` fallback so deep links survive on GitHub Pages.
   *(Builder's call.)*

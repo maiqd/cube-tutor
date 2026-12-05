@@ -282,12 +282,12 @@ after applying crossSolver then firstLayerSolver moves: isFirstLayerSolved === t
 - Produces (used by Tasks 8, 15):
   - `yellowCrossSolver: StageSolver` (id `'yellow-cross'`) — cases dot / L / line / cross → moves built from algorithmRef `'yellow-cross'` (`F R U R' U' F'`) plus setup turns; must not disturb the first two layers.
   - `orientCornersSolver: StageSolver` (id `'orient-corners'`) — cases all-up / line / L / dot using the sune family, algorithmRef `'sune'` or `'sune-mirror'`.
-  - `permuteCornersSolver: StageSolver` (id `'permute-corners'`) — pure corner 3-cycle, algorithmRef `'corner-cycle'` (`U R U' L' U R' U' L`); test asserts it preserves corner orientation.
+  - `permuteCornersSolver: StageSolver` (id `'permute-corners'`) — pure corner 3-cycle, algorithmRef `'corner-cycle'` (as built: A-perm `R' F R' B2 R F' R' B2 R2`, not `U R U' L' U R' U' L` which twists corners; the stage also places top edges); test asserts it preserves corner orientation.
   - `beginnerSolver: SolveStrategy` — `methodId: 'beginner'`; assembles `[crossSolver, firstLayerSolver, secondLayerSolver, yellowCrossSolver, orientCornersSolver, permuteCornersSolver]` through `runPipeline`.
 
-- [ ] **Step 1: De-risk the yellow-cross algorithm** — write a test FIRST: build an F2L-solved state (apply cross + first-layer + second-layer solvers to a scramble), then apply `parseNotation("F R U R' U' F'")` and assert the first two layers are unchanged. If it fails, choose an F2L-preserving variant for the yellow-cross stage before building case tables — the end-to-end property test below is the final guard.
+- [x] **Step 1: De-risk the yellow-cross algorithm** — write a test FIRST: build an F2L-solved state (apply cross + first-layer + second-layer solvers to a scramble), then apply `parseNotation("F R U R' U' F'")` and assert the first two layers are unchanged. If it fails, choose an F2L-preserving variant for the yellow-cross stage before building case tables — the end-to-end property test below is the final guard.
 
-- [ ] **Step 2: Write the failing end-to-end tests** — `src/core/solver/beginner.test.ts`:
+- [x] **Step 2: Write the failing end-to-end tests** — `src/core/solver/beginner.test.ts`:
 
 ```ts
 // over 100 random scrambles:
@@ -300,13 +300,13 @@ after applying crossSolver then firstLayerSolver moves: isFirstLayerSolved === t
 // invalid: beginnerSolver.solve(stateWithTwoStickersSwapped) → error set && steps === []
 ```
 
-- [ ] **Step 3: Run `npm test`** — Expected: de-risk test may FAIL (see Step 1); end-to-end tests FAIL.
+- [x] **Step 3: Run `npm test`** — Expected: de-risk test may FAIL (see Step 1); end-to-end tests FAIL.
 
-- [ ] **Step 4: Implement** the three last-layer stage solvers + `beginner.ts` assembly. If Step 1 failed, the yellow-cross stage uses the preserving variant chosen there.
+- [x] **Step 4: Implement** the three last-layer stage solvers + `beginner.ts` assembly. If Step 1 failed, the yellow-cross stage uses the preserving variant chosen there.
 
-- [ ] **Step 5: Run `npm test`** — Expected: PASS (all, including property tests).
+- [x] **Step 5: Run `npm test`** — Expected: PASS (all, including property tests).
 
-- [ ] **Step 6: Commit** — `git add src/core && git commit -m "feat: last-layer solver stages and beginner method assembly"`
+- [x] **Step 6: Commit** — `git add src/core && git commit -m "feat: last-layer solver stages and beginner method assembly"`
 
 ---
 
@@ -323,7 +323,7 @@ after applying crossSolver then firstLayerSolver moves: isFirstLayerSolved === t
   - `interface Lesson { id: string; title: string; body: string; algorithmRefs: string[]; challengeAlgorithmId?: string }`
   - `interface Stage { id: string; title: string; goal: string; order: number; lessons: Lesson[]; algorithms: Algorithm[] }`
   - `interface CurriculumModule { methodId: string; stages: Stage[] }`
-  - `beginnerCurriculum: CurriculumModule` — stage ids in order: `'notation'`, `'cross'`, `'first-layer'`, `'second-layer'`, `'yellow-cross'`, `'orient-corners'`, `'permute-corners'`. Algorithm ids + notation: `'right-hook'` = `R U R' U'`; `'second-layer-right'` = `U R U' R' U' F' U F`; `'second-layer-left'` = `U' F' U F U R U' R'`; `'yellow-cross'` = `F R U R' U' F'`; `'sune'` = `R U R' U R U2 R'`; `'sune-mirror'` = `L' U' L U L' U2 L'`; `'corner-cycle'` = `U R U' L' U R' U' L`. Lessons with `challengeAlgorithmId` for every algorithm-teaching lesson (stages 2–6); `'notation'` stage has `algorithms: []`. Lesson `body` copy is drafted here (short, encouraging, beginner-friendly) — owner reviews later.
+  - `beginnerCurriculum: CurriculumModule` — stage ids in order: `'notation'`, `'cross'`, `'first-layer'`, `'second-layer'`, `'yellow-cross'`, `'orient-corners'`, `'permute-corners'`. Algorithm ids + notation: `'right-hook'` = `R U R' U'`; `'second-layer-right'` = `U R U' R' U' F' U F`; `'second-layer-left'` = `U' F' U F U R U' R'`; `'yellow-cross'` = `F R U R' U' F'`; `'sune'` = `R U R' U R U2 R'`; `'sune-mirror'` = `L' U' L U' L' U2 L`; `'corner-cycle'` = `R' F R' B2 R F' R' B2 R2` (orientation-preserving A-perm; the originally planned `U R U' L' U R' U' L` twists corners — verified in Task 7). The permute-corners lesson copy must also explain that the last stage places the top edges, using the already-taught sune family (Task 7 solver does this inside the same stage). Lessons with `challengeAlgorithmId` for every algorithm-teaching lesson (stages 2–6); `'notation'` stage has `algorithms: []`. Lesson `body` copy is drafted here (short, encouraging, beginner-friendly) — owner reviews later.
   - `src/core/registry.ts`: `cubeTypes: Map<string, CubeEngine>` (`'3x3'` → `engine3x3`); `methods: Map<string, { strategy: SolveStrategy; curriculum: CurriculumModule }>` (`'beginner'` → `{ beginnerSolver, beginnerCurriculum }`).
 
 - [ ] **Step 1: Write the failing tests**:
