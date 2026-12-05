@@ -116,14 +116,44 @@ describe('createTwistController', () => {
     c.tick(0)
     expect(l).toHaveBeenCalledTimes(1)
   })
-  it('returned queue is a copy', () => {
+  it('queue/current are frozen and callers cannot corrupt state', () => {
     const c = createTwistController()
     c.enqueue([R])
-    c.queue.pop()
+    expect(Object.isFrozen(c.queue)).toBe(true)
+    expect(Object.isFrozen(c.current)).toBe(true)
+    expect(() => (c.queue as Move[]).pop()).toThrow()
     expect(c.queue).toEqual([R])
     const input = [U]
     c.enqueue(input)
     input.pop()
     expect(c.queue).toEqual([R, U])
+  })
+  it('queue/current are reference-stable until state changes', () => {
+    const c = createTwistController()
+    c.enqueue([R, U])
+    const q = c.queue
+    const cur = c.current
+    expect(c.queue).toBe(q)
+    expect(c.current).toBe(cur)
+    c.tick(90) // mid-turn: no structural change
+    expect(c.queue).toBe(q)
+    expect(c.current).toBe(cur)
+    c.tick(100) // R lands
+    expect(c.queue).not.toBe(q)
+    expect(c.current).not.toBe(cur)
+    const q2 = c.queue
+    c.enqueue([R])
+    expect(c.queue).not.toBe(q2)
+    expect(c.queue).toBe(c.queue)
+  })
+  it('non-finite dt is treated as 0 and does not wedge the controller', () => {
+    const c = createTwistController()
+    c.enqueue([R])
+    c.tick(NaN)
+    c.tick(Infinity)
+    expect(c.progress).toBe(0)
+    expect(c.phase).toBe('animating')
+    c.tick(180)
+    expect(c.cube).toBe(after(R))
   })
 })

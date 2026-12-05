@@ -11,11 +11,15 @@ export interface TwistController {
   tick(dtMs: number): void
   subscribe(listener: () => void): () => void
   readonly cube: CubeState
-  /** Moves not yet applied to `cube`; includes the in-flight move at index 0. Returns a copy. */
-  readonly queue: Move[]
+  /**
+   * Moves not yet applied to `cube`; includes the in-flight move at index 0.
+   * Frozen snapshot: the same reference is returned until the queue changes,
+   * so it is safe as a useSyncExternalStore snapshot.
+   */
+  readonly queue: readonly Move[]
   readonly phase: 'idle' | 'animating'
-  /** The move currently animating, or null. */
-  readonly current: Move | null
+  /** The move currently animating (frozen, reference-stable until it changes), or null. */
+  readonly current: Readonly<Move> | null
   /** Progress of `current`, 0..1. */
   readonly progress: number
 }
@@ -33,6 +37,11 @@ export function createTwistController(opts: TwistControllerOptions = {}): TwistC
   let phase: 'idle' | 'animating' = 'idle'
   const listeners = new Set<() => void>()
 
+  let snapshot: readonly Move[] = Object.freeze([])
+  const refresh = () => {
+    snapshot = Object.freeze(pending.map((m) => Object.freeze({ ...m })))
+  }
+
   const apply = (m: Move) => {
     cube = engine3x3.applyMoves(cube, [m])
   }
@@ -41,6 +50,7 @@ export function createTwistController(opts: TwistControllerOptions = {}): TwistC
     enqueue(moves) {
       if (moves.length === 0) return
       pending.push(...moves.map((m) => ({ ...m })))
+      refresh()
       if (!reduced && phase === 'idle') {
         phase = 'animating'
         elapsed = 0
@@ -53,11 +63,13 @@ export function createTwistController(opts: TwistControllerOptions = {}): TwistC
       if (reduced) {
         pending.forEach(apply)
         pending = []
+        refresh()
       } else {
-        elapsed += Math.max(0, dtMs)
+        elapsed += Number.isFinite(dtMs) ? Math.max(0, dtMs) : 0
         while (pending.length > 0 && elapsed >= durationMs) {
           apply(pending.shift()!)
           elapsed -= durationMs
+          refresh()
         }
         if (pending.length === 0) {
           phase = 'idle'
@@ -76,13 +88,13 @@ export function createTwistController(opts: TwistControllerOptions = {}): TwistC
       return cube
     },
     get queue() {
-      return pending.map((m) => ({ ...m }))
+      return snapshot
     },
     get phase() {
       return phase
     },
     get current() {
-      return phase === 'animating' && pending.length > 0 ? { ...pending[0] } : null
+      return phase === 'animating' && snapshot.length > 0 ? snapshot[0] : null
     },
     get progress() {
       return phase === 'animating' && durationMs > 0 ? Math.min(1, elapsed / durationMs) : 0
