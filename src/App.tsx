@@ -2,6 +2,7 @@ import { createHashRouter, RouterProvider, type RouteObject } from 'react-router
 import { Layout, LessonPlaceholder } from './ui/Layout'
 import { Home } from './ui/screens/Home'
 import { NotFound } from './ui/screens/NotFound'
+import { Path } from './ui/screens/Path'
 import { Placeholder } from './ui/screens/Placeholder'
 
 export const routes: RouteObject[] = [
@@ -9,7 +10,7 @@ export const routes: RouteObject[] = [
     element: <Layout />,
     children: [
       { path: '/', element: <Home /> },
-      { path: '/path', element: <Placeholder title="Learning path" /> },
+      { path: '/path', element: <Path /> },
       { path: '/learn/:stageId', element: <LessonPlaceholder /> },
       { path: '/practice', element: <Placeholder title="Practice" /> },
       { path: '/library', element: <Placeholder title="Algorithm library" /> },

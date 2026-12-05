@@ -50,3 +50,17 @@ test('app nav links work', async ({ page }) => {
   await nav.getByRole('link', { name: 'Practice' }).click()
   await expect(page).toHaveURL(/#\/practice$/)
 })
+
+test('path screen: seeded progress shows stage 1 as a link and stage 2 locked', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.addInitScript((key) => {
+    localStorage.setItem(key, JSON.stringify({ completedLessons: ['notation-hold', 'notation-moves'], soundOn: false }))
+  }, PROGRESS_KEY)
+  await page.goto('./#/path')
+  const items = page.getByRole('listitem')
+  await expect(items).toHaveCount(7)
+  await expect(items.nth(1).getByRole('link')).toHaveAttribute('href', '#/learn/cross')
+  await expect(items.nth(1)).toContainText('In progress')
+  await expect(items.nth(2)).toContainText('Locked')
+  await expect(items.nth(2).getByRole('link')).toHaveCount(0)
+})

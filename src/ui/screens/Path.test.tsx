@@ -1,0 +1,80 @@
+import { render, screen, within, fireEvent } from '@testing-library/react'
+import { createMemoryRouter, RouterProvider } from 'react-router-dom'
+import { Path } from './Path'
+import { createProgressStore } from '../state/progressStore'
+import { beginnerCurriculum } from '../../core/curriculum/beginner'
+
+const stages = [...beginnerCurriculum.stages].sort((a, b) => a.order - b.order)
+const lessonIds = (i: number) => stages[i].lessons.map((l) => l.id)
+
+function renderPath(completed: string[] = []) {
+  const store = createProgressStore({
+    getItem: () => JSON.stringify({ completedLessons: completed, soundOn: false }),
+    setItem() {},
+    removeItem() {},
+  })
+  const router = createMemoryRouter(
+    [
+      { path: '/path', element: <Path store={store} /> },
+      { path: '/learn/:stageId', element: <div>learn screen</div> },
+    ],
+    { initialEntries: ['/path'] },
+  )
+  render(<RouterProvider router={router} />)
+  return router
+}
+
+const items = () => screen.getAllByRole('listitem')
+
+test('renders a heading and 7 stage titles in order', () => {
+  renderPath()
+  expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
+  expect(items()).toHaveLength(7)
+  items().forEach((li, i) => expect(within(li).getByText(stages[i].title)).toBeInTheDocument())
+  expect(within(items()[1]).getByText(stages[1].goal)).toBeInTheDocument()
+})
+
+test('stage 0 complete: stage 1 in progress (link), stage 2 locked', () => {
+  renderPath(lessonIds(0))
+  expect(within(items()[0]).getByText('Done')).toBeInTheDocument()
+  expect(within(items()[0]).getByRole('link')).toHaveAttribute('href', '/learn/notation')
+  expect(within(items()[1]).getByText('In progress')).toBeInTheDocument()
+  expect(within(items()[1]).getByRole('link')).toHaveAttribute('href', '/learn/cross')
+  expect(within(items()[2]).getByText('Locked')).toBeInTheDocument()
+  expect(within(items()[2]).queryByRole('link')).toBeNull()
+})
+
+test('fresh start: stage 0 in progress, rest locked', () => {
+  renderPath()
+  expect(within(items()[0]).getByText('In progress')).toBeInTheDocument()
+  for (let i = 1; i < 7; i++) expect(within(items()[i]).getByText('Locked')).toBeInTheDocument()
+})
+
+test('locked node is aria-disabled and does not navigate on click or key', () => {
+  const router = renderPath()
+  const locked = screen.getByText(stages[2].title).closest('[aria-disabled]') as HTMLElement
+  expect(locked).toHaveAttribute('aria-disabled', 'true')
+  fireEvent.click(locked)
+  fireEvent.keyDown(locked, { key: 'Enter' })
+  fireEvent.keyDown(locked, { key: ' ' })
+  expect(router.state.location.pathname).toBe('/path')
+})
+
+test('in-progress node link navigates to the lesson', () => {
+  const router = renderPath()
+  fireEvent.click(within(items()[0]).getByRole('link'))
+  expect(router.state.location.pathname).toBe('/learn/notation')
+})
+
+test('algorithm counts, with singular and none copy', () => {
+  renderPath()
+  expect(within(items()[0]).getByText('No algorithms to memorize')).toBeInTheDocument()
+  expect(within(items()[2]).getByText('1 algorithm')).toBeInTheDocument()
+  expect(within(items()[3]).getByText('2 algorithms')).toBeInTheDocument()
+})
+
+test('stored garbage lesson ids do not crash', () => {
+  renderPath(['nope', '__proto__', ''])
+  expect(items()).toHaveLength(7)
+  expect(within(items()[0]).getByText('In progress')).toBeInTheDocument()
+})
