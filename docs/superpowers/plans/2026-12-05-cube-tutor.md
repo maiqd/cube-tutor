@@ -140,7 +140,7 @@ invertMove({face:'R',turn:'2'}) → {face:'R',turn:'2'}
 - Produces (used by Tasks 4–9, 11, 15):
   - `type Sticker = 'W' | 'Y' | 'G' | 'B' | 'O' | 'R'`
   - `type CubeState = string` — 54 facelets in order U R F D L B, 9 per face, row-major as seen from that face
-  - `SOLVED_3x3: CubeState` — U=yellow, R=red, F=green, D=white, L=orange, B=blue (white-on-bottom convention)
+  - `SOLVED_3x3: CubeState` — U=yellow, R=orange, F=green, D=white, L=red, B=blue (white-on-bottom convention)
   - `interface CubeEngine { readonly typeId: string; readonly solved: CubeState; applyMoves(state: CubeState, moves: Move[]): CubeState; isSolved(state: CubeState): boolean; scramble(length?: number): CubeState; validate(state: CubeState): ValidationResult }`
   - `engine3x3: CubeEngine` — `scramble()` defaults to 20 moves, never returns a solved state; its `validate` delegates to the function below
   - `type ValidationResult = { ok: true } | { ok: false; reason: string }`

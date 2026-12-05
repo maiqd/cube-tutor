@@ -53,7 +53,7 @@ describe('engine3x3', () => {
 
   it('U turns the front top row to the right-face colors', () => {
     const s = engine3x3.applyMoves(SOLVED_3x3, parseNotation('U'))
-    expect(s.slice(18, 21)).toBe('RRR') // F top row
+    expect(s.slice(18, 21)).toBe('OOO') // F top row (takes R-face orange)
     expect(s.slice(9, 12)).toBe('BBB') // R top row
   })
 

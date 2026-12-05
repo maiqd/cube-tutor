@@ -14,7 +14,7 @@ const EDGES = [
 const CENTERS = [4, 13, 22, 31, 40, 49]
 
 // Solved state, duplicated here to keep this module free of a cube3 import cycle.
-const SOLVED = 'Y'.repeat(9) + 'R'.repeat(9) + 'G'.repeat(9) + 'W'.repeat(9) + 'O'.repeat(9) + 'B'.repeat(9)
+const SOLVED = 'Y'.repeat(9) + 'O'.repeat(9) + 'G'.repeat(9) + 'W'.repeat(9) + 'R'.repeat(9) + 'B'.repeat(9)
 
 const key = (s: string, idx: number[]) => idx.map((i) => s[i]).sort().join('')
 const CORNER_HOME = CORNERS.map((c) => key(SOLVED, c))
@@ -33,7 +33,7 @@ export function validate(state: CubeState): ValidationResult {
   if (typeof state !== 'string' || state.length !== 54) {
     return fail('A cube needs exactly 54 stickers — some are missing or extra.')
   }
-  for (const c of 'YRGWOB') {
+  for (const c of 'YORGWB') {
     if (state.split(c).length - 1 !== 9) {
       return fail('Each color should appear on exactly 9 stickers — check for a mis-colored sticker.')
     }

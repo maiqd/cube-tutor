@@ -1,8 +1,8 @@
 import type { CubeEngine, CubeState, Face, Move } from './types'
 import { validate } from './validate'
 
-/** Solved cube, white on the bottom: U=yellow R=red F=green D=white L=orange B=blue. */
-export const SOLVED_3x3: CubeState = 'Y'.repeat(9) + 'R'.repeat(9) + 'G'.repeat(9) + 'W'.repeat(9) + 'O'.repeat(9) + 'B'.repeat(9)
+/** Solved cube, white on the bottom: U=yellow R=orange F=green D=white L=red B=blue (physically valid). */
+export const SOLVED_3x3: CubeState = 'Y'.repeat(9) + 'O'.repeat(9) + 'G'.repeat(9) + 'W'.repeat(9) + 'R'.repeat(9) + 'B'.repeat(9)
 
 type Vec = [number, number, number]
 
