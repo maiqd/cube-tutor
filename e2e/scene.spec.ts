@@ -41,6 +41,14 @@ test('keyboard: r then a non-move key commits R', async ({ page }) => {
   expect([cube[2], cube[5], cube[8]]).toEqual(['G', 'G', 'G'])
 })
 
+test('keyboard: r then a pointer press anywhere commits R', async ({ page }) => {
+  await page.keyboard.press('r')
+  await page.getByRole('heading', { level: 1 }).click()
+  await expect.poll(() => getCube(page)).not.toBe(SOLVED)
+  const cube = await getCube(page)
+  expect([cube[2], cube[5], cube[8]]).toEqual(['G', 'G', 'G'])
+})
+
 test('keyboard: r then \' commits R prime, and R then R\' returns to solved', async ({ page }) => {
   await page.keyboard.press('r')
   await page.keyboard.press("'")

@@ -1,0 +1,250 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { createMemoryRouter, RouterProvider } from 'react-router-dom'
+import { engine3x3, SOLVED_3x3 } from '../../core/cube/cube3'
+import { parseNotation } from '../../core/cube/moves'
+import { beginnerCurriculum } from '../../core/curriculum/beginner'
+import type { Move } from '../../core/cube/types'
+import type { TwistController } from '../scene/twistController'
+import { createProgressStore } from '../state/progressStore'
+import { Lesson } from './Lesson'
+
+// jsdom has no WebGL: a stub scene that hands the controller to the test so it can drive moves.
+const scene = vi.hoisted(() => ({ controller: undefined as TwistController | undefined, mounts: 0 }))
+vi.mock('../scene/CubeScene', () => ({
+  CubeScene: ({ controller }: { controller: TwistController }) => {
+    scene.controller = controller
+    return <div data-testid="cube-scene" />
+  },
+}))
+
+const stages = [...beginnerCurriculum.stages].sort((a, b) => a.order - b.order)
+const lessonsBefore = (stageId: string) =>
+  stages.slice(0, stages.findIndex((s) => s.id === stageId)).flatMap((s) => s.lessons.map((l) => l.id))
+
+function renderLesson(stageId: string, completed: string[] = lessonsBefore(stageId)) {
+  const store = createProgressStore({
+    getItem: () => JSON.stringify({ completedLessons: completed, soundOn: false }),
+    setItem() {},
+    removeItem() {},
+  })
+  const spy = vi.spyOn(store.getState(), 'completeLesson')
+  const router = createMemoryRouter(
+    [
+      { path: '/learn/:stageId', element: <Lesson store={store} /> },
+      { path: '/path', element: <div>path screen</div> },
+    ],
+    { initialEntries: [`/learn/${stageId}`] },
+  )
+  render(<RouterProvider router={router} />)
+  return { store, router, completeLesson: spy }
+}
+
+const controller = () => scene.controller!
+/** Simulate the learner turning the cube, then let every animation finish. */
+const turn = (notation: string) =>
+  act(() => {
+    controller().enqueue(parseNotation(notation))
+    controller().tick(1e6)
+  })
+const drain = () => act(() => controller().tick(1e6))
+const moves = (name: string) => within(screen.getByRole('list', { name: new RegExp(`${name} moves`, 'i') })).getAllByRole('listitem')
+
+beforeEach(() => {
+  scene.controller = undefined
+})
+
+describe('stage and lesson content', () => {
+  test('renders stage title, goal, lesson title and body', () => {
+    renderLesson('first-layer')
+    const stage = stages[2]
+    expect(screen.getByRole('heading', { level: 1, name: stage.title })).toBeInTheDocument()
+    expect(screen.getByText(stage.goal)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: stage.lessons[0].title })).toBeInTheDocument()
+    expect(screen.getByText(/Put a white corner on the top layer/)).toBeInTheDocument()
+  })
+
+  test('algorithm notation renders move-by-move as separate tokens', () => {
+    renderLesson('first-layer')
+    expect(moves('Right hook').map((li) => li.textContent)).toEqual(['R', 'U', "R'", "U'"])
+  })
+
+  test('unknown stage id shows a friendly not-found with a link back to the path', () => {
+    renderLesson('no-such-stage', [])
+    expect(screen.getByRole('heading', { name: /stage not found/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /back to your path/i })).toHaveAttribute('href', '/path')
+    expect(screen.queryByTestId('cube-scene')).toBeNull()
+  })
+
+  test('a locked stage is viewable but shows a gentle notice', () => {
+    renderLesson('first-layer', [])
+    expect(screen.getByText(/finish the previous stage first/i)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: stages[2].title })).toBeInTheDocument()
+  })
+
+  test('an unlocked stage has no locked notice', () => {
+    renderLesson('first-layer')
+    expect(screen.queryByText(/finish the previous stage first/i)).toBeNull()
+  })
+
+  test('a lesson without a demo shows only the body: no scene, no Play, no Try-it', () => {
+    renderLesson('notation', [])
+    expect(screen.getByText(/white center on the bottom/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /play/i })).toBeNull()
+    expect(screen.queryByRole('button', { name: /try it/i })).toBeNull()
+    expect(screen.queryByTestId('cube-scene')).toBeNull()
+  })
+})
+
+describe('prev/next navigation', () => {
+  test('moves through the lessons of the stage; last lesson links back to the path', () => {
+    renderLesson('second-layer')
+    const [first, second] = stages[3].lessons
+    expect(screen.getByRole('heading', { level: 2, name: first.title })).toBeInTheDocument()
+    expect(screen.getByText(/lesson 1 of 2/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /previous lesson/i })).toBeDisabled()
+
+    fireEvent.click(screen.getByRole('button', { name: /next lesson/i }))
+    expect(screen.getByRole('heading', { level: 2, name: second.title })).toBeInTheDocument()
+    expect(screen.getByText(/lesson 2 of 2/i)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /next lesson/i })).toBeNull()
+    expect(screen.getByRole('link', { name: /back to your path/i })).toHaveAttribute('href', '/path')
+
+    fireEvent.click(screen.getByRole('button', { name: /previous lesson/i }))
+    expect(screen.getByRole('heading', { level: 2, name: first.title })).toBeInTheDocument()
+  })
+
+  test('changing lesson resets the cube to a fresh solved controller', () => {
+    renderLesson('second-layer')
+    const before = controller()
+    turn('R')
+    fireEvent.click(screen.getByRole('button', { name: /next lesson/i }))
+    expect(controller()).not.toBe(before)
+    expect(controller().cube).toBe(SOLVED_3x3)
+  })
+})
+
+describe('Play', () => {
+  test('enqueues the algorithm on a fresh solved cube', () => {
+    renderLesson('first-layer')
+    turn('F') // learner messing around first
+    fireEvent.click(screen.getByRole('button', { name: /^play/i }))
+    expect(controller().cube).toBe(SOLVED_3x3)
+    expect(controller().queue).toEqual(parseNotation("R U R' U'"))
+    drain()
+    expect(controller().cube).toBe(engine3x3.applyMoves(SOLVED_3x3, parseNotation("R U R' U'")))
+  })
+
+  test('highlights the current move during playback, driven by the controller', () => {
+    renderLesson('first-layer')
+    fireEvent.click(screen.getByRole('button', { name: /^play/i }))
+    const current = () => moves('Right hook').findIndex((li) => li.getAttribute('aria-current') === 'step')
+    expect(current()).toBe(0)
+    act(() => controller().tick(180))
+    expect(current()).toBe(1)
+    act(() => controller().tick(180))
+    expect(current()).toBe(2)
+    drain()
+    expect(current()).toBe(-1)
+  })
+
+  test('double-pressing Play does not enqueue twice: it is disabled until playback ends', () => {
+    renderLesson('first-layer')
+    const play = screen.getByRole('button', { name: /^play/i })
+    fireEvent.click(play)
+    const c = controller()
+    expect(play).toBeDisabled()
+    fireEvent.click(play)
+    expect(controller()).toBe(c)
+    expect(controller().queue).toHaveLength(4)
+    drain()
+    expect(play).toBeEnabled()
+  })
+})
+
+describe('Try it', () => {
+  const start = () => fireEvent.click(screen.getByRole('button', { name: /try it/i }))
+  const check = () => fireEvent.click(screen.getByRole('button', { name: /check my answer/i }))
+
+  test('resets to solved and success on the exact sequence completes the lesson', () => {
+    const { completeLesson } = renderLesson('first-layer')
+    turn('F')
+    start()
+    expect(controller().cube).toBe(SOLVED_3x3)
+    turn("R U R' U'")
+    check()
+    expect(completeLesson).toHaveBeenCalledWith('first-layer-right-hook')
+    expect(screen.getByRole('status')).toHaveTextContent(/you did it/i)
+  })
+
+  test('auto-checks on success once the learner input drains (no button needed)', () => {
+    const { store } = renderLesson('first-layer')
+    start()
+    turn("R U R'")
+    expect(store.getState().completedLessons).not.toContain('first-layer-right-hook')
+    turn("U'")
+    expect(store.getState().completedLessons).toContain('first-layer-right-hook')
+    expect(screen.getByRole('status')).toHaveTextContent(/you did it/i)
+  })
+
+  test('an equivalent but different sequence succeeds (state equality)', () => {
+    const { store } = renderLesson('first-layer')
+    start()
+    turn("R U R' U U U")
+    check()
+    expect(store.getState().completedLessons).toContain('first-layer-right-hook')
+  })
+
+  test('a wrong sequence shows a retry hint and a Reset button; Reset restores solved', () => {
+    const { completeLesson } = renderLesson('first-layer')
+    start()
+    turn("R U R' U")
+    expect(screen.queryByText(/not quite/i)).toBeNull() // never auto-fails mid-attempt
+    check()
+    expect(completeLesson).not.toHaveBeenCalled()
+    expect(screen.getByRole('status')).toHaveTextContent(/not quite/i)
+    fireEvent.click(screen.getByRole('button', { name: /reset/i }))
+    expect(controller().cube).toBe(SOLVED_3x3)
+    expect(screen.queryByText(/not quite/i)).toBeNull()
+  })
+
+  test('zero moves never succeeds', () => {
+    const { completeLesson } = renderLesson('first-layer')
+    start()
+    drain()
+    check()
+    expect(completeLesson).not.toHaveBeenCalled()
+    expect(screen.getByRole('status')).not.toHaveTextContent(/you did it/i)
+    expect(screen.getByRole('status')).toHaveTextContent(/make the moves/i)
+  })
+
+  test('checking while moves are still animating waits for them to land', () => {
+    const { completeLesson } = renderLesson('first-layer')
+    start()
+    turn("R U R'")
+    act(() => controller().enqueue([{ face: 'U', turn: "'" } as Move]))
+    check()
+    expect(completeLesson).not.toHaveBeenCalled()
+    expect(screen.getByRole('status')).toHaveTextContent(/checking/i)
+    drain()
+    expect(completeLesson).toHaveBeenCalledWith('first-layer-right-hook')
+  })
+
+  test('success is idempotent: checking again keeps the lesson completed once', () => {
+    const { store } = renderLesson('first-layer')
+    start()
+    turn("R U R' U'")
+    check()
+    check()
+    expect(store.getState().completedLessons.filter((id) => id === 'first-layer-right-hook')).toHaveLength(1)
+    expect(screen.getByRole('status')).toHaveTextContent(/you did it/i)
+  })
+
+  test('Play leaves Try-it mode and demonstrates on a fresh cube', () => {
+    renderLesson('first-layer')
+    start()
+    turn('R')
+    fireEvent.click(screen.getByRole('button', { name: /^play/i }))
+    expect(screen.queryByRole('button', { name: /check my answer/i })).toBeNull()
+    expect(controller().queue).toHaveLength(4)
+  })
+})

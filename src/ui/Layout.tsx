@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useParams } from 'react-router-dom'
+import { NavLink, Outlet } from 'react-router-dom'
 import { themeCss } from './theme'
 
 export function Layout() {
@@ -15,15 +15,5 @@ export function Layout() {
         <Outlet />
       </main>
     </div>
-  )
-}
-
-export function LessonPlaceholder() {
-  const { stageId } = useParams()
-  return (
-    <section>
-      <h1>Lesson: {stageId}</h1>
-      <p>This screen is coming soon.</p>
-    </section>
   )
 }

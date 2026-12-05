@@ -61,11 +61,16 @@ export function CubeScene({ controller, autoRotate = false }: Props) {
       send(buffer.push(e.key))
     }
     const onBlur = () => send(buffer.flush())
+    // A pointer press anywhere also ends a typed move: a lone pending letter (e.g. a
+    // final plain "F") lands before a click (e.g. "Check my answer") or a drag.
+    const onPointerDown = () => send(buffer.flush())
     window.addEventListener('keydown', onKey)
     window.addEventListener('blur', onBlur)
+    window.addEventListener('pointerdown', onPointerDown, true)
     return () => {
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('blur', onBlur)
+      window.removeEventListener('pointerdown', onPointerDown, true)
       send(buffer.flush())
     }
   }, [controller])
