@@ -593,7 +593,7 @@ stage ids deep-equal ['notation','cross','first-layer','second-layer','yellow-cr
 - Consumes: curriculum (Task 8), progress store (Task 9).
 - Produces: `/library` route — algorithm cards sorted by stage `order`; an algorithm is **learned** when its stage is `'done'` (all lessons complete): learned cards full-color with notation, a "See it in a lesson" link to `/learn/:stageId`, and a **Play** button that animates the algorithm on the screen's `CubeScene` (the spec asks for learned algorithms "full-color *and animated*"); not-yet-learned cards greyed with "Unlock at stage: <stage title>".
 
-- [ ] **Step 1: Write the failing component tests**:
+- [x] **Step 1: Write the failing component tests**:
 
 ```tsx
 // cards render in stage order; count === 7
@@ -601,13 +601,13 @@ stage ids deep-equal ['notation','cross','first-layer','second-layer','yellow-cr
 // a learned card renders a Play button; a not-yet-learned card does not
 ```
 
-- [ ] **Step 2: Run `npm test`** — Expected: FAIL.
+- [x] **Step 2: Run `npm test`** — Expected: FAIL.
 
-- [ ] **Step 3: Implement `Library.tsx`**.
+- [x] **Step 3: Implement `Library.tsx`**.
 
-- [ ] **Step 4: Run `npm test`** — Expected: PASS.
+- [x] **Step 4: Run `npm test`** — Expected: PASS.
 
-- [ ] **Step 5: Commit** — `git add src/ui && git commit -m "feat: algorithm library screen"`
+- [x] **Step 5: Commit** — `git add src/ui && git commit -m "feat: algorithm library screen"`
 
 ---
 
