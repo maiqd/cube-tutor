@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cube Tutor — Direction A: Toy Box</title>
+<style>
+/* ---------- Direction A tokens (map 1:1 onto src/ui/theme.ts) ---------- */
+:root {
+  --ct-bg: #fff4de;
+  --ct-surface: #ffffff;
+  --ct-text: #1d1a2e;
+  --ct-muted: #5a5470;
+  --ct-border: #1d1a2e;
+  --ct-accent: #0b6e68;
+  --ct-accent-text: #ffffff;
+  --ct-focus: #c2410c;
+  --ct-font: 'Avenir Next', Avenir, 'Nunito Sans', 'Segoe UI', 'Helvetica Neue', sans-serif;
+  --ct-font-display: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Varela Round', 'Trebuchet MS', sans-serif;
+  --ct-font-mono: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', ui-monospace, monospace;
+  --ct-radius: 1rem;
+  --ct-shadow: 4px 4px 0 var(--ct-border);
+  --ct-sun: #ffd84d;
+  /* real sticker colours from src/ui/scene/cubeGeometry.ts */
+  --st-Y: #ffd500; --st-W: #ffffff; --st-G: #009b48; --st-B: #0046ad; --st-O: #ff5800; --st-R: #b71234;
+  --plastic: #17151f;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background-color: var(--ct-bg);
+  background-image: radial-gradient(rgba(29,26,46,.09) 1.2px, transparent 1.3px);
+  background-size: 18px 18px;
+  color: var(--ct-text);
+  font-family: var(--ct-font);
+  line-height: 1.5;
+}
+:focus-visible { outline: 3px solid var(--ct-focus); outline-offset: 3px; border-radius: 6px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+svg.i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ---------- mockup chrome (not part of the app) ---------- */
+.mock-bar { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; padding: .75rem 1rem; background: var(--ct-text); color: #fff4de; }
+.mock-bar strong { font-family: var(--ct-font-display); letter-spacing: .01em; }
+.mock-bar small { color: #d9d3c4; }
+.mock-toggle { display: inline-flex; border: 2px solid #fff4de; border-radius: 999px; overflow: hidden; }
+.mock-toggle button { font: inherit; font-weight: 700; font-size: .85rem; padding: .3rem .85rem; background: transparent; color: #fff4de; border: 0; cursor: pointer; }
+.mock-toggle button[aria-pressed='true'] { background: #fff4de; color: var(--ct-text); }
+.frames { display: grid; gap: 2.5rem; padding: 1.5rem 1rem 3rem; justify-items: center; }
+.frame { width: 100%; max-width: 72rem; }
+.frame-label { font-family: var(--ct-font-display); font-weight: 800; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ct-muted); margin: 0 0 .5rem .25rem; }
+.screen { container-type: inline-size; background: var(--ct-bg); border: 2.5px solid var(--ct-border); border-radius: 1.5rem; box-shadow: 8px 8px 0 var(--ct-border); overflow: hidden; }
+body.phone .frames { grid-template-columns: repeat(auto-fit, 375px); justify-content: center; }
+body.phone .frame { max-width: 375px; }
+body.phone .screen { border-width: 10px; border-radius: 2.25rem; box-shadow: 6px 6px 0 rgba(29,26,46,.35); }
+@media (max-width: 420px) { .frames { padding: 1rem .5rem 2rem; } .screen { box-shadow: 4px 4px 0 var(--ct-border); } body.phone .frames { grid-template-columns: 1fr; } body.phone .screen { border-width: 2.5px; } }
+
+/* ---------- app shell ---------- */
+.nav { display: flex; align-items: center; gap: .5rem; padding: .7rem 1rem; border-bottom: 2.5px solid var(--ct-border); background: var(--ct-surface); }
+.brand { display: inline-flex; align-items: center; gap: .5rem; font-family: var(--ct-font-display); font-weight: 800; font-size: 1.1rem; color: var(--ct-text); text-decoration: none; margin-right: auto; }
+.brand-mark { display: grid; grid-template-columns: repeat(2, .5rem); gap: 2px; padding: 2px; background: var(--ct-border); border-radius: 4px; }
+.brand-mark i { width: .5rem; height: .5rem; border-radius: 1.5px; }
+.nav-links { display: none; gap: .25rem; }
+.nav-links a { padding: .35rem .8rem; border-radius: 999px; color: var(--ct-text); text-decoration: none; font-weight: 600; }
+.nav-links a[aria-current='page'] { background: var(--ct-text); color: var(--ct-bg); }
+.icon-btn { display: inline-flex; align-items: center; gap: .4rem; font: inherit; font-weight: 700; font-size: .85rem; padding: .4rem .7rem; border: 2px solid var(--ct-border); border-radius: 999px; background: var(--ct-surface); color: var(--ct-text); cursor: pointer; }
+.icon-btn[aria-pressed='false'] .on, .icon-btn[aria-pressed='true'] .off { display: none; }
+@container (min-width: 640px) { .nav-links { display: flex; } }
+
+/* ---------- cube (CSS 3D) ---------- */
+.cube { --s: 2.9rem; position: relative; width: calc(var(--s) * 5.4); height: calc(var(--s) * 5.4); perspective: 900px; margin: 0 auto; }
+.cube-rot { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; transform: rotateX(-27deg) rotateY(-38deg); }
+.cube-layer { position: absolute; transform-style: preserve-3d; transform: rotateY(-30deg); }
+.cubie { position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); transform-style: preserve-3d; }
+.face { position: absolute; inset: 0; background: var(--plastic); border-radius: 12%; display: grid; place-items: stretch; padding: 7%; }
+.st { display: block; border-radius: 18%; box-shadow: inset 0 -3px 0 rgba(0,0,0,.14), inset 0 2px 0 rgba(255,255,255,.35); }
+.st-Y { background: var(--st-Y); } .st-W { background: var(--st-W); } .st-G { background: var(--st-G); }
+.st-B { background: var(--st-B); } .st-O { background: var(--st-O); } .st-R { background: var(--st-R); }
+@media (prefers-reduced-motion: no-preference) {
+  .cube-home .cube-rot { animation: bob 6s ease-in-out infinite; }
+  .cube-home .cube-layer { animation: home-twist 6s cubic-bezier(.34,1.56,.64,1) infinite; }
+  .cube-lesson .cube-layer { animation: lesson-twist 2.6s cubic-bezier(.34,1.4,.64,1) infinite; }
+  .here-ring { animation: pulse 1.8s ease-in-out infinite; }
+  .move-now { animation: hop .9s cubic-bezier(.34,1.56,.64,1) both; }
+}
+@keyframes bob { 0%,100% { transform: rotateX(-27deg) rotateY(-38deg) translateY(0); } 50% { transform: rotateX(-24deg) rotateY(-30deg) translateY(-6px); } }
+@keyframes home-twist { 0%, 35% { transform: rotateY(-30deg); } 55%, 85% { transform: rotateY(0deg); } 100% { transform: rotateY(-30deg); } }
+@keyframes lesson-twist { 0%, 20% { transform: rotateY(0deg); } 60%, 100% { transform: rotateY(-90deg); } }
+@keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(11,110,104,.45); } 50% { box-shadow: 0 0 0 8px rgba(11,110,104,0); } }
+@keyframes hop { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+
+/* ---------- shared bits ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; font: inherit; font-family: var(--ct-font-display); font-weight: 800; font-size: 1.05rem; padding: .75rem 1.4rem; border: 2.5px solid var(--ct-border); border-radius: var(--ct-radius); background: var(--ct-accent); color: var(--ct-accent-text); box-shadow: var(--ct-shadow); text-decoration: none; cursor: pointer; transition: transform .12s, box-shadow .12s; }
+.btn:hover { transform: translate(-1px,-1px); box-shadow: 5px 5px 0 var(--ct-border); }
+.btn:active { transform: translate(3px,3px); box-shadow: 1px 1px 0 var(--ct-border); }
+.btn-2 { background: var(--ct-surface); color: var(--ct-text); }
+.btn-sm { font-size: .95rem; padding: .55rem 1rem; }
+.card { background: var(--ct-surface); border: 2.5px solid var(--ct-border); border-radius: var(--ct-radius); box-shadow: var(--ct-shadow); padding: 1rem; }
+.eyebrow { font-family: var(--ct-font-display); font-weight: 800; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ct-muted); margin: 0; }
+.badge { display: inline-flex; align-items: center; gap: .25rem; font-family: var(--ct-font-display); font-weight: 800; font-size: .7rem; letter-spacing: .05em; text-transform: uppercase; padding: .1rem .5rem; border-radius: 999px; border: 2px solid currentColor; }
+
+/* ---------- HOME ---------- */
+.home { display: grid; gap: 1.5rem; padding: 1.25rem 1rem 1.75rem; }
+.hero { display: grid; gap: 1rem; justify-items: center; text-align: center; }
+.hero-stage { position: relative; }
+.hero-stage::before { content: ''; position: absolute; inset: 12% 10%; background: var(--ct-sun); border: 2.5px solid var(--ct-border); border-radius: 50%; }
+.hero-stage::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: 6%; height: 10%; background: rgba(29,26,46,.18); border-radius: 50%; filter: blur(2px); }
+.hero-stage .cube { z-index: 1; }
+.hero h1 { font-family: var(--ct-font-display); font-weight: 900; font-size: 2.6rem; line-height: 1; margin: 0; letter-spacing: -.02em; }
+.hero h1 span { display: inline-block; background: var(--ct-text); color: var(--ct-sun); padding: 0 .3rem; border-radius: .5rem; transform: rotate(-3deg); }
+.hero p { margin: 0; font-size: 1.1rem; max-width: 26rem; }
+.cta-row { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; }
+.cta-sub { display: block; font-family: var(--ct-font); font-weight: 600; font-size: .8rem; opacity: .92; }
+.cta-main { flex-direction: column; gap: 0; line-height: 1.2; }
+.picker { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+.picker legend { width: 100%; text-align: center; margin-bottom: .5rem; padding: 0; }
+.chip { position: relative; display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .85rem; border: 2.5px solid var(--ct-border); border-radius: 999px; background: var(--ct-surface); font-weight: 700; cursor: pointer; }
+.chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: inherit; }
+.chip:has(input:checked) { background: var(--ct-text); color: var(--ct-bg); }
+.chip:has(input:focus-visible) { outline: 3px solid var(--ct-focus); outline-offset: 3px; }
+.chip:has(input:disabled) { border-style: dashed; color: var(--ct-muted); background: transparent; cursor: not-allowed; }
+.chip .tick { display: none; } .chip:has(input:checked) .tick { display: inline; }
+.path-card h2 { font-family: var(--ct-font-display); font-weight: 900; font-size: 1.35rem; margin: 0; }
+.path-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .25rem .75rem; margin-bottom: .9rem; }
+.path-head p { margin: 0; color: var(--ct-muted); font-weight: 600; }
+.meter { height: .85rem; border: 2.5px solid var(--ct-border); border-radius: 999px; background: var(--ct-bg); overflow: hidden; margin-bottom: 1rem; }
+.meter i { display: block; height: 100%; width: 78%; background: repeating-linear-gradient(-45deg, var(--ct-accent) 0 8px, #0f8a82 8px 16px); border-right: 2.5px solid var(--ct-border); }
+.board { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; counter-reset: s; }
+.tile { display: flex; align-items: center; gap: .75rem; padding: .55rem .75rem; border: 2.5px solid var(--ct-border); border-radius: .85rem; background: var(--ct-surface); color: var(--ct-text); text-decoration: none; }
+.tile .num { flex: none; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: .6rem; border: 2.5px solid var(--ct-border); font-family: var(--ct-font-display); font-weight: 900; }
+.tile .name { font-weight: 700; flex: 1; min-width: 0; }
+.tile .state { display: inline-flex; align-items: center; gap: .3rem; font-size: .8rem; font-weight: 700; color: var(--ct-muted); white-space: nowrap; }
+.tile.done .num { background: var(--ct-text); color: var(--ct-sun); }
+.tile.done .state { color: var(--ct-text); }
+.tile.now { background: #e3f4f2; box-shadow: var(--ct-shadow); }
+.tile.now .num { background: var(--ct-accent); color: #fff; }
+.tile.now .state { color: var(--ct-accent); }
+.here-ring { border-radius: 999px; }
+.tile.locked { border-style: dashed; background: transparent; color: var(--ct-muted); }
+.tile.locked .num { border-style: dashed; }
+@container (min-width: 760px) {
+  .home { grid-template-columns: 1.1fr 1fr; align-items: start; padding: 2rem; gap: 2rem; }
+  .hero h1 { font-size: 3.6rem; }
+  .cube { --s: 3.6rem; }
+}
+
+/* ---------- LESSON ---------- */
+.lesson { display: grid; gap: 1rem; padding: 1rem 1rem 1.5rem; }
+.trail { display: flex; align-items: center; gap: .5rem; }
+.trail ol { list-style: none; margin: 0; padding: 0; display: flex; gap: .3rem; flex: 1; }
+.trail li { flex: 1; height: 1.6rem; border: 2.5px solid var(--ct-border); border-radius: .5rem; display: grid; place-items: center; font-size: .75rem; }
+.trail li.done { background: var(--ct-text); color: var(--ct-sun); }
+.trail li.now { background: var(--ct-accent); color: #fff; flex: 2.2; font-family: var(--ct-font-display); font-weight: 800; }
+.trail li.locked { border-style: dashed; color: var(--ct-muted); }
+.trail .count { font-family: var(--ct-font-display); font-weight: 800; font-size: .85rem; white-space: nowrap; }
+.lesson-head h1 { font-family: var(--ct-font-display); font-weight: 900; font-size: 2rem; line-height: 1.05; margin: .2rem 0 .35rem; }
+.lesson-head .goal { margin: 0; font-weight: 600; display: flex; gap: .5rem; align-items: flex-start; }
+.goal-pill { flex: none; font-family: var(--ct-font-display); font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; background: var(--ct-sun); border: 2px solid var(--ct-border); border-radius: .4rem; padding: .05rem .4rem; margin-top: .15rem; }
+.scene { position: relative; background: #fde9b8; border: 2.5px solid var(--ct-border); border-radius: var(--ct-radius); box-shadow: var(--ct-shadow); display: grid; place-items: center; padding: .5rem 0 3rem; overflow: hidden; }
+.scene::before { content: ''; position: absolute; inset: auto -10% -45% -10%; height: 70%; background: #f6d98c; border-top: 2.5px solid var(--ct-border); border-radius: 50%; }
+.scene .cube { z-index: 1; --s: 2.6rem; }
+.turn-callout { position: absolute; z-index: 2; left: .75rem; right: .75rem; bottom: .75rem; display: flex; align-items: center; gap: .6rem; background: var(--ct-surface); border: 2.5px solid var(--ct-border); border-radius: .75rem; padding: .4rem .6rem; font-weight: 600; font-size: .92rem; }
+.turn-callout b { font-family: var(--ct-font-mono); font-size: 1.3rem; background: var(--ct-accent); color: #fff; border-radius: .45rem; padding: 0 .45rem; }
+.body-copy p { margin: 0 0 .7rem; font-size: 1.02rem; max-width: 38rem; }
+.body-copy h2 { font-family: var(--ct-font-display); font-weight: 900; font-size: 1.3rem; margin: 0 0 .4rem; }
+.alg { display: grid; gap: .75rem; }
+.alg-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
+.alg-head h3 { margin: 0; font-family: var(--ct-font-display); font-weight: 900; font-size: 1.2rem; }
+.alg-head span { color: var(--ct-muted); font-weight: 700; font-size: .9rem; }
+.moves { list-style: none; margin: 0; padding: 1.2rem 0 0; display: flex; flex-wrap: wrap; gap: .45rem; }
+.move { position: relative; min-width: 2.75rem; text-align: center; font-family: var(--ct-font-mono); font-weight: 800; font-size: 1.3rem; padding: .3rem .5rem; border: 2.5px solid var(--ct-border); border-radius: .65rem; background: var(--ct-surface); box-shadow: 0 3px 0 var(--ct-border); }
+.move.past { background: var(--ct-bg); color: var(--ct-muted); box-shadow: none; transform: translateY(3px); }
+.move.past::after { content: ''; position: absolute; left: 22%; right: 22%; top: 52%; border-top: 2px solid currentColor; opacity: .55; }
+.move[aria-current='step'] { background: var(--ct-accent); color: var(--ct-accent-text); box-shadow: 0 5px 0 var(--ct-border); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.move-now::before { content: 'NOW'; position: absolute; left: 50%; top: -1.25rem; transform: translateX(-50%); font-family: var(--ct-font-display); font-size: .6rem; letter-spacing: .1em; font-weight: 900; color: var(--ct-text); text-decoration: none; }
+.controls { display: flex; flex-wrap: wrap; gap: .6rem; }
+.lesson-nav { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+@container (min-width: 760px) {
+  .lesson { grid-template-columns: 1fr 1fr; padding: 1.5rem 2rem 2rem; gap: 1.25rem 2rem; }
+  .trail, .lesson-head, .lesson-nav { grid-column: 1 / -1; }
+  .scene { grid-row: span 2; align-self: start; }
+  .scene .cube { --s: 3.4rem; }
+  .lesson-head h1 { font-size: 2.6rem; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 013 0V12m0-1.5v-2a1.5 1.5 0 013 0V12m0-1a1.5 1.5 0 013 0v4.5A5.5 5.5 0 0111.5 21h-.6a5 5 0 01-4-2l-2.6-3.6a1.5 1.5 0 012.3-1.9L8 15"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8.5"/></symbol>
+</svg>
+
+<header class="mock-bar">
+  <div><strong>Direction A · Toy Box</strong> <small>chunky, tactile, sticker-book playful</small></div>
+  <div class="mock-toggle" role="group" aria-label="Mockup view">
+    <button type="button" aria-pressed="true" data-view="wide">Wide</button>
+    <button type="button" aria-pressed="false" data-view="phone">Phone 375</button>
+  </div>
+</header>
+
+<main class="frames">
+  <!-- ================= HOME ================= -->
+  <section class="frame" aria-label="Home screen mockup">
+    <p class="frame-label">Home</p>
+    <div class="screen">
+      <nav class="nav" aria-label="Main">
+        <a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><i style="background:var(--st-Y)"></i><i style="background:var(--st-G)"></i><i style="background:var(--st-O)"></i><i style="background:var(--st-B)"></i></span>Cube Tutor</a>
+        <div class="nav-links"><a href="#" aria-current="page">Home</a><a href="#">Path</a><a href="#">Practice</a><a href="#">Library</a></div>
+        <button class="icon-btn" type="button" aria-pressed="true" aria-label="Sound" data-sound><svg class="i on" aria-hidden="true"><use href="#i-sound"/></svg><svg class="i off" aria-hidden="true"><use href="#i-mute"/></svg><span class="on">Sound on</span><span class="off">Sound off</span></button>
+      </nav>
+      <div class="home">
+        <div class="hero">
+          <div class="hero-stage">
+            <div class="cube cube-home" data-cube data-turn="U" role="img" aria-label="A solved cube with its top layer mid-twist"></div>
+          </div>
+          <h1>Cube <span>Tutor</span></h1>
+          <p>Learn to solve the Rubik's Cube one small, satisfying step at a time.</p>
+          <div class="cta-row">
+            <a class="btn cta-main" href="#">Continue <span class="cta-sub">Stage 6 · Orient last corners</span></a>
+            <a class="btn btn-2" href="#">Practice</a>
+          </div>
+          <fieldset class="picker">
+            <legend class="eyebrow">Pick your puzzle</legend>
+            <label class="chip"><input type="radio" name="a-type" checked><svg class="i tick" aria-hidden="true"><use href="#i-check"/></svg>3x3</label>
+            <label class="chip"><input type="radio" name="a-type" disabled>2x2 <span class="badge">soon</span></label>
+            <label class="chip"><input type="radio" name="a-type" disabled>4x4 <span class="badge">soon</span></label>
+            <label class="chip"><input type="radio" name="a-type" disabled>Pyraminx <span class="badge">soon</span></label>
+          </fieldset>
+        </div>
+        <section class="card path-card" aria-labelledby="a-path">
+          <div class="path-head"><h2 id="a-path">Your path</h2><p>5 of 7 stages done</p></div>
+          <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="7" aria-valuenow="5" aria-label="Stages complete"><i></i></div>
+          <ol class="board">
+            <li><a class="tile done" href="#"><span class="num">1</span><span class="name">Meet the cube</span><span class="state"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Done</span></a></li>
+            <li><a class="tile done" href="#"><span class="num">2</span><span class="name">The white cross</span><span class="state"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Done</span></a></li>
+            <li><a class="tile done" href="#"><span class="num">3</span><span class="name">First-layer corners</span><span class="state"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Done</span></a></li>
+            <li><a class="tile done" href="#"><span class="num">4</span><span class="name">Second-layer edges</span><span class="state"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Done</span></a></li>
+            <li><a class="tile done" href="#"><span class="num">5</span><span class="name">The yellow cross</span><span class="state"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Done</span></a></li>
+            <li><a class="tile now" href="#" aria-current="step"><span class="num here-ring">6</span><span class="name">Orient last corners</span><span class="state"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>You're here</span></a></li>
+            <li><span class="tile locked" aria-disabled="true"><span class="num">7</span><span class="name">Permute last corners</span><span class="state"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Locked</span></span></li>
+          </ol>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LESSON ================= -->
+  <section class="frame" aria-label="Lesson screen mockup">
+    <p class="frame-label">Lesson</p>
+    <div class="screen">
+      <nav class="nav" aria-label="Main">
+        <a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><i style="background:var(--st-Y)"></i><i style="background:var(--st-G)"></i><i style="background:var(--st-O)"></i><i style="background:var(--st-B)"></i></span>Cube Tutor</a>
+        <div class="nav-links"><a href="#">Home</a><a href="#" aria-current="page">Path</a><a href="#">Practice</a><a href="#">Library</a></div>
+        <button class="icon-btn" type="button" aria-pressed="true" aria-label="Sound" data-sound><svg class="i on" aria-hidden="true"><use href="#i-sound"/></svg><svg class="i off" aria-hidden="true"><use href="#i-mute"/></svg><span class="on">Sound on</span><span class="off">Sound off</span></button>
+      </nav>
+      <div class="lesson">
+        <div class="trail" aria-label="Stage 6 of 7">
+          <ol>
+            <li class="done"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span class="sr-only">Stage 1 done</span></li>
+            <li class="done"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span class="sr-only">Stage 2 done</span></li>
+            <li class="done"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span class="sr-only">Stage 3 done</span></li>
+            <li class="done"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span class="sr-only">Stage 4 done</span></li>
+            <li class="done"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span class="sr-only">Stage 5 done</span></li>
+            <li class="now" aria-current="step">6</li>
+            <li class="locked"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span class="sr-only">Stage 7 locked</span></li>
+          </ol>
+          <span class="count">6 / 7</span>
+        </div>
+        <header class="lesson-head">
+          <p class="eyebrow">Stage 6 · Orient last corners · Lesson 1 of 2</p>
+          <h1>The sune</h1>
+          <p class="goal"><span class="goal-pill">Goal</span>Turn all four top corners so yellow faces up.</p>
+        </header>
+        <div class="scene">
+          <div class="cube cube-lesson" data-cube data-turn="U" data-state="RYBYYYYYOYOOOOOOOOYGGGGGGGGWWWWWWWWWYRRRRRRRRYBBBBBBBB" role="img" aria-label="Cube with the first two layers solved; the top layer is turning"></div>
+          <p class="turn-callout"><b>U</b> Turn the top layer clockwise</p>
+        </div>
+        <div class="body-copy">
+          <h2>Twist the corners up</h2>
+          <p>Sune is a famous little algorithm: R U R' U R U2 R'. It twists the top corners to bring more yellow to the top while keeping the first two layers intact.</p>
+          <p>If only one corner has yellow on top, turn the top until that corner sits at the front left, then do it. Repeat until yellow faces up on all four corners.</p>
+        </div>
+        <section class="card alg" aria-labelledby="a-alg">
+          <div class="alg-head"><h3 id="a-alg">Sune</h3><span>Move 4 of 7</span></div>
+          <ol class="moves" aria-label="Sune moves">
+            <li class="move past">R</li><li class="move past">U</li><li class="move past">R'</li>
+            <li class="move move-now" aria-current="step">U</li>
+            <li class="move">R</li><li class="move">U2</li><li class="move">R'</li>
+          </ol>
+          <div class="controls">
+            <button class="btn btn-sm" type="button"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Play</button>
+            <button class="btn btn-sm btn-2" type="button"><svg class="i" aria-hidden="true"><use href="#i-hand"/></svg>Try it</button>
+          </div>
+        </section>
+        <nav class="lesson-nav" aria-label="Lessons">
+          <a class="btn btn-sm btn-2" href="#"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg>Previous</a>
+          <a class="btn btn-sm" href="#">Next: Mirror sune<svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a>
+        </nav>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* Builds the CSS-3D cubes from a 54-char facelet string (U R F D L B, row-major per face). */
+(function () {
+  var SOLVED = 'YYYYYYYYYOOOOOOOOOGGGGGGGGGWWWWWWWWWRRRRRRRRRBBBBBBBBB';
+  var ORDER = 'URFDLB';
+  var H = 'translateZ(calc(var(--s) / 2))';
+  var DIRS = [['F','z',1,H],['B','z',-1,'rotateY(180deg) '+H],['R','x',1,'rotateY(90deg) '+H],['L','x',-1,'rotateY(-90deg) '+H],['U','y',1,'rotateX(90deg) '+H],['D','y',-1,'rotateX(-90deg) '+H]];
+  function idx(f, x, y, z) {
+    var r, c;
+    if (f === 'U') { r = z + 1; c = x + 1; } else if (f === 'D') { r = 1 - z; c = x + 1; }
+    else if (f === 'F') { r = 1 - y; c = x + 1; } else if (f === 'B') { r = 1 - y; c = 1 - x; }
+    else if (f === 'R') { r = 1 - y; c = 1 - z; } else { r = 1 - y; c = z + 1; }
+    return ORDER.indexOf(f) * 9 + r * 3 + c;
+  }
+  document.querySelectorAll('[data-cube]').forEach(function (el) {
+    var st = el.dataset.state || SOLVED;
+    var rot = document.createElement('div'); rot.className = 'cube-rot';
+    var layer = null;
+    if (el.dataset.turn) { layer = document.createElement('div'); layer.className = 'cube-layer'; rot.appendChild(layer); }
+    for (var x = -1; x <= 1; x++) for (var y = -1; y <= 1; y++) for (var z = -1; z <= 1; z++) {
+      if (!x && !y && !z) continue;
+      var c = document.createElement('div'); c.className = 'cubie';
+      c.style.transform = 'translate3d(calc(' + x + ' * var(--s)), calc(' + (-y) + ' * var(--s)), calc(' + z + ' * var(--s)))';
+      var p = { x: x, y: y, z: z };
+      DIRS.forEach(function (d) {
+        var f = document.createElement('div'); f.className = 'face'; f.style.transform = d[3];
+        if (p[d[1]] === d[2]) { var s = document.createElement('i'); s.className = 'st st-' + st[idx(d[0], x, y, z)]; f.appendChild(s); }
+        c.appendChild(f);
+      });
+      (layer && y === 1 ? layer : rot).appendChild(c);
+    }
+    el.appendChild(rot);
+  });
+  document.querySelectorAll('[data-view]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.body.classList.toggle('phone', b.dataset.view === 'phone');
+      document.querySelectorAll('[data-view]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+    });
+  });
+  document.querySelectorAll('[data-sound]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var on = b.getAttribute('aria-pressed') !== 'true';
+      document.querySelectorAll('[data-sound]').forEach(function (o) { o.setAttribute('aria-pressed', String(on)); });
+    });
+  });
+})();
+</script>
+</body>
+</html>

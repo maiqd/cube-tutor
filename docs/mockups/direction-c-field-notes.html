@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cube Tutor — Direction C: Field Notes</title>
+<style>
+/* ---------- Direction C tokens (map 1:1 onto src/ui/theme.ts) ---------- */
+:root {
+  --ct-bg: #f3efe6;
+  --ct-surface: #fffcf5;
+  --ct-text: #22262a;
+  --ct-muted: #585e66;
+  --ct-border: #cbc3b0;
+  --ct-accent: #1d4e89;
+  --ct-accent-text: #ffffff;
+  --ct-focus: #b4430f;
+  --ct-font: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --ct-font-ui: 'Gill Sans', 'Gill Sans MT', Seravek, Optima, Candara, 'Segoe UI', sans-serif;
+  --ct-font-hand: 'Bradley Hand', 'Segoe Print', 'Marker Felt', 'Comic Neue', cursive;
+  --ct-font-mono: 'Iowan Old Style', Palatino, Georgia, serif;
+  --ct-radius: 0.25rem;
+  --ct-ink-2: #b4430f; /* annotation ink (rust) */
+  --st-Y: #ffd500; --st-W: #ffffff; --st-G: #009b48; --st-B: #0046ad; --st-O: #ff5800; --st-R: #b71234;
+  --plastic: #2a2a2e;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #e7e1d4; color: var(--ct-text); font-family: var(--ct-font); line-height: 1.6; }
+:focus-visible { outline: 2.5px solid var(--ct-focus); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+svg.i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: -.12em; }
+
+/* ---------- mockup chrome ---------- */
+.mock-bar { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; padding: .75rem 1rem; background: var(--ct-text); color: #f3efe6; font-family: var(--ct-font-ui); }
+.mock-bar strong { font-family: var(--ct-font); font-style: italic; font-size: 1.1rem; font-weight: 600; }
+.mock-bar small { color: #cfc9bc; }
+.mock-toggle { display: inline-flex; border: 1px solid #f3efe6; border-radius: var(--ct-radius); overflow: hidden; }
+.mock-toggle button { font: inherit; font-size: .85rem; padding: .3rem .8rem; background: transparent; color: #f3efe6; border: 0; cursor: pointer; }
+.mock-toggle button[aria-pressed='true'] { background: #f3efe6; color: var(--ct-text); }
+.frames { display: grid; gap: 2.5rem; padding: 1.5rem 1rem 3rem; justify-items: center; }
+.frame { width: 100%; max-width: 72rem; }
+.frame-label { font-family: var(--ct-font-ui); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ct-muted); margin: 0 0 .5rem; }
+.screen { container-type: inline-size; overflow: hidden; border: 1px solid var(--ct-border); border-radius: 2px; box-shadow: 0 1px 0 #fff inset, 0 18px 40px -24px rgba(34,38,42,.45);
+  background-color: var(--ct-bg);
+  background-image: linear-gradient(rgba(29,78,137,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(29,78,137,.07) 1px, transparent 1px);
+  background-size: 22px 22px; }
+body.phone .frames { grid-template-columns: repeat(auto-fit, 375px); justify-content: center; }
+body.phone .frame { max-width: 375px; }
+body.phone .screen { border: 9px solid #2b2d31; border-radius: 2.25rem; }
+@media (max-width: 420px) { .frames { padding: 1rem .5rem 2rem; } body.phone .frames { grid-template-columns: 1fr; } body.phone .screen { border-width: 1px; border-radius: 2px; } }
+
+/* ---------- app shell ---------- */
+.nav { display: flex; align-items: center; gap: 1rem; padding: .8rem 1.1rem; border-bottom: 1px solid var(--ct-text); font-family: var(--ct-font-ui); }
+.brand { font-family: var(--ct-font); font-style: italic; font-weight: 700; font-size: 1.2rem; color: var(--ct-text); text-decoration: none; margin-right: auto; }
+.brand::before { content: '§ '; color: var(--ct-accent); font-style: normal; }
+.nav-links { display: none; gap: 1.1rem; }
+.nav-links a { color: var(--ct-text); text-decoration: none; font-size: .95rem; letter-spacing: .03em; }
+.nav-links a[aria-current='page'] { text-decoration: underline; text-decoration-color: var(--ct-accent); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.icon-btn { display: inline-flex; align-items: center; gap: .4rem; font: inherit; font-size: .85rem; padding: .3rem .65rem; border: 1px solid var(--ct-text); border-radius: 999px; background: transparent; color: var(--ct-text); cursor: pointer; }
+.icon-btn[aria-pressed='false'] .on, .icon-btn[aria-pressed='true'] .off { display: none; }
+@container (min-width: 640px) { .nav-links { display: flex; } }
+
+/* ---------- cube ---------- */
+.cube { --s: 2.6rem; position: relative; width: calc(var(--s) * 5.2); height: calc(var(--s) * 5.2); perspective: 1400px; margin: 0 auto; }
+.cube-rot { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; transform: rotateX(-30deg) rotateY(-42deg); }
+.cube-layer { position: absolute; transform-style: preserve-3d; transform: rotateY(-35deg); }
+.cubie { position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); transform-style: preserve-3d; }
+.face { position: absolute; inset: 0; background: var(--plastic); border-radius: 8%; display: grid; padding: 6%; }
+.st { display: block; border-radius: 10%; }
+.st-Y { background: var(--st-Y); } .st-W { background: var(--st-W); } .st-G { background: var(--st-G); }
+.st-B { background: var(--st-B); } .st-O { background: var(--st-O); } .st-R { background: var(--st-R); }
+@media (prefers-reduced-motion: no-preference) {
+  .cube-home .cube-layer { animation: home-twist 7s cubic-bezier(.45,0,.55,1) infinite; }
+  .cube-lesson .cube-layer { animation: lesson-twist 3.2s cubic-bezier(.45,0,.55,1) infinite; }
+  .reveal { animation: ink .9s ease-out both; }
+  .reveal-2 { animation-delay: .15s; } .reveal-3 { animation-delay: .3s; }
+}
+@keyframes home-twist { 0%, 30% { transform: rotateY(-35deg); } 50%, 80% { transform: rotateY(0deg); } 100% { transform: rotateY(-35deg); } }
+@keyframes lesson-twist { 0%, 25% { transform: rotateY(0); } 70%, 100% { transform: rotateY(-90deg); } }
+@keyframes ink { from { opacity: 0; transform: translateY(6px); } }
+
+/* ---------- shared ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; font: inherit; font-family: var(--ct-font-ui); font-size: 1rem; letter-spacing: .04em; padding: .7rem 1.3rem; border: 1px solid var(--ct-accent); border-radius: var(--ct-radius); background: var(--ct-accent); color: var(--ct-accent-text); text-decoration: none; cursor: pointer; }
+.btn:hover { background: #163d6c; }
+.btn-2 { background: transparent; color: var(--ct-accent); }
+.btn-2:hover { background: rgba(29,78,137,.08); }
+.btn-sm { font-size: .92rem; padding: .5rem 1rem; }
+.smallcaps { font-family: var(--ct-font-ui); font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; color: var(--ct-muted); margin: 0; }
+.hand { font-family: var(--ct-font-hand); color: var(--ct-ink-2); }
+.badge { font-family: var(--ct-font-hand); font-size: .9rem; color: var(--ct-ink-2); }
+
+/* ---------- HOME ---------- */
+.home { display: grid; gap: 1.5rem; padding: 1.5rem 1.1rem 2rem; }
+.masthead { display: grid; gap: .6rem; }
+.masthead h1 { font-weight: 700; font-size: 3rem; line-height: 1; margin: 0; letter-spacing: -.01em; }
+.masthead h1 i { color: var(--ct-accent); }
+.masthead p { margin: 0; font-size: 1.15rem; max-width: 30rem; }
+.plate { position: relative; margin: 0; background: var(--ct-surface); border: 1px solid var(--ct-border); padding: .75rem .75rem .6rem; }
+.plate::before { content: ''; position: absolute; inset: 5px; border: 1px solid var(--ct-border); pointer-events: none; }
+.plate figcaption { font-size: .9rem; color: var(--ct-muted); font-style: italic; border-top: 1px solid var(--ct-border); padding-top: .45rem; margin-top: .25rem; position: relative; }
+.plate figcaption b { font-style: normal; font-family: var(--ct-font-ui); letter-spacing: .08em; font-weight: 600; color: var(--ct-text); margin-right: .4rem; }
+.plate-note { margin: 0 .25rem 0 auto; transform: rotate(3deg); font-size: 1rem; line-height: 1.15; text-align: right; max-width: 9rem; }
+.plate-note br { display: none; }
+.home-left { display: grid; gap: 1.25rem; align-content: start; }
+.cta-row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.cta-row .resume { font-style: italic; color: var(--ct-muted); font-size: .95rem; }
+.picker { border: 0; margin: 0; padding: 0; }
+.picker legend { padding: 0; margin-bottom: .4rem; }
+.picker-list { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; }
+.pk { position: relative; display: inline-flex; align-items: baseline; gap: .35rem; font-size: 1.1rem; cursor: pointer; padding: .15rem 0; }
+.pk input { accent-color: var(--ct-accent); width: 1rem; height: 1rem; margin: 0; align-self: center; }
+.pk:has(input:disabled) { color: var(--ct-muted); cursor: not-allowed; }
+.pk:has(input:disabled) .nm { text-decoration: line-through; text-decoration-thickness: 1px; text-decoration-color: rgba(88,94,102,.6); }
+.toc h2 { font-size: 1.5rem; margin: 0 0 .25rem; font-weight: 700; }
+.toc-sub { margin: 0 0 .75rem; color: var(--ct-muted); font-style: italic; }
+.toc ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ct-text); }
+.toc li { border-bottom: 1px solid var(--ct-border); }
+.entry { display: flex; align-items: baseline; gap: .6rem; padding: .55rem .1rem; color: var(--ct-text); text-decoration: none; }
+.entry .ch { font-family: var(--ct-font-ui); font-size: .8rem; letter-spacing: .1em; color: var(--ct-muted); width: 1.6rem; flex: none; }
+.entry .tt { font-size: 1.08rem; }
+.entry .lead { flex: 1; min-width: 1rem; border-bottom: 2px dotted var(--ct-border); transform: translateY(-.3em); }
+.entry .st8 { font-family: var(--ct-font-ui); font-size: .85rem; display: inline-flex; gap: .3rem; align-items: center; white-space: nowrap; }
+.entry.done .tt { text-decoration: none; }
+.entry.done .st8 { color: var(--ct-text); }
+.entry.now { background: rgba(29,78,137,.07); border-left: 3px solid var(--ct-accent); padding-left: .5rem; margin-left: -.1rem; }
+.entry.now .tt { font-weight: 700; }
+.entry.now .st8 { color: var(--ct-accent); font-weight: 600; }
+.entry.locked { color: var(--ct-muted); }
+.entry.locked .tt { font-style: italic; }
+@container (min-width: 760px) {
+  .home { grid-template-columns: 1fr 1fr; padding: 2.5rem 2.5rem 3rem; gap: 2rem 3rem; }
+  .masthead { grid-column: 1 / -1; grid-template-columns: auto 1fr; align-items: end; gap: 0 2rem; border-bottom: 3px double var(--ct-text); padding-bottom: 1rem; }
+  .masthead .smallcaps { grid-column: 1 / -1; }
+  .masthead h1 { font-size: 4.6rem; }
+  .plate-note { position: absolute; right: .9rem; top: .9rem; margin: 0; }
+  .plate-note br { display: inline; }
+  .cube { --s: 3.3rem; }
+}
+
+/* ---------- LESSON ---------- */
+.lesson { display: grid; gap: 1.2rem; padding: 1.25rem 1.1rem 1.75rem; }
+.chapters { display: flex; align-items: center; gap: .6rem; font-family: var(--ct-font-ui); font-size: .82rem; color: var(--ct-muted); }
+.chapters ol { list-style: none; display: flex; gap: .3rem; margin: 0; padding: 0; }
+.chapters li { width: 1.55rem; height: 1.55rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--ct-text); color: var(--ct-text); font-size: .78rem; }
+.chapters li.done { background: var(--ct-text); color: var(--ct-bg); }
+.chapters li.now { background: var(--ct-accent); border-color: var(--ct-accent); color: #fff; outline: 2px solid var(--ct-accent); outline-offset: 2px; }
+.chapters li.locked { border-style: dashed; color: var(--ct-muted); border-color: var(--ct-muted); }
+.lesson-head h1 { font-size: 2.3rem; line-height: 1.05; margin: .3rem 0 .5rem; }
+.lesson-head .goal { margin: 0; font-style: italic; font-size: 1.1rem; border-left: 3px solid var(--ct-accent); padding-left: .75rem; }
+.lesson-head .goal b { font-style: normal; font-family: var(--ct-font-ui); font-weight: 600; letter-spacing: .1em; font-size: .78rem; text-transform: uppercase; margin-right: .35rem; color: var(--ct-accent); }
+.body-copy p { margin: 0 0 .8rem; font-size: 1.08rem; max-width: 34rem; }
+.body-copy p:first-child::first-letter { float: left; font-size: 3.2rem; line-height: .85; padding: .3rem .4rem 0 0; font-weight: 700; color: var(--ct-accent); }
+.alg { background: var(--ct-surface); border: 1px solid var(--ct-border); padding: 1rem 1rem .9rem; display: grid; gap: .9rem; }
+.alg-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; border-bottom: 1px solid var(--ct-border); padding-bottom: .4rem; }
+.alg-head h2 { margin: 0; font-size: 1.25rem; font-style: italic; }
+.moves { list-style: none; margin: .4rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .2rem .55rem; align-items: baseline; }
+.move { position: relative; font-family: var(--ct-font-mono); font-size: 1.65rem; padding: 0 .3rem; min-width: 1.6rem; text-align: center; }
+.move.past { color: var(--ct-muted); }
+.move[aria-current='step'] { color: var(--ct-accent); font-weight: 700; }
+.move[aria-current='step']::before { content: ''; position: absolute; inset: -.15rem -.45rem -.05rem -.5rem; border: 2px solid var(--ct-ink-2); border-radius: 55% 45% 50% 48% / 52% 48% 55% 45%; transform: rotate(-4deg); }
+.move[aria-current='step']::after { content: '↑ now'; position: absolute; left: 50%; top: 100%; transform: translateX(-30%) rotate(-3deg); font-family: var(--ct-font-hand); font-size: .9rem; font-weight: 400; color: var(--ct-ink-2); white-space: nowrap; }
+.controls { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.lesson-nav { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; border-top: 3px double var(--ct-text); padding-top: 1rem; }
+.lesson .plate .cube { --s: 2.5rem; }
+.margin-note { font-size: 1.05rem; line-height: 1.25; margin: 0; transform: rotate(-2deg); }
+@container (min-width: 760px) {
+  .lesson { grid-template-columns: 1fr 1fr; padding: 2rem 2.5rem 2.5rem; gap: 1.25rem 3rem; }
+  .chapters, .lesson-head, .lesson-nav { grid-column: 1 / -1; }
+  .lesson-head { border-bottom: 3px double var(--ct-text); padding-bottom: 1rem; }
+  .lesson-head h1 { font-size: 3.4rem; }
+  .lesson .plate { grid-row: span 2; align-self: start; }
+  .lesson .plate .cube { --s: 3.2rem; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="1.5"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 013 0V12m0-1.5v-2a1.5 1.5 0 013 0V12m0-1a1.5 1.5 0 013 0v4.5A5.5 5.5 0 0111.5 21h-.6a5 5 0 01-4-2l-2.6-3.6a1.5 1.5 0 012.3-1.9L8 15"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></symbol>
+</svg>
+
+<header class="mock-bar">
+  <div><strong>Direction C · Field Notes</strong> <small>a calm study notebook: paper, ink, margin notes</small></div>
+  <div class="mock-toggle" role="group" aria-label="Mockup view">
+    <button type="button" aria-pressed="true" data-view="wide">Wide</button>
+    <button type="button" aria-pressed="false" data-view="phone">Phone 375</button>
+  </div>
+</header>
+
+<main class="frames">
+  <!-- ================= HOME ================= -->
+  <section class="frame" aria-label="Home screen mockup">
+    <p class="frame-label">Home</p>
+    <div class="screen">
+      <nav class="nav" aria-label="Main">
+        <a class="brand" href="#">Cube Tutor</a>
+        <div class="nav-links"><a href="#" aria-current="page">Home</a><a href="#">Path</a><a href="#">Practice</a><a href="#">Library</a></div>
+        <button class="icon-btn" type="button" aria-pressed="true" aria-label="Sound" data-sound><svg class="i on" aria-hidden="true"><use href="#i-sound"/></svg><svg class="i off" aria-hidden="true"><use href="#i-mute"/></svg><span class="on" aria-hidden="true">Sound</span><span class="off" aria-hidden="true">Muted</span></button>
+      </nav>
+      <div class="home">
+        <header class="masthead reveal">
+          <p class="smallcaps">A field guide to the 3x3 · beginner method</p>
+          <h1>Cube <i>Tutor</i></h1>
+          <p>Learn to solve the cube the way you'd learn anything worth knowing: one chapter at a time, with the cube in your hands.</p>
+        </header>
+        <div class="home-left reveal reveal-2">
+          <figure class="plate">
+            <p class="plate-note hand" aria-hidden="true">every move <br>is a lesson</p>
+            <div class="cube cube-home" data-cube data-turn="U" role="img" aria-label="A solved cube with its top layer turning"></div>
+            <figcaption><b>Fig. 1</b>White on the bottom, yellow on top. We never flip it.</figcaption>
+          </figure>
+          <div class="cta-row">
+            <a class="btn" href="#">Continue reading<svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a>
+            <span class="resume">Chapter 6, The sune</span>
+          </div>
+          <fieldset class="picker">
+            <legend class="smallcaps">Which puzzle?</legend>
+            <div class="picker-list">
+              <label class="pk"><input type="radio" name="c-type" checked><span class="nm">3x3</span></label>
+              <label class="pk"><input type="radio" name="c-type" disabled><span class="nm">2x2</span><span class="badge">soon</span></label>
+              <label class="pk"><input type="radio" name="c-type" disabled><span class="nm">4x4</span><span class="badge">soon</span></label>
+              <label class="pk"><input type="radio" name="c-type" disabled><span class="nm">Pyraminx</span><span class="badge">soon</span></label>
+            </div>
+          </fieldset>
+        </div>
+        <section class="toc reveal reveal-3" aria-labelledby="c-toc">
+          <h2 id="c-toc">Contents</h2>
+          <p class="toc-sub">Five chapters behind you, two to go.</p>
+          <ol>
+            <li><a class="entry done" href="#"><span class="ch">I</span><span class="tt">Meet the cube</span><span class="lead"></span><span class="st8"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>done</span></a></li>
+            <li><a class="entry done" href="#"><span class="ch">II</span><span class="tt">The white cross</span><span class="lead"></span><span class="st8"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>done</span></a></li>
+            <li><a class="entry done" href="#"><span class="ch">III</span><span class="tt">First-layer corners</span><span class="lead"></span><span class="st8"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>done</span></a></li>
+            <li><a class="entry done" href="#"><span class="ch">IV</span><span class="tt">Second-layer edges</span><span class="lead"></span><span class="st8"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>done</span></a></li>
+            <li><a class="entry done" href="#"><span class="ch">V</span><span class="tt">The yellow cross</span><span class="lead"></span><span class="st8"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>done</span></a></li>
+            <li><a class="entry now" href="#" aria-current="step"><span class="ch">VI</span><span class="tt">Orient last corners</span><span class="lead"></span><span class="st8"><svg class="i" aria-hidden="true"><use href="#i-pen"/></svg>reading</span></a></li>
+            <li><span class="entry locked" aria-disabled="true"><span class="ch">VII</span><span class="tt">Permute last corners</span><span class="lead"></span><span class="st8"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>locked</span></span></li>
+          </ol>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LESSON ================= -->
+  <section class="frame" aria-label="Lesson screen mockup">
+    <p class="frame-label">Lesson</p>
+    <div class="screen">
+      <nav class="nav" aria-label="Main">
+        <a class="brand" href="#">Cube Tutor</a>
+        <div class="nav-links"><a href="#">Home</a><a href="#" aria-current="page">Path</a><a href="#">Practice</a><a href="#">Library</a></div>
+        <button class="icon-btn" type="button" aria-pressed="true" aria-label="Sound" data-sound><svg class="i on" aria-hidden="true"><use href="#i-sound"/></svg><svg class="i off" aria-hidden="true"><use href="#i-mute"/></svg><span class="on" aria-hidden="true">Sound</span><span class="off" aria-hidden="true">Muted</span></button>
+      </nav>
+      <div class="lesson">
+        <div class="chapters">
+          <ol aria-label="Chapters: 1 to 5 done, 6 in progress, 7 locked">
+            <li class="done" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></li><li class="done" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></li><li class="done" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></li><li class="done" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></li><li class="done" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></li><li class="now" aria-hidden="true">6</li><li class="locked" aria-hidden="true"><svg class="i"><use href="#i-lock"/></svg></li>
+          </ol>
+          <span>Ch. 6/7 · p. 1/2</span>
+        </div>
+        <header class="lesson-head">
+          <p class="smallcaps">Chapter VI · Orient last corners</p>
+          <h1>The sune</h1>
+          <p class="goal"><b>Goal</b>Turn all four top corners so yellow faces up.</p>
+        </header>
+        <figure class="plate">
+          <p class="plate-note hand" aria-hidden="true">top layer, <br>clockwise →</p>
+          <div class="cube cube-lesson" data-cube data-turn="U" data-state="RYBYYYYYOYOOOOOOOOYGGGGGGGGWWWWWWWWWYRRRRRRRRYBBBBBBBB" role="img" aria-label="Cube with the first two layers solved; the top layer is turning clockwise"></div>
+          <figcaption><b>Fig. 6.1</b>Move 4 of 7: <strong>U</strong>, the top layer turns clockwise.</figcaption>
+        </figure>
+        <div class="body-copy">
+          <p>Sune is a famous little algorithm: R U R' U R U2 R'. It twists the top corners to bring more yellow to the top while keeping the first two layers intact.</p>
+          <p>If only one corner has yellow on top, turn the top until that corner sits at the front left, then do it. Repeat until yellow faces up on all four corners.</p>
+        </div>
+        <section class="alg" aria-labelledby="c-alg">
+          <div class="alg-head"><h2 id="c-alg">Sune</h2><span class="smallcaps">move 4 of 7</span></div>
+          <ol class="moves" aria-label="Sune moves">
+            <li class="move past">R</li><li class="move past">U</li><li class="move past">R′</li>
+            <li class="move" aria-current="step">U</li>
+            <li class="move">R</li><li class="move">U2</li><li class="move">R′</li>
+          </ol>
+          <div class="controls">
+            <button class="btn btn-sm" type="button"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Play</button>
+            <button class="btn btn-sm btn-2" type="button"><svg class="i" aria-hidden="true"><use href="#i-hand"/></svg>Try it</button>
+          </div>
+        </section>
+        <nav class="lesson-nav" aria-label="Lessons">
+          <a class="btn btn-sm btn-2" href="#"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg>Previous page</a>
+          <a class="btn btn-sm" href="#">Next: Mirror sune<svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a>
+        </nav>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* Builds the CSS-3D cubes from a 54-char facelet string (U R F D L B, row-major per face). */
+(function () {
+  var SOLVED = 'YYYYYYYYYOOOOOOOOOGGGGGGGGGWWWWWWWWWRRRRRRRRRBBBBBBBBB';
+  var ORDER = 'URFDLB';
+  var H = 'translateZ(calc(var(--s) / 2))';
+  var DIRS = [['F','z',1,H],['B','z',-1,'rotateY(180deg) '+H],['R','x',1,'rotateY(90deg) '+H],['L','x',-1,'rotateY(-90deg) '+H],['U','y',1,'rotateX(90deg) '+H],['D','y',-1,'rotateX(-90deg) '+H]];
+  function idx(f, x, y, z) {
+    var r, c;
+    if (f === 'U') { r = z + 1; c = x + 1; } else if (f === 'D') { r = 1 - z; c = x + 1; }
+    else if (f === 'F') { r = 1 - y; c = x + 1; } else if (f === 'B') { r = 1 - y; c = 1 - x; }
+    else if (f === 'R') { r = 1 - y; c = 1 - z; } else { r = 1 - y; c = z + 1; }
+    return ORDER.indexOf(f) * 9 + r * 3 + c;
+  }
+  document.querySelectorAll('[data-cube]').forEach(function (el) {
+    var st = el.dataset.state || SOLVED;
+    var rot = document.createElement('div'); rot.className = 'cube-rot';
+    var layer = null;
+    if (el.dataset.turn) { layer = document.createElement('div'); layer.className = 'cube-layer'; rot.appendChild(layer); }
+    for (var x = -1; x <= 1; x++) for (var y = -1; y <= 1; y++) for (var z = -1; z <= 1; z++) {
+      if (!x && !y && !z) continue;
+      var c = document.createElement('div'); c.className = 'cubie';
+      c.style.transform = 'translate3d(calc(' + x + ' * var(--s)), calc(' + (-y) + ' * var(--s)), calc(' + z + ' * var(--s)))';
+      var p = { x: x, y: y, z: z };
+      DIRS.forEach(function (d) {
+        var f = document.createElement('div'); f.className = 'face'; f.style.transform = d[3];
+        if (p[d[1]] === d[2]) { var s = document.createElement('i'); s.className = 'st st-' + st[idx(d[0], x, y, z)]; f.appendChild(s); }
+        c.appendChild(f);
+      });
+      (layer && y === 1 ? layer : rot).appendChild(c);
+    }
+    el.appendChild(rot);
+  });
+  document.querySelectorAll('[data-view]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.body.classList.toggle('phone', b.dataset.view === 'phone');
+      document.querySelectorAll('[data-view]').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+    });
+  });
+  document.querySelectorAll('[data-sound]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var on = b.getAttribute('aria-pressed') !== 'true';
+      document.querySelectorAll('[data-sound]').forEach(function (o) { o.setAttribute('aria-pressed', String(on)); });
+    });
+  });
+})();
+</script>
+</body>
+</html>
