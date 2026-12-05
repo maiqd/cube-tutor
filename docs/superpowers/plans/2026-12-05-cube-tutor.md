@@ -259,15 +259,15 @@ after applying crossSolver then firstLayerSolver moves: isFirstLayerSolved === t
   - `secondLayerSolver: StageSolver` (id `'second-layer'`) — for each U-layer edge: insert right (algorithmRef `'second-layer-right'`) or left (`'second-layer-left'`); if the edge sits in its target slot flipped, or above the wrong slot, eject it first with the appropriate insert, then re-insert. `goal`/`note` set.
   - Helper `isSecondLayerSolved(state: CubeState): boolean`.
 
-- [ ] **Step 1: Write the failing test** — over 100 random scrambles: after applying cross + first-layer + second-layer moves, `isSecondLayerSolved === true` (bottom two layers solved, cross intact).
+- [x] **Step 1: Write the failing test** — over 100 random scrambles: after applying cross + first-layer + second-layer moves, `isSecondLayerSolved === true` (bottom two layers solved, cross intact).
 
-- [ ] **Step 2: Run `npm test`** — Expected: FAIL.
+- [x] **Step 2: Run `npm test`** — Expected: FAIL.
 
-- [ ] **Step 3: Implement** the case table (finite cases: right insert, left insert, eject-and-reinsert variants). The property test is the guard; exact case enumeration is the builder's.
+- [x] **Step 3: Implement** the case table (finite cases: right insert, left insert, eject-and-reinsert variants). The property test is the guard; exact case enumeration is the builder's.
 
-- [ ] **Step 4: Run `npm test`** — Expected: PASS.
+- [x] **Step 4: Run `npm test`** — Expected: PASS.
 
-- [ ] **Step 5: Commit** — `git add src/core && git commit -m "feat: second-layer solver stage"`
+- [x] **Step 5: Commit** — `git add src/core && git commit -m "feat: second-layer solver stage"`
 
 ---
 
