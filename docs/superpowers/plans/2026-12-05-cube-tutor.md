@@ -558,7 +558,7 @@ stage ids deep-equal ['notation','cross','first-layer','second-layer','yellow-cr
   - `src/ui/practice/solveFlow.ts`: `runSolve(input: PracticeInput, learnedStageIds: string[]): { ok: true; solution: Solution } | { ok: false; error: string }` where `PracticeInput = { mode: 'scramble' } | { mode: 'typed'; text: string } | { mode: 'twisted' }`. `scramble` → `engine3x3.scramble()`; `typed` → `parseNotation` (empty/whitespace-only text → `{ ok: false, error: 'type a scramble first' }`; `NotationError` → friendly message, never thrown); `twisted` → the current cube state; then `beginnerSolver.solve(state, { allowedStages: learnedStageIds })` — if the returned solution carries `error` (impossible state), `runSolve` returns `{ ok: false, error: solution.error }`.
   - `/practice` screen: the three input modes; **Solve it** → walkthrough: steps grouped by `goal`, each with moves + note + algorithmRef link back to its lesson; playback controls play/pause/step/speed (a small state machine driving the controller); when `solution.solvedStages < 6` show the celebration banner ("You can solve the first two layers — keep going!"); invalid state → the friendly error; when no stages are learned → point the learner to the journey first (per spec builder note).
 
-- [ ] **Step 1: Write the failing tests**:
+- [x] **Step 1: Write the failing tests**:
 
 ```ts
 // solveFlow: { mode: 'scramble' } with all stages learned → ok:true, solution.solved === true
@@ -573,13 +573,13 @@ stage ids deep-equal ['notation','cross','first-layer','second-layer','yellow-cr
 // E2E: /practice renders; Solve it produces steps; invalid state shows the friendly message; typed 'zzz' shows the inline error
 ```
 
-- [ ] **Step 2: Run `npm test` and `npm run test:e2e`** — Expected: FAIL.
+- [x] **Step 2: Run `npm test` and `npm run test:e2e`** — Expected: FAIL.
 
-- [ ] **Step 3: Implement** `solveFlow.ts` + `Practice.tsx`.
+- [x] **Step 3: Implement** `solveFlow.ts` + `Practice.tsx`.
 
-- [ ] **Step 4: Run tests** — Expected: PASS.
+- [x] **Step 4: Run tests** — Expected: PASS.
 
-- [ ] **Step 5: Commit** — `git add src/ui e2e && git commit -m "feat: practice screen with method-aware solve walkthrough"`
+- [x] **Step 5: Commit** — `git add src/ui e2e && git commit -m "feat: practice screen with method-aware solve walkthrough"`
 
 ---
 
