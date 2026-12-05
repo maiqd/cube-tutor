@@ -106,7 +106,7 @@ git add -A && git commit -m "chore: scaffold Vite + React + TS + R3F + vitest"
   - `invertMove(m: Move): Move` — `'' ↔ "'"`, `'2'` unchanged
   - `invertMoves(moves: Move[]): Move[]` — reverse order, invert each
 
-- [ ] **Step 1: Write the failing tests** — `src/core/cube/moves.test.ts`:
+- [x] **Step 1: Write the failing tests** — `src/core/cube/moves.test.ts`:
 
 ```ts
 parseNotation("R U R' F2") → [{face:'R',turn:''},{face:'U',turn:''},{face:'R',turn:"'"},{face:'F',turn:'2'}]
@@ -119,13 +119,13 @@ invertMoves(parseNotation("R U")) deep-equals parseNotation("U' R'")
 invertMove({face:'R',turn:'2'}) → {face:'R',turn:'2'}
 ```
 
-- [ ] **Step 2: Run `npm test`** — Expected: FAIL (modules not defined).
+- [x] **Step 2: Run `npm test`** — Expected: FAIL (modules not defined).
 
-- [ ] **Step 3: Implement** in `src/core/cube/types.ts` + `moves.ts`: tokenizer splits on whitespace; each token must match `^([UDLRFB])(['2]?)$` or throw `NotationError` naming the bad token.
+- [x] **Step 3: Implement** in `src/core/cube/types.ts` + `moves.ts`: tokenizer splits on whitespace; each token must match `^([UDLRFB])(['2]?)$` or throw `NotationError` naming the bad token.
 
-- [ ] **Step 4: Run `npm test`** — Expected: PASS.
+- [x] **Step 4: Run `npm test`** — Expected: PASS.
 
-- [ ] **Step 5: Commit** — `git add src/core && git commit -m "feat: move notation parser and formatter"`
+- [x] **Step 5: Commit** — `git add src/core && git commit -m "feat: move notation parser and formatter"`
 
 ---
 
