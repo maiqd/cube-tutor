@@ -94,34 +94,44 @@ async function drag(page: Page, from: { x: number; y: number }, to: { x: number;
   await page.mouse.up()
 }
 
-test('dragging the F face right column upward turns R', async ({ page }) => {
-  const at = await projector(page)
-  // Sticker on F (z = +1.49) of cubie (1, 0, 1), dragged up along the face.
-  await drag(page, at(1, 0, 1.49), at(1, 0.9, 1.49))
-  await expect.poll(() => getCube(page)).not.toBe(SOLVED)
-  const cube = await getCube(page)
-  expect([cube[2], cube[5], cube[8]]).toEqual(['G', 'G', 'G'])
-})
+// Geometry specs hit-test against a fixed camera, so rotation must be off. Reduced motion
+// suppresses Home's autoRotate; the assertion below proves the camera is static.
+test.describe('drag geometry (static camera)', () => {
+  test.use({ reducedMotion: 'reduce' })
+  test.beforeEach(async ({ page }) => {
+    await expect(page.locator('.cube-scene[data-scene-ready]')).toBeAttached()
+    await expect(page.locator('.cube-scene')).not.toHaveAttribute('data-auto-rotate', /.*/)
+  })
 
-test('dragging the U face front row rightward turns F, and the view did not orbit', async ({ page }) => {
-  const at = await projector(page)
-  await drag(page, at(-1, 1.49, 1), at(0.2, 1.49, 1))
-  await expect.poll(() => getCube(page)).not.toBe(SOLVED)
-  // F moves U's front row (indices 6,7,8) to R: U's bottom row now shows L's colour (red).
-  const cube = await getCube(page)
-  expect([cube[6], cube[7], cube[8]]).toEqual(['R', 'R', 'R'])
-  // If OrbitControls had rotated the camera during the face drag, this projected drag would miss.
-  await drag(page, at(1, 0, 1.49), at(1, -0.9, 1.49))
-  const expected = engine3x3.applyMoves(SOLVED, [
-    { face: 'F', turn: '' },
-    { face: 'R', turn: "'" },
-  ])
-  await expect.poll(() => getCube(page)).toBe(expected)
-})
+  test('dragging the F face right column upward turns R', async ({ page }) => {
+    const at = await projector(page)
+    // Sticker on F (z = +1.49) of cubie (1, 0, 1), dragged up along the face.
+    await drag(page, at(1, 0, 1.49), at(1, 0.9, 1.49))
+    await expect.poll(() => getCube(page)).not.toBe(SOLVED)
+    const cube = await getCube(page)
+    expect([cube[2], cube[5], cube[8]]).toEqual(['G', 'G', 'G'])
+  })
 
-test('dragging the background orbits the view and does not turn the cube', async ({ page }) => {
-  const box = (await page.locator('canvas').boundingBox())!
-  await drag(page, { x: box.x + 20, y: box.y + 20 }, { x: box.x + 200, y: box.y + 40 })
-  await page.waitForTimeout(400)
-  expect(await getCube(page)).toBe(SOLVED)
+  test('dragging the U face front row rightward turns F, and the view did not orbit', async ({ page }) => {
+    const at = await projector(page)
+    await drag(page, at(-1, 1.49, 1), at(0.2, 1.49, 1))
+    await expect.poll(() => getCube(page)).not.toBe(SOLVED)
+    // F moves U's front row (indices 6,7,8) to R: U's bottom row now shows L's colour (red).
+    const cube = await getCube(page)
+    expect([cube[6], cube[7], cube[8]]).toEqual(['R', 'R', 'R'])
+    // If OrbitControls had rotated the camera during the face drag, this projected drag would miss.
+    await drag(page, at(1, 0, 1.49), at(1, -0.9, 1.49))
+    const expected = engine3x3.applyMoves(SOLVED, [
+      { face: 'F', turn: '' },
+      { face: 'R', turn: "'" },
+    ])
+    await expect.poll(() => getCube(page)).toBe(expected)
+  })
+
+  test('dragging the background orbits the view and does not turn the cube', async ({ page }) => {
+    const box = (await page.locator('canvas').boundingBox())!
+    await drag(page, { x: box.x + 20, y: box.y + 20 }, { x: box.x + 200, y: box.y + 40 })
+    await page.waitForTimeout(400)
+    expect(await getCube(page)).toBe(SOLVED)
+  })
 })

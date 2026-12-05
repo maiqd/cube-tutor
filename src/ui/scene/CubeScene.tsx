@@ -87,7 +87,7 @@ export function CubeScene({ controller, autoRotate = false }: Props) {
   const spin = autoRotate && !prefersReducedMotion()
 
   return (
-    <div className="cube-scene" data-scene-ready={ready || undefined} style={{ width: '100%', height: '100%', minHeight: 320, touchAction: 'none' }}>
+    <div className="cube-scene" data-scene-ready={ready || undefined} data-auto-rotate={spin || undefined} style={{ width: '100%', height: '100%', minHeight: 320, touchAction: 'none' }}>
       <Canvas camera={{ position: [4.2, 3.6, 5.4], fov: 40 }} dpr={[1, 2]}>
         <ambientLight intensity={1.4} />
         <directionalLight position={[5, 8, 6]} intensity={1.6} />
