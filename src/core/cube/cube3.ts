@@ -1,0 +1,121 @@
+import type { CubeEngine, CubeState, Face, Move } from './types'
+import { validate } from './validate'
+
+/** Solved cube, white on the bottom: U=yellow R=red F=green D=white L=orange B=blue. */
+export const SOLVED_3x3: CubeState = 'Y'.repeat(9) + 'R'.repeat(9) + 'G'.repeat(9) + 'W'.repeat(9) + 'O'.repeat(9) + 'B'.repeat(9)
+
+type Vec = [number, number, number]
+
+const FACE_ORDER: Face[] = ['U', 'R', 'F', 'D', 'L', 'B']
+
+const NORMAL: Record<Face, Vec> = {
+  U: [0, 1, 0],
+  R: [1, 0, 0],
+  F: [0, 0, 1],
+  D: [0, -1, 0],
+  L: [-1, 0, 0],
+  B: [0, 0, -1],
+}
+
+/** Position of facelet (row, col) as seen from the given face, in cube coordinates (x right, y up, z front). */
+function position(face: Face, row: number, col: number): Vec {
+  switch (face) {
+    case 'U': return [col - 1, 1, row - 1]
+    case 'R': return [1, 1 - row, 1 - col]
+    case 'F': return [col - 1, 1 - row, 1]
+    case 'D': return [col - 1, -1, 1 - row]
+    case 'L': return [-1, 1 - row, col - 1]
+    case 'B': return [1 - col, 1 - row, -1]
+  }
+}
+
+interface Facelet { pos: Vec; normal: Vec }
+
+const FACELETS: Facelet[] = FACE_ORDER.flatMap((face) =>
+  Array.from({ length: 9 }, (_, i) => ({
+    pos: position(face, Math.floor(i / 3), i % 3),
+    normal: NORMAL[face],
+  })),
+)
+
+const dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+const cross = (a: Vec, b: Vec): Vec => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+]
+
+/** Rotate v by -90 degrees about unit axis n (clockwise as seen looking at the face from outside). */
+function rotateCw(v: Vec, n: Vec): Vec {
+  const c = cross(n, v)
+  const d = dot(n, v)
+  return [-c[0] + n[0] * d, -c[1] + n[1] * d, -c[2] + n[2] * d]
+}
+
+function faceletIndex(pos: Vec, normal: Vec): number {
+  const idx = FACELETS.findIndex((f) => f.pos.every((x, k) => x === pos[k]) && f.normal.every((x, k) => x === normal[k]))
+  if (idx < 0) throw new Error('facelet model inconsistent')
+  return idx
+}
+
+/** CW_PERM[f][dest] = source index: the sticker at source moves to dest. */
+const CW_PERM: Record<Face, number[]> = {} as Record<Face, number[]>
+for (const face of FACE_ORDER) {
+  const n = NORMAL[face]
+  const perm = Array.from({ length: 54 }, (_, i) => i)
+  FACELETS.forEach((f, src) => {
+    if (dot(f.pos, n) !== 1) return
+    perm[faceletIndex(rotateCw(f.pos, n), rotateCw(f.normal, n))] = src
+  })
+  CW_PERM[face] = perm
+}
+
+function applyPerm(state: string, perm: number[]): string {
+  let out = ''
+  for (let i = 0; i < 54; i++) out += state[perm[i]]
+  return out
+}
+
+function applyMoves(state: CubeState, moves: Move[]): CubeState {
+  let s = state
+  for (const { face, turn } of moves) {
+    const times = turn === '' ? 1 : turn === '2' ? 2 : 3
+    for (let k = 0; k < times; k++) s = applyPerm(s, CW_PERM[face])
+  }
+  return s
+}
+
+function isSolved(state: CubeState): boolean {
+  return state === SOLVED_3x3
+}
+
+const FACES_ARR: Face[] = ['U', 'D', 'L', 'R', 'F', 'B']
+const TURNS = ['', "'", '2'] as const
+
+function randomMoves(length: number): Move[] {
+  const moves: Move[] = []
+  let last: Face | null = null
+  while (moves.length < length) {
+    const face = FACES_ARR[Math.floor(Math.random() * 6)]
+    if (face === last) continue
+    last = face
+    moves.push({ face, turn: TURNS[Math.floor(Math.random() * 3)] })
+  }
+  return moves
+}
+
+function scramble(length = 20): CubeState {
+  for (;;) {
+    const s = applyMoves(SOLVED_3x3, randomMoves(length))
+    if (!isSolved(s)) return s
+  }
+}
+
+export const engine3x3: CubeEngine = {
+  typeId: '3x3',
+  solved: SOLVED_3x3,
+  applyMoves,
+  isSolved,
+  scramble,
+  validate,
+}
