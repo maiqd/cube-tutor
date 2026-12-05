@@ -220,3 +220,21 @@ well on a phone. The owner will react to mockups before implementation locks in.
 6. Screens: home → path → lesson (Try-it) → practice → library.
 7. Polish: motion, responsive, a11y, sound.
 8. Deploy to Pages (flip repo public when the owner is ready to share).
+
+### Builder-check notes (2026-12-05)
+
+The reviewer subagent stalled twice (cancelled mid-run); per the process
+fallback the check was done by reading the doc directly as the builder.
+Nothing important is left for the owner. Minor calls settled:
+
+- **Stage order verified**: orient corners (5) must come before permute (6) —
+  the sune family alters orientation *and* permutation, while
+  `U R U' L' U R' U' L` is a pure corner 3-cycle that preserves orientation,
+  so this is the only order that works with this algorithm set. *(Verified.)*
+- **Pages routing**: client-side router with basename `/cube-tutor/`; hash
+  routing or a `404.html` fallback so deep links survive on GitHub Pages.
+  *(Builder's call.)*
+- **Version pins at scaffold**: React 19 + @react-three/fiber v9 + matching
+  drei. *(Builder's call.)*
+- **Empty-progress Practice**: "Solve it" is always available; with no stages
+  learned yet it points the learner to the journey first. *(Builder's call.)*
