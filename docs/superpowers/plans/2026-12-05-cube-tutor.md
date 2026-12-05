@@ -326,7 +326,7 @@ after applying crossSolver then firstLayerSolver moves: isFirstLayerSolved === t
   - `beginnerCurriculum: CurriculumModule` — stage ids in order: `'notation'`, `'cross'`, `'first-layer'`, `'second-layer'`, `'yellow-cross'`, `'orient-corners'`, `'permute-corners'`. Algorithm ids + notation: `'right-hook'` = `R U R' U'`; `'second-layer-right'` = `U R U' R' U' F' U F`; `'second-layer-left'` = `U' F' U F U R U' R'`; `'yellow-cross'` = `F R U R' U' F'`; `'sune'` = `R U R' U R U2 R'`; `'sune-mirror'` = `L' U' L U' L' U2 L`; `'corner-cycle'` = `R' F R' B2 R F' R' B2 R2` (orientation-preserving A-perm; the originally planned `U R U' L' U R' U' L` twists corners — verified in Task 7). The permute-corners lesson copy must also explain that the last stage places the top edges, using the already-taught sune family (Task 7 solver does this inside the same stage). Lessons with `challengeAlgorithmId` for every algorithm-teaching lesson (stages 2–6); `'notation'` stage has `algorithms: []`. Lesson `body` copy is drafted here (short, encouraging, beginner-friendly) — owner reviews later.
   - `src/core/registry.ts`: `cubeTypes: Map<string, CubeEngine>` (`'3x3'` → `engine3x3`); `methods: Map<string, { strategy: SolveStrategy; curriculum: CurriculumModule }>` (`'beginner'` → `{ beginnerSolver, beginnerCurriculum }`).
 
-- [ ] **Step 1: Write the failing tests**:
+- [x] **Step 1: Write the failing tests**:
 
 ```ts
 beginnerCurriculum.stages.length === 7
@@ -338,13 +338,13 @@ stage ids deep-equal ['notation','cross','first-layer','second-layer','yellow-cr
 //   && methods.get('beginner') has strategy.methodId === 'beginner' and the curriculum
 ```
 
-- [ ] **Step 2: Run `npm test`** — Expected: FAIL.
+- [x] **Step 2: Run `npm test`** — Expected: FAIL.
 
-- [ ] **Step 3: Implement** types + data + registry.
+- [x] **Step 3: Implement** types + data + registry.
 
-- [ ] **Step 4: Run `npm test`** — Expected: PASS.
+- [x] **Step 4: Run `npm test`** — Expected: PASS.
 
-- [ ] **Step 5: Commit** — `git add src/core && git commit -m "feat: beginner curriculum data and plugin registry"`
+- [x] **Step 5: Commit** — `git add src/core && git commit -m "feat: beginner curriculum data and plugin registry"`
 
 ---
 
