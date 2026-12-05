@@ -104,4 +104,13 @@ a.ct-node:hover { border-color: var(--ct-accent); }
 .ct-step-body { display: flex; flex-direction: column; gap: var(--ct-space-sm); }
 .ct-note { line-height: 1.55; }
 .ct-already { color: var(--ct-muted); font-style: italic; }
+.ct-library { display: flex; flex-direction: column; gap: var(--ct-space-md); }
+.ct-library h1, .ct-card h2 { margin: 0; }
+.ct-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--ct-space-md); }
+.ct-card { display: flex; flex-direction: column; gap: var(--ct-space-sm); padding: var(--ct-space-md); border: 1px solid var(--ct-border); border-radius: var(--ct-radius); background: var(--ct-surface); }
+.ct-card p { margin: 0; }
+.ct-card-state { display: flex; flex-wrap: wrap; gap: var(--ct-space-sm); align-items: center; }
+.ct-card-learned { border-color: var(--ct-accent); }
+.ct-card-locked { color: var(--ct-muted); background: var(--ct-bg); border-style: dashed; }
+.ct-card-locked .ct-move { opacity: 0.6; }
 `

@@ -112,3 +112,11 @@ export function selectStageStatus(
   const earlierNotDone = stages.slice(0, Math.max(idx, 0)).some((s) => !s.lessons.every((l) => done.has(l.id)))
   return earlierNotDone ? 'locked' : 'in-progress'
 }
+
+/** Status of every stage, keyed by stage id (one pass for screens that list many stages). */
+export function selectStageStatuses(
+  data: ProgressData,
+  curriculum: CurriculumModule,
+): Record<string, 'locked' | 'in-progress' | 'done'> {
+  return Object.fromEntries(curriculum.stages.map((st) => [st.id, selectStageStatus(data, curriculum, st.id)]))
+}

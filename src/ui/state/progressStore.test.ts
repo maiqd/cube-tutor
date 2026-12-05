@@ -4,6 +4,7 @@ import {
   createProgressStore,
   selectLearnedStageIds,
   selectStageStatus,
+  selectStageStatuses,
   type ProgressStorage,
 } from './progressStore'
 import type { CurriculumModule } from '../../core/curriculum/types'
@@ -130,5 +131,14 @@ describe('selectors', () => {
     expect(selectStageStatus(d(['a', 'b']), curriculum, 's2')).toBe('locked')
     // all-lessons-complete wins over locked (brief order)
     expect(selectStageStatus(d(['d']), curriculum, 's2')).toBe('done')
+  })
+
+  it('selectStageStatuses maps every stage id to its status', () => {
+    const d = { completedLessons: ['a', 'b'], soundOn: false }
+    expect(selectStageStatuses(d, curriculum)).toEqual({
+      s0: selectStageStatus(d, curriculum, 's0'),
+      s1: selectStageStatus(d, curriculum, 's1'),
+      s2: selectStageStatus(d, curriculum, 's2'),
+    })
   })
 })
