@@ -226,7 +226,7 @@ runPipeline(invalidState, [a], undefined, engine) → error set && steps === [] 
   - `firstLayerSolver: StageSolver` (id `'first-layer'`) — places the four white corners between their side centers, preserving the cross; corner-by-corner bounded search with a move set that preserves placed corners + cross. `algorithmRef: 'right-hook'` (curriculum id, defined in Task 8).
   - Helpers `isCrossSolved(state: CubeState): boolean`, `isFirstLayerSolved(state: CubeState): boolean` (exported for tests and UI).
 
-- [ ] **Step 1: Write the failing tests**:
+- [x] **Step 1: Write the failing tests**:
 
 ```ts
 // over 100 random scrambles:
@@ -237,13 +237,13 @@ after applying crossSolver then firstLayerSolver moves: isFirstLayerSolved === t
   && isCrossSolved still true (first-layer preserves the cross)
 ```
 
-- [ ] **Step 2: Run `npm test`** — Expected: FAIL.
+- [x] **Step 2: Run `npm test`** — Expected: FAIL.
 
-- [ ] **Step 3: Implement** both stage solvers with bounded search (depth-capped BFS; guaranteed to terminate; property tests above are the guard).
+- [x] **Step 3: Implement** both stage solvers with bounded search (depth-capped BFS; guaranteed to terminate; property tests above are the guard).
 
-- [ ] **Step 4: Run `npm test`** — Expected: PASS.
+- [x] **Step 4: Run `npm test`** — Expected: PASS.
 
-- [ ] **Step 5: Commit** — `git add src/core && git commit -m "feat: cross and first-layer solver stages"`
+- [x] **Step 5: Commit** — `git add src/core && git commit -m "feat: cross and first-layer solver stages"`
 
 ---
 
