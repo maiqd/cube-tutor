@@ -97,3 +97,51 @@ export function simplifyMoves(moves: Move[]): Move[] {
   return out
 }
 const QUARTERS: Record<Turn, number> = { '': 1, '2': 2, "'": 3 }
+
+/** One step a last-layer search may take: an algorithm (or a single U turn) and its cost in moves. */
+export interface LastLayerOp { moves: Move[]; cost: number; ref?: string }
+export const U_TURN_OPS: LastLayerOp[] = [
+  { moves: [{ face: 'U', turn: '' }], cost: 1 },
+  { moves: [{ face: 'U', turn: "'" }], cost: 1 },
+  { moves: [{ face: 'U', turn: '2' }], cost: 1 },
+]
+
+/**
+ * Cheapest sequence of ops (Dijkstra) from `start` to a state satisfying `isGoal`.
+ * `key` may abstract the state (e.g. only where yellow stickers are) as long as
+ * both the goal and every op's effect on the key depend only on the key.
+ * Returns the moves and the refs of the algorithms used, in order, or null.
+ */
+export function planWithOps(
+  start: CubeState,
+  ops: LastLayerOp[],
+  isGoal: (s: CubeState) => boolean,
+  key: (s: CubeState) => string,
+): { moves: Move[]; refs: string[] } | null {
+  type Node = { cost: number; state: CubeState; path: Move[]; refs: string[] }
+  const best = new Map<string, Node>([[key(start), { cost: 0, state: start, path: [], refs: [] }]])
+  const done = new Set<string>()
+  for (;;) {
+    let cur: [string, Node] | undefined
+    for (const e of best) if (!done.has(e[0]) && (!cur || e[1].cost < cur[1].cost)) cur = e
+    if (!cur) return null
+    const node = cur[1]
+    if (isGoal(node.state)) return { moves: node.path, refs: node.refs }
+    done.add(cur[0])
+    for (const op of ops) {
+      const state = engine3x3.applyMoves(node.state, op.moves)
+      const k = key(state)
+      const cost = node.cost + op.cost
+      const prev = best.get(k)
+      if (!prev || cost < prev.cost) {
+        best.set(k, { cost, state, path: [...node.path, ...op.moves], refs: op.ref ? [...node.refs, op.ref] : node.refs })
+      }
+    }
+  }
+}
+
+/** Facelet indices of the top layer (U face plus the top row of each side face). */
+export const TOP_EDGE_FACELETS = [1, 3, 5, 7, 10, 19, 37, 46]
+export const TOP_CORNER_FACELETS = [0, 2, 6, 8, 9, 11, 18, 20, 36, 38, 45, 47]
+/** Which of the given facelets currently show yellow, as a bit string. */
+export const yellowMask = (state: CubeState, facelets: number[]) => facelets.map((i) => (state[i] === 'Y' ? '1' : '0')).join('')
