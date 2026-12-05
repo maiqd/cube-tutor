@@ -432,9 +432,9 @@ stage ids deep-equal ['notation','cross','first-layer','second-layer','yellow-cr
   - `<CubeScene controller={twistController} autoRotate?: boolean />` — a `<Canvas>` rendering the cube from `controller.cube`; drei `OrbitControls` for view rotation (drag the background); pointer drag on a face twists that face (face + drag direction → move, enqueued on the controller); a global `keydown` listener feeds `MoveKeyBuffer` → `controller.enqueue`.
   - Test/debug hook: `window.__cubeTutor = { cube: CubeState; enqueue(moves: Move[]): void }` (set in a `useEffect`).
 
-- [ ] **Step 1: Set up Playwright** — `npm i -D @playwright/test && npx playwright install chromium`; `playwright.config.ts` with `webServer: { command: 'npm run dev', url: 'http://localhost:5173/cube-tutor/' }` and `testDir: './e2e'`.
+- [x] **Step 1: Set up Playwright** — `npm i -D @playwright/test && npx playwright install chromium`; `playwright.config.ts` with `webServer: { command: 'npm run dev', url: 'http://localhost:5173/cube-tutor/' }` and `testDir: './e2e'`.
 
-- [ ] **Step 2: Write the failing E2E test** — `e2e/scene.spec.ts`:
+- [x] **Step 2: Write the failing E2E test** — `e2e/scene.spec.ts`:
 
 ```ts
 // page loads at /cube-tutor/ → canvas element exists
@@ -444,13 +444,13 @@ stage ids deep-equal ['notation','cross','first-layer','second-layer','yellow-cr
 //   → window.__cubeTutor.cube changed (buffer flushed R)
 ```
 
-- [ ] **Step 3: Run `npm run test:e2e`** — Expected: FAIL.
+- [x] **Step 3: Run `npm run test:e2e`** — Expected: FAIL.
 
-- [ ] **Step 4: Implement `CubeScene.tsx` + `CubeMesh.tsx`** — render 27 cubie boxes (centers hidden) colored from the facelet state; twist animation rotates the affected layer group around the move's axis during `phase === 'animating'` (axis/layer per face: R/L → x, U/D → y, F/B → z); face-drag gesture detection + OrbitControls disabled while dragging a face; `prefers-reduced-motion` media query → controller `reducedMotion: true`; install the `window.__cubeTutor` hook. A `<Ticker>` component rendered inside the `<Canvas>` is the only thing that drives the clock: it calls `controller.tick(delta * 1000)` from `useFrame`, and `CubeScene` re-renders off `useSyncExternalStore(controller.subscribe, ...)` so the new `cube` reaches the mesh.
+- [x] **Step 4: Implement `CubeScene.tsx` + `CubeMesh.tsx`** — render 27 cubie boxes (centers hidden) colored from the facelet state; twist animation rotates the affected layer group around the move's axis during `phase === 'animating'` (axis/layer per face: R/L → x, U/D → y, F/B → z); face-drag gesture detection + OrbitControls disabled while dragging a face; `prefers-reduced-motion` media query → controller `reducedMotion: true`; install the `window.__cubeTutor` hook. A `<Ticker>` component rendered inside the `<Canvas>` is the only thing that drives the clock: it calls `controller.tick(delta * 1000)` from `useFrame`, and `CubeScene` re-renders off `useSyncExternalStore(controller.subscribe, ...)` so the new `cube` reaches the mesh.
 
-- [ ] **Step 5: Run `npm run test:e2e` and `npm run build`** — Expected: PASS.
+- [x] **Step 5: Run `npm run test:e2e` and `npm run build`** — Expected: PASS.
 
-- [ ] **Step 6: Commit** — `git add -A && git commit -m "feat: interactive 3D cube scene with twist animation and input"`
+- [x] **Step 6: Commit** — `git add -A && git commit -m "feat: interactive 3D cube scene with twist animation and input"`
 
 ---
 
