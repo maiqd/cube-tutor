@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest'
+import { engine3x3 } from '../cube/cube3'
+import { parseNotation } from '../cube/moves'
+import { beginnerSolver } from '../solver/beginner'
+import { cubeTypes, methods } from '../registry'
+import { beginnerCurriculum } from './beginner'
+
+describe('beginnerCurriculum', () => {
+  it('has the seven stages in order', () => {
+    expect(beginnerCurriculum.methodId).toBe('beginner')
+    expect(beginnerCurriculum.stages.length).toBe(7)
+    expect(beginnerCurriculum.stages.map((s) => s.id)).toEqual(['notation', 'cross', 'first-layer', 'second-layer', 'yellow-cross', 'orient-corners', 'permute-corners'])
+    expect(beginnerCurriculum.stages.map((s) => s.order)).toEqual([0, 1, 2, 3, 4, 5, 6])
+  })
+
+  it('algorithm moves match their notation', () => {
+    for (const stage of beginnerCurriculum.stages) {
+      for (const alg of stage.algorithms) expect(parseNotation(alg.notation)).toEqual(alg.moves)
+    }
+  })
+
+  it('has the exact algorithm notations', () => {
+    const all = Object.fromEntries(beginnerCurriculum.stages.flatMap((s) => s.algorithms).map((a) => [a.id, a.notation]))
+    expect(all).toEqual({
+      'right-hook': "R U R' U'",
+      'second-layer-right': "U R U' R' U' F' U F",
+      'second-layer-left': "U' F' U F U R U' R'",
+      'yellow-cross': "F R U R' U' F'",
+      sune: "R U R' U R U2 R'",
+      'sune-mirror': "L' U' L U' L' U2 L",
+      'corner-cycle': "R' F R' B2 R F' R' B2 R2",
+    })
+  })
+
+  it('lesson algorithmRefs and challenges exist in their own stage', () => {
+    for (const stage of beginnerCurriculum.stages) {
+      const ids = stage.algorithms.map((a) => a.id)
+      for (const lesson of stage.lessons) {
+        for (const ref of lesson.algorithmRefs) expect(ids).toContain(ref)
+        if (lesson.challengeAlgorithmId) expect(ids).toContain(lesson.challengeAlgorithmId)
+      }
+    }
+  })
+
+  it('every stage has lessons; notation has no algorithms; algorithm stages have challenges', () => {
+    for (const stage of beginnerCurriculum.stages) expect(stage.lessons.length).toBeGreaterThanOrEqual(1)
+    expect(beginnerCurriculum.stages[0].algorithms).toEqual([])
+    for (const stage of beginnerCurriculum.stages.slice(2)) {
+      for (const lesson of stage.lessons) {
+        if (lesson.algorithmRefs.length > 0) expect(lesson.challengeAlgorithmId).toBeDefined()
+      }
+      expect(stage.algorithms.length).toBeGreaterThan(0)
+    }
+  })
+
+  it('lesson ids are unique', () => {
+    const ids = beginnerCurriculum.stages.flatMap((s) => s.lessons.map((l) => l.id))
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('every algorithmRef a solver emits exists in the curriculum', () => {
+    const known = new Set(beginnerCurriculum.stages.flatMap((s) => s.algorithms.map((a) => a.id)))
+    const seen = new Set<string>()
+    for (let i = 0; i < 20; i++) {
+      for (const step of beginnerSolver.solve(engine3x3.scramble(20)).steps) {
+        if (step.algorithmRef) {
+          seen.add(step.algorithmRef)
+          expect(known.has(step.algorithmRef)).toBe(true)
+        }
+      }
+    }
+    expect(seen.size).toBeGreaterThan(0)
+  })
+})
+
+describe('registry', () => {
+  it('registers 3x3 and beginner', () => {
+    expect(cubeTypes.get('3x3')).toBe(engine3x3)
+    const m = methods.get('beginner')
+    expect(m?.strategy.methodId).toBe('beginner')
+    expect(m?.curriculum).toBe(beginnerCurriculum)
+  })
+})
