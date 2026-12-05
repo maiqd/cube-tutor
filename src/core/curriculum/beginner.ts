@@ -11,7 +11,7 @@ const secondLeft = alg('second-layer-left', 'Edge to the left', "U' F' U F U R U
 const yellowCross = alg('yellow-cross', 'Yellow cross', "F R U R' U' F'", 'Turns the yellow edges on top to face up, one case at a time (dot, L, line).')
 const sune = alg('sune', 'Sune', "R U R' U R U2 R'", 'Twists yellow corners so more yellow faces up, while keeping the two bottom layers safe.')
 const suneMirror = alg('sune-mirror', 'Mirror sune', "L' U' L U' L' U2 L", 'The left-handed twin of Sune, for when the cube is set up the other way around.')
-const cornerCycle = alg('corner-cycle', 'Corner cycle', "R' F R' B2 R F' R' B2 R2", 'Swaps two top corners without twisting any, so the last corners can reach their homes.')
+const cornerCycle = alg('corner-cycle', 'Corner cycle', "R' F R' B2 R F' R' B2 R2", 'Cycles three top corners without twisting any, so the last corners can reach their homes.')
 
 export const beginnerCurriculum: CurriculumModule = {
   methodId: 'beginner',
@@ -117,14 +117,14 @@ export const beginnerCurriculum: CurriculumModule = {
         {
           id: 'orient-corners-sune',
           title: 'The sune',
-          body: "Sune is a famous little algorithm: R U R' U R U2 R'. It twists the top corners to bring more yellow to the top while keeping the first two layers intact. Hold a yellow corner at the front right, then repeat it until yellow faces up on all four corners. Keep going even when the first two layers look scrambled in between: they come back by the end.",
+          body: "Sune is a famous little algorithm: R U R' U R U2 R'. It twists the top corners to bring more yellow to the top while keeping the first two layers intact. If only one corner has yellow on top, turn the top until that corner sits at the front left, then do it. Repeat until yellow faces up on all four corners. The first two layers may look scrambled halfway through, but each run of Sune puts them back when it finishes.",
           algorithmRefs: ['sune'],
           challengeAlgorithmId: 'sune',
         },
         {
           id: 'orient-corners-mirror',
           title: 'The mirror sune',
-          body: "Sometimes the pattern is the other way around. Then use the mirror sune: L' U' L U' L' U2 L. It does the same job in the opposite direction. Pick whichever matches what you see on top, and never fear the twist.",
+          body: "Sometimes the pattern is the other way around. Turn the top until the single yellow-up corner sits at the front right, then do the mirror sune: L' U' L U' L' U2 L. It does the same job in the opposite direction, and like Sune it puts the first two layers back when it finishes. Pick whichever matches what you see on top, and never fear the twist.",
           algorithmRefs: ['sune-mirror'],
           challengeAlgorithmId: 'sune-mirror',
         },
@@ -140,7 +140,7 @@ export const beginnerCurriculum: CurriculumModule = {
         {
           id: 'permute-corners-cycle',
           title: 'The corner cycle',
-          body: "With all the yellow facing up, the last job is to put the pieces in the right places. The corner cycle R' F R' B2 R F' R' B2 R2 swaps two top corners without twisting any, so you can use it until the corners are in the correct places. Turn the top to line up what you can, then do the cycle.",
+          body: "With all the yellow facing up, the last job is to put the pieces in the right places. The corner cycle R' F R' B2 R F' R' B2 R2 cycles three top corners without twisting any, and it leaves the top edges where they are. Repeat it, turning the top between goes, until the corners are in the correct places.",
           algorithmRefs: ['corner-cycle'],
           challengeAlgorithmId: 'corner-cycle',
         },

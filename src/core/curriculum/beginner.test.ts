@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { engine3x3 } from '../cube/cube3'
-import { parseNotation } from '../cube/moves'
+import { engine3x3, SOLVED_3x3 } from '../cube/cube3'
+import { invertMoves, parseNotation } from '../cube/moves'
 import { beginnerSolver } from '../solver/beginner'
 import { cubeTypes, methods } from '../registry'
 import { beginnerCurriculum } from './beginner'
@@ -70,6 +70,18 @@ describe('beginnerCurriculum', () => {
       }
     }
     expect(seen.size).toBeGreaterThan(0)
+  })
+})
+
+describe('sune holds', () => {
+  const lone = (state: string, idx: number) => [0, 2, 6, 8].filter((i) => state[i] === 'Y').join() === String(idx)
+  it('sune from a lone yellow-up corner at front-left, mirror at front-right, orients and solves', () => {
+    for (const [id, idx] of [['sune', 6], ['sune-mirror', 8]] as const) {
+      const a = beginnerCurriculum.stages.flatMap((s) => s.algorithms).find((x) => x.id === id)!
+      const start = engine3x3.applyMoves(SOLVED_3x3, invertMoves(a.moves))
+      expect(lone(start.slice(0, 9), idx)).toBe(true)
+      expect(engine3x3.isSolved(engine3x3.applyMoves(start, a.moves))).toBe(true)
+    }
   })
 })
 
