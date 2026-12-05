@@ -399,7 +399,7 @@ stage ids deep-equal ['notation','cross','first-layer','second-layer','yellow-cr
   - `interface TwistController { enqueue(moves: Move[]): void; tick(dtMs: number): void; subscribe(listener: () => void): () => void; readonly cube: CubeState; readonly queue: Move[]; readonly phase: 'idle' | 'animating' }` — `createTwistController(opts?): TwistController`; pure state machine; each move animates for `durationMs` (default 180) then is applied to `cube` via `engine3x3.applyMoves`; when `reducedMotion` is true, moves apply instantly. `subscribe` returns an unsubscribe and fires after any `tick` that changed `cube` or `phase`, so React re-renders without polling.
   - `class MoveKeyBuffer` — `push(key: string): Move[]` (returns the moves committed by this keypress), `flush(): Move[]`. Rules: a letter `u d l r f b` (case-insensitive) starts a pending move (CW); a following `'` commits it as CCW; a following `2` commits it as a double turn; any other key commits the pending move as-is and is ignored; `flush()` commits any pending move.
 
-- [ ] **Step 1: Write the failing tests**:
+- [x] **Step 1: Write the failing tests**:
 
 ```ts
 // controller: enqueue([R]) → phase 'animating'; tick past duration → cube updated, queue empty, phase 'idle'
@@ -411,13 +411,13 @@ stage ids deep-equal ['notation','cross','first-layer','second-layer','yellow-cr
 // buffer: flush() with pending 'r' → [R]
 ```
 
-- [ ] **Step 2: Run `npm test`** — Expected: FAIL.
+- [x] **Step 2: Run `npm test`** — Expected: FAIL.
 
-- [ ] **Step 3: Implement** both modules (pure; no DOM).
+- [x] **Step 3: Implement** both modules (pure; no DOM).
 
-- [ ] **Step 4: Run `npm test`** — Expected: PASS.
+- [x] **Step 4: Run `npm test`** — Expected: PASS.
 
-- [ ] **Step 5: Commit** — `git add src/ui && git commit -m "feat: twist controller and keyboard input buffer"`
+- [x] **Step 5: Commit** — `git add src/ui && git commit -m "feat: twist controller and keyboard input buffer"`
 
 ---
 
