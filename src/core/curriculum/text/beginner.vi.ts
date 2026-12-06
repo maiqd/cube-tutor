@@ -1,36 +1,69 @@
 import type { CurriculumText } from '../types'
 
-/** Vietnamese curriculum text. Draft for owner or native-speaker review; follow docs/superpowers/specs/vi-glossary.md. */
+/** Vietnamese curriculum text. Follows docs/superpowers/specs/vi-glossary.md. */
 export const beginnerVi: CurriculumText = {
   stages: {
-    "notation": { title: "Làm quen với khối Rubik", goal: "Cầm khối đúng cách và đọc được ký hiệu nước xoay (notation)." },
-    "cross": { title: "Chữ thập trắng", goal: "Làm chữ thập trắng (white cross) ở mặt dưới, mỗi viên cạnh trùng màu với viên tâm ở mặt bên đó." },
-    "first-layer": { title: "Góc tầng một", goal: "Đưa bốn viên góc trắng vào đúng chỗ để xong cả tầng thứ nhất (first layer)." },
-    "second-layer": { title: "Cạnh tầng hai", goal: "Lấp đầy tầng thứ hai (second layer) ở giữa khối, vậy là xong hai tầng đầu." },
-    "yellow-cross": { title: "Chữ thập vàng", goal: "Làm chữ thập vàng (yellow cross) ở mặt trên." },
-    "orient-corners": { title: "Xoay góc cuối", goal: "Dùng Sune để xoay đúng hướng các góc cuối (orient last corners), cho màu vàng của cả bốn viên góc trên hướng lên." },
-    "permute-corners": { title: "Đặt góc cuối", goal: "Đưa các góc cuối về đúng chỗ (permute last corners), cùng với các cạnh trên, để giải xong khối." },
+    "notation": { title: "Làm quen với Rubik", goal: "Cầm khối Rubik đúng chuẩn và biết cách đọc ký hiệu xoay (notation)." },
+    "cross": { title: "Chữ thập trắng", goal: "Tạo chữ thập trắng (white cross) ở mặt dưới, đồng thời khớp màu các cạnh với tâm mặt bên." },
+    "first-layer": { title: "Góc tầng một", goal: "Đưa 4 viên góc trắng về đúng vị trí để hoàn thành tầng thứ nhất (first layer)." },
+    "second-layer": { title: "Cạnh tầng hai", goal: "Lắp nốt 4 viên cạnh ở tầng giữa để hoàn thành tầng thứ hai (second layer)." },
+    "yellow-cross": { title: "Chữ thập vàng", goal: "Tạo hình chữ thập vàng (yellow cross) ở mặt trên." },
+    "orient-corners": { title: "Xoay góc tầng cuối", goal: "Dùng công thức Sune xoay cả 4 viên góc tầng trên sao cho mặt vàng hướng hết lên trên." },
+    "permute-corners": { title: "Hoán vị góc cuối", goal: "Đưa các góc và cạnh tầng trên về đúng vị trí (permute corners) để hoàn thành khối Rubik." },
   },
   lessons: {
-    "notation-hold": { title: "Cách cầm khối", body: "Cầm khối Rubik (hold the cube) sao cho viên tâm (center) màu trắng ở dưới và viên tâm màu vàng ở trên. Cứ giữ như vậy suốt cả phương pháp: mình không bao giờ lật khối. Viên tâm không bao giờ di chuyển, nên chúng là cột mốc để bạn định hướng. Xanh lá ở mặt trước, xanh dương ở mặt sau, cam ở bên phải và đỏ ở bên trái." },
-    "notation-moves": { title: "Đọc nước xoay", body: "Ký hiệu (notation) rất dễ: mỗi chữ cái là một mặt (face). U là mặt trên (U – Up), D là mặt dưới (D – Down), L là mặt trái (L – Left), R là mặt phải (R – Right), F là mặt trước (F – Front), B là mặt sau (B – Back). Chỉ ghi chữ cái (không có gì kèm theo) nghĩa là xoay mặt đó một phần tư vòng theo chiều kim đồng hồ (clockwise), khi bạn nhìn thẳng vào mặt đó. Thêm dấu ' (đọc là \"phẩy\", tiếng Anh là prime) nghĩa là xoay ngược chiều kim đồng hồ (counter-clockwise), còn thêm số 2 nghĩa là xoay nửa vòng (half turn). Vậy R U R' là: xoay mặt phải theo chiều kim đồng hồ, xoay mặt trên theo chiều kim đồng hồ, rồi xoay mặt phải ngược lại. Bạn làm được mà!" },
-    "cross-build": { title: "Làm chữ thập trắng", body: "Tìm bốn viên cạnh (edge) có màu trắng, rồi đưa chúng xuống mặt dưới để tạo thành một dấu cộng quanh viên tâm (center) trắng. Đó là chữ thập trắng (white cross). Màu còn lại của mỗi viên cạnh phải trùng với viên tâm ở bên đó, ví dụ viên cạnh trắng-xanh lá nằm giữa tâm trắng và tâm xanh lá. Ở chặng này không có thuật toán (algorithm) nào phải nhớ: cứ nhìn, nghĩ, rồi thử xoay. Đây là một câu đố, và lần thử nào cũng giúp bạn học thêm một điều." },
-    "first-layer-right-hook": { title: "Thuật toán Right hook", body: "Đưa một viên góc (corner) trắng lên tầng trên (top layer), nằm ngay phía trên chỗ của nó. Rồi lặp lại R U R' U' cho đến khi ô màu trắng hướng xuống dưới. Ở đây R là mặt phải (R – Right), U là mặt trên (U – Up). Có khi phải lặp hai, ba, thậm chí năm lần, nên đừng dừng sớm nhé! Đi được nửa chừng, khối có thể trông rối hơn. Cứ tin Right hook và làm trọn cả vòng. Làm vậy với cả bốn góc là xong tầng thứ nhất (first layer)." },
-    "second-layer-right": { title: "Đưa cạnh sang phải", body: "Xoay mặt trên (U – Up) cho đến khi ô phía trước của một viên cạnh (edge) trùng màu với viên tâm ở mặt trước (F – Front), và viên cạnh đó không có màu vàng. Nếu ô phía trên của nó trùng màu với mặt phải (R – Right), hãy dùng U R U' R' U' F' U F để đưa nó vào tầng giữa (middle layer), ở chỗ bên phải." },
-    "second-layer-left": { title: "Đưa cạnh sang trái", body: "Khi viên cạnh (edge) cần sang bên trái, hãy dùng bản đối xứng: U' F' U F U R U' R'. Cùng một ý tưởng, chỉ là ngược hướng. Nếu một viên cạnh bị kẹt sai chỗ ở tầng giữa (middle layer), hãy làm một trong hai thuật toán (algorithm) một lần để đẩy nó ra, rồi đưa nó vào lại cho đúng." },
-    "yellow-cross-cases": { title: "Chấm, chữ L và đường thẳng", body: "Nhìn các viên cạnh (edge) màu vàng ở mặt trên (U – Up). Bạn sẽ thấy một trong ba hình: một chấm (dot) khi chỉ có viên tâm màu vàng, chữ L (L shape) khi hai cạnh vàng nằm sát nhau, hoặc đường thẳng (line) khi hai cạnh vàng nằm đối diện nhau. Với đường thẳng, cầm khối sao cho nó nằm ngang từ trái sang phải. Với chữ L, cầm sao cho nó nằm ở góc sau bên trái. Rồi làm F R U R' U' F'. Chấm cần thuật toán này để thành chữ L, chữ L cần nó để thành đường thẳng, và đường thẳng cần thêm một lần nữa là xong chữ thập vàng (yellow cross). Chưa cần lo về các viên góc đâu nhé." },
-    "orient-corners-sune": { title: "Thuật toán Sune", body: "Sune là một thuật toán (algorithm) ngắn rất nổi tiếng: R U R' U R U2 R'. Ở đây U2 là xoay mặt trên (U – Up) nửa vòng. Sune xoay các viên góc (corner) ở tầng trên để có thêm màu vàng hướng lên, mà vẫn giữ nguyên hai tầng đầu. Nếu chỉ có một viên góc có màu vàng hướng lên, hãy xoay mặt trên cho đến khi viên đó nằm ở góc trước bên trái, rồi làm Sune. Lặp lại cho đến khi cả bốn viên góc đều có màu vàng hướng lên. Đi được nửa chừng, hai tầng đầu có thể trông bị xáo trộn, nhưng mỗi lần làm xong Sune, chúng lại trở về như cũ." },
-    "orient-corners-mirror": { title: "Sune đối xứng (Mirror sune)", body: "Đôi khi hình ở mặt trên lại theo chiều ngược lại. Xoay mặt trên (U – Up) cho đến khi viên góc (corner) duy nhất có màu vàng hướng lên nằm ở góc trước bên phải, rồi làm Sune đối xứng (Mirror sune): L' U' L U' L' U2 L. Ở đây L là mặt trái (L – Left). Nó làm cùng việc với Sune nhưng theo hướng ngược lại, và cũng như Sune, nó trả hai tầng đầu về như cũ khi làm xong. Bạn thấy hình nào thì chọn cách đó, và đừng ngại xoay nhé." },
-    "permute-corners-cycle": { title: "Thuật toán Corner cycle", body: "Khi màu vàng đã hướng lên hết, việc cuối cùng là đưa các viên về đúng chỗ (permute last corners). Thuật toán (algorithm) Corner cycle R' F R' B2 R F' R' B2 R2 đổi chỗ ba viên góc (corner) ở tầng trên theo vòng, mà không làm xoay viên nào, và giữ nguyên các viên cạnh trên. Ở đây F là mặt trước (F – Front), B là mặt sau (B – Back), còn B2 là xoay mặt sau nửa vòng. Lặp lại thuật toán, xoay mặt trên (U – Up) giữa các lần, cho đến khi các góc về đúng chỗ." },
-    "permute-corners-edges": { title: "Đặt các cạnh trên", body: "Chặng cuối này cũng đưa các viên cạnh (edge) ở tầng trên về đúng chỗ. Để làm việc đó, bạn dùng lại nhóm Sune mà bạn đã biết, gồm Sune và Sune đối xứng (Mirror sune), vì khi làm, chúng đảo chỗ các cạnh trên. Làm xen kẽ chúng với Corner cycle và các nước xoay mặt trên (U – Up), khối sẽ dần về trạng thái đã giải. Bạn vừa học xong trọn vẹn một cách giải khối Rubik. Giỏi lắm!" },
+    "notation-hold": {
+      title: "Cách cầm Rubik",
+      body: "Hãy cầm khối Rubik sao cho viên tâm (center) màu trắng hướng xuống đáy và tâm màu vàng hướng lên trên. Bạn sẽ giữ nguyên tư thế này trong suốt quá trình giải mà không cần lật ngược khối Rubik. Các viên tâm luôn cố định dù bạn xoay thế nào, nên chúng chính là mốc chuẩn để định hướng màu của mỗi mặt: xanh lá ở trước, xanh dương ở sau, cam bên phải và đỏ bên trái.",
+    },
+    "notation-moves": {
+      title: "Cách đọc ký hiệu xoay",
+      body: "Mỗi chữ cái đại diện cho một mặt của khối Rubik: U là mặt trên (Up), D là mặt dưới (Down), L là mặt trái (Left), R là mặt phải (Right), F là mặt trước (Front) và B là mặt sau (Back). Chữ cái đứng một mình nghĩa là xoay mặt đó 90° theo chiều kim đồng hồ (clockwise) khi nhìn thẳng vào mặt đó. Có thêm dấu ' (đọc là \"phẩy\", tiếng Anh gọi là prime) là xoay ngược chiều kim đồng hồ (counter-clockwise), còn số 2 là xoay nửa vòng 180°. Ví dụ, R U R' nghĩa là: xoay mặt phải theo chiều kim đồng hồ, xoay mặt trên theo chiều kim đồng hồ, rồi trả mặt phải ngược lại. Rất dễ làm quen đúng không nào!",
+    },
+    "cross-build": {
+      title: "Tạo chữ thập trắng",
+      body: "Hãy tìm 4 viên cạnh (edge) có màu trắng và đưa chúng xuống mặt đáy để tạo thành hình dấu cộng quanh tâm trắng — gọi là chữ thập trắng (white cross). Lưu ý quan trọng: màu còn lại trên mỗi viên cạnh cũng phải trùng với màu tâm của mặt bên tương ứng (ví dụ viên cạnh trắng – xanh lá phải nằm ngay giữa tâm trắng và tâm xanh lá). Ở bước này chưa cần dùng công thức (algorithm) nào cả: bạn hãy quan sát, suy luận và tự thử xoay. Cứ thoải mái thử nghiệm, mỗi lần xoay sẽ giúp bạn hiểu quy luật di chuyển của khối Rubik hơn!",
+    },
+    "first-layer-right-hook": {
+      title: "Công thức Right hook",
+      body: "Đưa một viên góc (corner) có màu trắng lên tầng trên, đặt ngay phía trên vị trí mà nó cần vào ở tầng đáy. Sau đó lặp lại tổ hợp 4 bước R U R' U' (Right hook) cho đến khi viên góc vào đúng chỗ với mặt trắng hướng xuống dưới. Tùy hướng ban đầu của viên góc, bạn có thể cần lặp lại 1, 3 hoặc 5 lần — đừng dừng lại giữa chừng nhé! Lúc đang xoay dở, khối Rubik trông có vẻ rối hơn nhưng cứ yên tâm hoàn thành hết cụm R U R' U' theo đúng chu kỳ.",
+    },
+    "second-layer-right": {
+      title: "Đưa viên cạnh sang phải",
+      body: "Tìm ở tầng trên một viên cạnh không có màu vàng, rồi xoay mặt trên U sao cho màu mặt trước của viên cạnh trùng với tâm mặt trước. Nếu màu ở mặt trên của viên cạnh trùng với màu tâm bên phải, bạn hãy dùng công thức U R U' R' U' F' U F để đưa viên cạnh đó xuống khe bên phải của tầng giữa (middle layer).",
+    },
+    "second-layer-left": {
+      title: "Đưa viên cạnh sang trái",
+      body: "Ngược lại, nếu viên cạnh cần lắp xuống khe bên trái, bạn hãy dùng công thức đối xứng: U' F' U F U R U' R'. Nguyên lý hoàn toàn giống nhau, chỉ đổi chiều thực hiện. Mẹo nhỏ: nếu gặp một viên cạnh đang nằm sai vị trí hoặc bị ngược chiều ngay ở tầng giữa, hãy áp dụng bất kỳ một trong hai công thức một lần để đẩy viên đó lên tầng trên, sau đó đưa vào lại như bình thường.",
+    },
+    "yellow-cross-cases": {
+      title: "Chấm tròn, chữ L và đường thẳng",
+      body: "Hãy nhìn các viên cạnh màu vàng ở mặt trên (tạm thời bỏ qua 4 viên góc). Bạn sẽ gặp một trong ba dạng: một chấm lẻ (dot — chỉ có tâm vàng), hình chữ L (hai cạnh vàng kề nhau), hoặc đường thẳng (line — hai cạnh vàng đối diện nhau). Nếu là chữ L, hãy cầm Rubik sao cho chữ L nằm ở góc sau bên trái; nếu là đường thẳng, đặt nó nằm ngang từ trái sang phải, rồi thực hiện công thức F R U R' U' F'. Từ chấm tròn làm một lần sẽ ra chữ L, thêm một lần thành đường thẳng, và làm thêm một lần nữa sẽ hoàn thành chữ thập vàng (yellow cross).",
+    },
+    "orient-corners-sune": {
+      title: "Công thức Sune",
+      body: "Sune là một công thức cực kỳ kinh điển của người chơi Rubik: R U R' U R U2 R'. Công thức này giúp lật các viên góc tầng trên để hướng thêm mặt vàng lên trên mà không làm xáo trộn hai tầng đầu đã giải xong. Nếu trên mặt đỉnh đang có đúng 1 viên góc lật vàng, hãy xoay mặt trên U để đưa góc đó về vị trí phía trước bên trái rồi làm Sune. Cứ lặp lại cho đến khi cả 4 góc đều hướng mặt vàng lên trên. Trong lúc xoay, hai tầng dưới sẽ tạm thời tách ra nhưng sẽ tự động khớp lại nguyên vẹn ngay khi bạn kết thúc công thức.",
+    },
+    "orient-corners-mirror": {
+      title: "Công thức Mirror sune",
+      body: "Đôi khi thế Rubik trên mặt đỉnh lại đối xứng ngược lại. Bạn hãy xoay mặt trên U đưa viên góc vàng duy nhất về phía trước bên phải, rồi thực hiện Mirror sune (công thức Sune đối xứng): L' U' L U' L' U2 L. Công thức này hoạt động tương tự Sune nhưng thao tác bên tay trái, và cũng giữ nguyên vẹn hai tầng đầu sau khi hoàn tất. Thấy trường hợp nào thuận lợi hơn thì bạn áp dụng công thức đó nhé!",
+    },
+    "permute-corners-cycle": {
+      title: "Hoán vị góc với Corner cycle",
+      body: "Khi mặt trên đã phủ kín màu vàng, bước tiếp theo là đưa các viên góc về đúng vị trí khớp màu với các mặt bên. Công thức Corner cycle R' F R' B2 R F' R' B2 R2 sẽ đổi chỗ vòng tròn 3 viên góc tầng trên mà không làm lệch mặt vàng của chúng, đồng thời giữ nguyên vị trí các viên cạnh. Hãy kết hợp xoay mặt trên U để canh vị trí và lặp lại công thức cho đến khi cả 4 góc đều về đúng chỗ.",
+    },
+    "permute-corners-edges": {
+      title: "Đưa các cạnh cuối về đích",
+      body: "Bước cuối cùng là sắp xếp nốt các viên cạnh tầng trên về đúng mặt màu của chúng. Thật tuyệt là bạn không cần học thêm công thức mới nào cả: tổ hợp Sune và Mirror sune bạn vừa học vốn có tác dụng hoán vị các cạnh tầng trên khi kết hợp với nhau. Phối hợp chúng cùng Corner cycle và các bước chỉnh mặt U, toàn bộ khối Rubik sẽ khớp màu hoàn chỉnh. Chúc mừng bạn đã nắm trọn phương pháp giải khối Rubik 3x3!",
+    },
   },
   algorithms: {
-    "right-hook": { name: "Right hook", description: "Lặp lại bốn nước xoay này để thả một viên góc trắng vào chỗ của nó ở tầng dưới." },
-    "second-layer-right": { name: "Edge to the right", description: "Đưa một viên cạnh từ tầng trên vào tầng giữa, sang bên phải." },
-    "second-layer-left": { name: "Edge to the left", description: "Bản đối xứng: đưa một viên cạnh từ tầng trên vào tầng giữa, sang bên trái." },
-    "yellow-cross": { name: "Yellow cross", description: "Lật các viên cạnh vàng ở mặt trên cho màu vàng hướng lên, từng trường hợp một (chấm, chữ L, đường thẳng)." },
-    "sune": { name: "Sune", description: "Xoay các viên góc vàng để có thêm màu vàng hướng lên, mà vẫn giữ nguyên hai tầng dưới." },
-    "sune-mirror": { name: "Mirror sune", description: "Sune đối xứng, bản \"tay trái\" của Sune, dùng khi khối được đặt theo chiều ngược lại." },
-    "corner-cycle": { name: "Corner cycle", description: "Đổi chỗ ba viên góc trên theo vòng mà không làm xoay viên nào, để các góc cuối về được đúng chỗ." },
+    "right-hook": { name: "Right hook", description: "Lặp lại cụm 4 bước xoay này để đưa viên góc trắng vào đúng vị trí ở tầng đáy." },
+    "second-layer-right": { name: "Edge to the right", description: "Đưa viên cạnh từ tầng trên xuống khe bên phải của tầng giữa." },
+    "second-layer-left": { name: "Edge to the left", description: "Công thức đối xứng: đưa viên cạnh từ tầng trên xuống khe bên trái của tầng giữa." },
+    "yellow-cross": { name: "Yellow cross", description: "Lật các viên cạnh vàng lên mặt trên qua từng trường hợp (chấm tròn, chữ L, đường thẳng)." },
+    "sune": { name: "Sune", description: "Xoay lật các viên góc tầng trên để hướng mặt vàng lên đỉnh mà vẫn bảo toàn hai tầng đầu." },
+    "sune-mirror": { name: "Mirror sune", description: "Phiên bản tay trái đối xứng của Sune, dùng khi góc vàng nằm ở phía ngược lại." },
+    "corner-cycle": { name: "Corner cycle", description: "Đổi chỗ vòng tròn 3 viên góc tầng trên mà không làm lệch mặt vàng, giúp đưa các góc về đúng vị trí." },
   },
 }

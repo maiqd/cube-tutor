@@ -276,20 +276,20 @@ describe('Vietnamese', () => {
   test('read-only lesson buttons and navigation are Vietnamese', () => {
     renderLesson('notation', [])
     expect(screen.getByText('Chặng 1 · Bài 1/2')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /^Đã hiểu, bài tiếp theo: / })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Đã hiểu, qua bài tiếp: / })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Bài trước' })).toBeDisabled()
-    expect(screen.getByRole('navigation', { name: 'Các bài học' })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Điều hướng bài học' })).toBeInTheDocument()
   })
 
   test('Play, Try it and the Try-it panel are Vietnamese', () => {
     renderLesson('second-layer')
     expect(screen.getAllByRole('button', { name: 'Xem mẫu' }).length).toBeGreaterThan(0)
-    fireEvent.click(screen.getByRole('button', { name: 'Tự thử' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Tự thực hành' }))
     expect(screen.getByRole('heading', { name: 'Đến lượt bạn' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Kiểm tra' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Đặt lại khối' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra' }))
-    expect(screen.getByRole('status')).toHaveTextContent('Khối của bạn vẫn đang ở trạng thái đã giải')
+    expect(screen.getByRole('button', { name: 'Kiểm tra kết quả' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Đặt lại Rubik' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra kết quả' }))
+    expect(screen.getByRole('status')).toHaveTextContent('Khối Rubik vẫn chưa được xoay')
   })
 
   test('the move caption is Vietnamese while an algorithm plays', () => {
@@ -300,7 +300,7 @@ describe('Vietnamese', () => {
 
   test('unknown stage shows a Vietnamese not-found message', () => {
     renderLesson('nope')
-    expect(screen.getByRole('heading', { name: 'Không tìm thấy chặng này' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Về lộ trình' })).toHaveAttribute('href', '/path')
+    expect(screen.getByRole('heading', { name: 'Không tìm thấy chặng học' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Quay lại lộ trình' })).toHaveAttribute('href', '/path')
   })
 })

@@ -1,201 +1,199 @@
 import type { MessageKey } from './index'
 
-/** Vietnamese dictionary. Draft for owner or native-speaker review; follow docs/superpowers/specs/vi-glossary.md. */
+/** Vietnamese dictionary. Follows docs/superpowers/specs/vi-glossary.md. */
 export const vi: Record<MessageKey, string> = {
-  'layout.skip': 'Đi thẳng tới nội dung',
+  'layout.skip': 'Chuyển đến nội dung chính',
   'layout.nav.label': 'Điều hướng chính',
   'layout.nav.home': 'Trang chủ',
   'layout.nav.path': 'Lộ trình',
   'layout.nav.practice': 'Luyện tập',
   'layout.nav.library': 'Thư viện',
-  'layout.theme.switch': 'Đổi giao diện (đang dùng {theme})',
+  'layout.theme.switch': 'Đổi giao diện (hiện tại: {theme})',
   'layout.theme.button': 'Giao diện: {theme}',
   'layout.sound': 'Âm thanh',
   'layout.sound.on': 'bật',
   'layout.sound.off': 'tắt',
   'layout.language.switch': 'Chuyển ngôn ngữ sang {language}',
   'notFound.title': 'Không tìm thấy trang',
-  'notFound.body': 'Mình không tìm thấy trang này.',
+  'notFound.body': 'Trang bạn tìm không tồn tại.',
   'notFound.home': 'Về trang chủ',
-  'validate.stickerCount': 'Khối Rubik cần đúng 54 ô màu — có ô bị thiếu hoặc thừa.',
-  'validate.colorCount': 'Mỗi màu phải có đúng 9 ô — bạn kiểm tra xem có ô nào bị tô sai màu không nhé.',
-  'validate.centers': 'Các ô ở viên tâm (center) đang sai vị trí — trên khối Rubik thật, viên tâm không bao giờ di chuyển.',
-  'validate.cornerColors': 'Màu ở các viên góc (corner) không ghép thành một khối Rubik thật — bạn kiểm tra lại các ô ở từng góc nhé.',
-  'validate.edgeColors': 'Màu ở các viên cạnh (edge) không ghép thành một khối Rubik thật — bạn kiểm tra lại các ô ở từng cạnh nhé.',
-  'validate.cornerTwist': 'Có một viên góc bị xoay tại chỗ — khối này không thể giải bằng cách xoay các mặt.',
-  'validate.edgeFlip': 'Có một viên cạnh bị lật tại chỗ — khối này không thể giải bằng cách xoay các mặt.',
-  'validate.swap': 'Có hai viên bị đổi chỗ cho nhau — khối này không thể giải bằng cách xoay các mặt.',
-  'notation.invalid': 'Ký hiệu nước xoay không hợp lệ: "{token}"',
-  'practice.error.badToken': '"{token}" không phải là một nước xoay. Hãy dùng các chữ U, D, L, R, F hoặc B, có thể thêm \' (ngược chiều kim đồng hồ) hoặc 2 (xoay nửa vòng).',
-  'practice.error.empty': 'hãy nhập chuỗi xáo trộn trước',
-  'practice.error.twistFirst': 'hãy xoay khối trước',
+  'validate.stickerCount': 'Khối Rubik chuẩn phải có đúng 54 ô màu — hiện đang bị thiếu hoặc thừa ô.',
+  'validate.colorCount': 'Mỗi màu phải có đúng 9 ô — bạn kiểm tra lại xem có ô nào bị sai màu không nhé.',
+  'validate.centers': 'Các viên tâm (center) đang sai vị trí — trên khối Rubik thật, các tâm luôn cố định.',
+  'validate.cornerColors': 'Màu trên các viên góc (corner) không hợp lệ — bạn kiểm tra lại màu ở từng góc nhé.',
+  'validate.edgeColors': 'Màu trên các viên cạnh (edge) không hợp lệ — bạn kiểm tra lại màu ở từng cạnh nhé.',
+  'validate.cornerTwist': 'Có một viên góc bị xoắn tại chỗ — trạng thái này không thể giải bằng cách xoay thông thường.',
+  'validate.edgeFlip': 'Có một viên cạnh bị lật ngược tại chỗ — trạng thái này không thể giải bằng cách xoay thông thường.',
+  'validate.swap': 'Có hai viên bị tráo vị trí — trạng thái này không thể giải bằng cách xoay thông thường.',
+  'notation.invalid': 'Ký hiệu xoay không hợp lệ: "{token}"',
+  'practice.error.badToken': '"{token}" không phải ký hiệu xoay hợp lệ. Hãy dùng U, D, L, R, F hoặc B, có thể kèm dấu \' (ngược chiều kim đồng hồ) hoặc 2 (xoay nửa vòng).',
+  'practice.error.empty': 'hãy nhập chuỗi xáo trước',
+  'practice.error.twistFirst': 'hãy xoay khối Rubik trước',
   'practice.title': 'Luyện tập',
-  'practice.goal': 'Hãy chuẩn bị một khối Rubik, rồi để mình hướng dẫn bạn giải nó bằng các chặng bạn đã học.',
-  'practice.setup': 'Chuẩn bị khối Rubik',
-  'practice.mode.scramble': 'Xáo trộn',
-  'practice.mode.typed': 'Nhập nước xoay',
+  'practice.goal': 'Tạo một trạng thái Rubik bất kỳ, hệ thống sẽ hướng dẫn bạn giải từng bước dựa trên những chặng đã học.',
+  'practice.setup': 'Thiết lập khối Rubik',
+  'practice.mode.scramble': 'Xáo ngẫu nhiên',
+  'practice.mode.typed': 'Nhập ký hiệu',
   'practice.mode.twisted': 'Tự xoay',
-  'practice.scramble.intro': 'Nhận một chuỗi xáo trộn (scramble) ngẫu nhiên gồm 20 nước xoay, giống như chuỗi xáo trộn trong cuộc thi thật.',
-  'practice.scramble.button': 'Xáo trộn',
-  'practice.typed.label': 'Chuỗi xáo trộn của bạn',
+  'practice.scramble.intro': 'Tạo chuỗi xáo (scramble) ngẫu nhiên gồm 20 bước xoay, chuẩn như khi thi đấu thật.',
+  'practice.scramble.button': 'Xáo Rubik',
+  'practice.typed.label': 'Chuỗi xáo của bạn',
   'practice.typed.placeholder': "R U R' U'",
-  'practice.typed.empty': "Hãy nhập chuỗi xáo trộn trước, ví dụ R U R' U'.",
-  'practice.typed.moves.one': '{n} nước xoay. Gõ chữ thường cũng được.',
-  'practice.typed.moves.many': '{n} nước xoay. Gõ chữ thường cũng được.',
-  'practice.twisted.intro': "Bạn tự xoay khối nhé: kéo một mặt, hoặc gõ các chữ như R U F (thêm ' để xoay ngược chiều kim đồng hồ, thêm 2 để xoay nửa vòng).",
-  'practice.twisted.reset': 'Đặt lại về khối đã giải',
+  'practice.typed.empty': "Hãy nhập chuỗi xáo trước, ví dụ: R U R' U'.",
+  'practice.typed.moves.one': '{n} bước xoay. Bạn gõ chữ thường cũng được.',
+  'practice.typed.moves.many': '{n} bước xoay. Bạn gõ chữ thường cũng được.',
+  'practice.twisted.intro': "Tự tay xoay khối Rubik: kéo trực tiếp trên một mặt, hoặc gõ các phím như R U F (thêm ' để xoay ngược chiều kim đồng hồ, thêm 2 để xoay nửa vòng).",
+  'practice.twisted.reset': 'Đưa về trạng thái đã giải',
   'practice.solve': 'Giải khối này',
-  'practice.error.title': 'Khối này không thể giải bằng cách xoay các mặt',
-  'practice.error.body': 'Khối Rubik thật chỉ có những vị trí tạo ra được bằng cách xoay. Bạn thử một chuỗi xáo trộn mới nhé.',
-  'practice.journey.body': 'Phần Luyện tập giải bằng các chặng bạn đã học, mà bạn chưa hoàn thành chặng nào. Bạn học chữ thập trắng (white cross) trên lộ trình trước nhé, rồi quay lại đây mình cùng giải khối này.',
+  'practice.error.title': 'Khối Rubik này không thể giải bằng cách xoay thông thường',
+  'practice.error.body': 'Trên khối Rubik thật, việc xoay các mặt không thể tạo ra trạng thái này (thường do lắp sai viên). Bạn hãy thử xáo lại một lượt mới nhé.',
+  'practice.journey.body': 'Mục Luyện tập sẽ hướng dẫn giải dựa trên những chặng bạn đã học, hiện tại bạn chưa hoàn thành chặng nào. Hãy bắt đầu với Chữ thập trắng (white cross) trong lộ trình trước, rồi quay lại thực hành nhé!',
   'practice.journey.start': 'Bắt đầu lộ trình',
-  'practice.alreadySolved': 'Khối này đã được giải rồi. Bạn xáo trộn nó trước, rồi nhờ mình hướng dẫn nhé.',
-  'practice.cannotStart': 'Các chặng bạn đã học chưa thể bắt đầu trên khối này: mỗi chặng đều dựa vào chặng trước nó.',
+  'practice.alreadySolved': 'Khối Rubik này đã giải xong rồi. Bạn hãy xáo lên trước khi xem hướng dẫn giải nhé.',
+  'practice.cannotStart': 'Chưa thể áp dụng các chặng bạn đã học cho khối Rubik này, vì mỗi chặng đều cần hoàn thành chặng trước đó làm nền tảng.',
   'practice.nextUp': 'Tiếp theo: {title}',
   'practice.walkthrough.label': 'Hướng dẫn giải',
-  'practice.walkthrough.title': 'Hướng dẫn giải của bạn',
-  'practice.playback.label': 'Phát lại',
+  'practice.walkthrough.title': 'Hướng dẫn giải từng bước',
+  'practice.playback.label': 'Điều khiển phát',
   'practice.playback.play': 'Phát',
   'practice.playback.pause': 'Tạm dừng',
   'practice.playback.step': 'Từng bước',
   'practice.playback.speed': 'Tốc độ',
-  'practice.playback.restart': 'Làm lại từ đầu',
-  'practice.playback.change': 'Đổi khối khác',
-  'practice.status.solved': 'Xong rồi! Mọi nước xoay đều đến từ các chặng bạn đã học.',
-  'practice.status.partial': 'Đến đây là hết các chặng bạn đã học rồi. Bạn làm tốt lắm!',
+  'practice.playback.restart': 'Xem lại từ đầu',
+  'practice.playback.change': 'Thử khối Rubik khác',
+  'practice.status.solved': 'Đã giải xong! Toàn bộ các bước xoay đều nằm trong những chặng bạn đã học.',
+  'practice.status.partial': 'Đã giải đến hết những chặng bạn được học. Làm tốt lắm!',
   'practice.status.playing': 'Đang phát…',
-  'practice.status.paused': 'Đã tạm dừng. Bấm Phát để xem tiếp, hoặc Từng bước để sang mục tiêu kế tiếp.',
-  'practice.status.ready': 'Bấm Phát để xem, hoặc xem từng mục tiêu một bằng Từng bước.',
-  'practice.status.readyReduced': 'Bấm Phát để nhảy tới cuối, hoặc xem từng mục tiêu một bằng Từng bước.',
-  'practice.moves.label': 'Các nước xoay',
-  'practice.alreadyDone': 'Đã xong sẵn rồi: mục tiêu này không cần xoay gì thêm.',
-  'practice.review': 'Xem lại chặng này',
-  'status.done': 'Xong',
-  'status.here': 'Bạn đang ở đây',
+  'practice.status.paused': 'Đang tạm dừng. Nhấn Phát để xem tiếp, hoặc Từng bước để chuyển sang mục tiêu kế tiếp.',
+  'practice.status.ready': 'Nhấn Phát để xem liền mạch, hoặc Từng bước để theo dõi từng mục tiêu.',
+  'practice.status.readyReduced': 'Nhấn Phát để đi tới kết quả cuối, hoặc Từng bước để theo dõi từng mục tiêu.',
+  'practice.moves.label': 'Các bước xoay',
+  'practice.alreadyDone': 'Mục tiêu này đã hoàn thành sẵn, không cần xoay thêm.',
+  'practice.review': 'Ôn lại chặng này',
+  'status.done': 'Hoàn thành',
+  'status.here': 'Đang ở đây',
   'status.inProgress': 'Đang học',
   'status.locked': 'Đã khóa',
-  'home.eyebrow': 'Phương pháp cho người mới · 3x3',
-  'home.tagline': 'Học giải khối Rubik, từng bước nhỏ một.',
-  'home.start': 'Học giải 3x3',
+  'home.eyebrow': 'Phương pháp cơ bản · 3x3',
+  'home.tagline': 'Học giải Rubik dễ dàng qua từng bước nhỏ.',
+  'home.start': 'Bắt đầu học 3x3',
   'home.continue': 'Tiếp tục',
   'home.stageLabel': 'Chặng {n} · {title}',
-  'home.allDone': 'Đã xong cả {n} chặng',
+  'home.allDone': 'Đã hoàn thành cả {n} chặng',
   'home.practice': 'Luyện tập',
-  'home.pick': 'Chọn loại khối',
-  'home.soon': 'sắp có',
+  'home.pick': 'Chọn loại Rubik',
+  'home.soon': 'sắp ra mắt',
   'home.path.toybox': 'Lộ trình của bạn',
-  'home.path.night': 'Các chặng của bạn',
-  'home.progress': 'Đã xong {done}/{total} chặng',
-  'home.stagesDone': 'Số chặng đã xong',
+  'home.path.night': 'Các chặng giải',
+  'home.progress': 'Hoàn thành {done}/{total} chặng',
+  'home.stagesDone': 'Số chặng đã hoàn thành',
   'path.title': 'Lộ trình học của bạn',
-  'path.algorithms.none': 'Không cần nhớ thuật toán nào',
-  'path.algorithms.one': '1 thuật toán',
-  'path.algorithms.many': '{n} thuật toán',
-  'library.title': 'Thư viện thuật toán',
-  'library.goal': 'Mọi thuật toán (algorithm) bạn đã học, sẵn sàng để xem lại. Các thuật toán còn lại sẽ mở khi bạn xong chặng của chúng.',
-  'library.list': 'Thuật toán',
+  'path.algorithms.none': 'Không cần thuộc công thức',
+  'path.algorithms.one': '1 công thức',
+  'path.algorithms.many': '{n} công thức',
+  'library.title': 'Thư viện công thức',
+  'library.goal': 'Tổng hợp các công thức (algorithm) bạn đã học để xem lại bất cứ lúc nào. Những công thức còn lại sẽ mở khóa khi bạn hoàn thành chặng tương ứng.',
+  'library.list': 'Danh sách công thức',
   'library.learned': 'Đã học',
   'library.unlockAt': 'Mở khóa ở chặng: {title}',
-  'library.moves': 'Các nước xoay của {name}',
+  'library.moves': 'Các bước xoay của {name}',
   'library.play': 'Phát',
   'library.playLabel': 'Phát {name}',
-  'library.seeLesson': 'Xem trong bài học',
-  'library.seeLessonLabel': 'Xem trong bài học: {name}',
-  'solver.goal.cross': 'Làm chữ thập trắng (white cross) ở mặt dưới',
-  'solver.goal.first-layer': 'Hoàn thành tầng thứ nhất bằng cách đưa bốn viên góc trắng vào đúng chỗ',
-  'solver.goal.second-layer': 'Hoàn thành tầng giữa bằng cách đưa bốn viên cạnh không có màu vàng vào đúng chỗ',
-  'solver.goal.yellow-cross': 'Làm chữ thập vàng (yellow cross) ở mặt trên',
-  'solver.goal.orient-corners': 'Xoay đúng hướng các góc cuối để cả mặt trên thành màu vàng',
-  'solver.goal.permute-corners': 'Đưa các góc và cạnh ở tầng trên về đúng chỗ để hoàn thành khối',
+  'library.seeLesson': 'Xem bài học',
+  'library.seeLessonLabel': 'Xem bài học: {name}',
+  'solver.goal.cross': 'Tạo chữ thập trắng (white cross) ở mặt dưới',
+  'solver.goal.first-layer': 'Hoàn thành tầng một bằng cách đưa 4 viên góc trắng về đúng vị trí',
+  'solver.goal.second-layer': 'Hoàn thành tầng giữa bằng cách lắp 4 viên cạnh không chứa màu vàng',
+  'solver.goal.yellow-cross': 'Tạo chữ thập vàng (yellow cross) ở mặt trên',
+  'solver.goal.orient-corners': 'Xoay đúng hướng các viên góc để phủ kín màu vàng ở mặt trên',
+  'solver.goal.permute-corners': 'Đưa các viên góc và cạnh tầng trên về đúng vị trí để giải xong khối Rubik',
   'solver.note.cross':
-    'Đưa từng viên cạnh trắng xuống sao cho ô trắng hướng xuống dưới và ô còn lại cùng màu với viên tâm bên cạnh. ' +
-    'Làm từng viên một, đừng làm hỏng những viên bạn đã xếp xong.',
+    'Đưa từng viên cạnh trắng xuống mặt dưới sao cho mặt trắng hướng xuống đáy và màu còn lại khớp với tâm mặt bên. ' +
+    'Làm lần lượt từng viên và khéo léo giữ nguyên những cạnh đã xếp đúng.',
   'solver.note.cross.done':
-    'Đưa từng viên cạnh trắng xuống sao cho ô trắng hướng xuống dưới và ô còn lại cùng màu với viên tâm bên cạnh. ' +
-    'Làm từng viên một, đừng làm hỏng những viên bạn đã xếp xong. Chữ thập đã xong rồi, nên không cần xoay gì cả.',
+    'Đưa từng viên cạnh trắng xuống mặt dưới sao cho mặt trắng hướng xuống đáy và màu còn lại khớp với tâm mặt bên. ' +
+    'Làm lần lượt từng viên và khéo léo giữ nguyên những cạnh đã xếp đúng. Chữ thập trắng đã hoàn thành sẵn nên không cần xoay thêm.',
   'solver.note.first-layer':
-    'Xoay tầng trên để mỗi viên góc trắng nằm ngay phía trên chỗ của nó (giữa hai viên tâm cùng màu), ' +
-    "rồi lặp lại right-hook (R U R' U') cho đến khi viên góc rơi vào chỗ với ô trắng hướng xuống.",
+    'Xoay tầng trên để đưa viên góc trắng đến ngay phía trên vị trí cần lắp (nằm giữa hai viên tâm cùng màu), ' +
+    "sau đó lặp lại công thức Right hook (R U R' U') cho đến khi viên góc vào đúng chỗ và mặt trắng hướng xuống dưới.",
   'solver.note.first-layer.done':
-    'Xoay tầng trên để mỗi viên góc trắng nằm ngay phía trên chỗ của nó (giữa hai viên tâm cùng màu), ' +
-    "rồi lặp lại right-hook (R U R' U') cho đến khi viên góc rơi vào chỗ với ô trắng hướng xuống. Tầng thứ nhất đã xong rồi, nên không cần xoay gì cả.",
+    'Xoay tầng trên để đưa viên góc trắng đến ngay phía trên vị trí cần lắp (nằm giữa hai viên tâm cùng màu), ' +
+    "sau đó lặp lại công thức Right hook (R U R' U') cho đến khi viên góc vào đúng chỗ và mặt trắng hướng xuống dưới. Tầng thứ nhất đã hoàn thành sẵn nên không cần xoay thêm.",
   'solver.note.second-layer':
-    'Xoay tầng trên cho đến khi một viên cạnh trùng màu với viên tâm bên dưới, rồi dùng right insert ' +
-    "(U R U' R' U' F' U F) nếu nó thuộc chỗ bên phải, hoặc left insert (U' L' U L U F U' F') " +
-    'nếu nó thuộc chỗ bên trái. Nếu một viên cạnh đang kẹt sai chỗ ở tầng giữa, hãy ' +
-    'dùng một insert để đẩy nó lên tầng trên trước, rồi đặt lại.',
+    'Xoay tầng trên cho mặt bên của viên cạnh khớp màu với viên tâm ngay dưới nó, rồi dùng công thức đưa sang phải ' +
+    "(U R U' R' U' F' U F) hoặc đưa sang trái (U' L' U L U F U' F') tùy vị trí cần lắp. Nếu có viên cạnh nằm nhầm chỗ ở tầng giữa, " +
+    'ta dùng một trong hai công thức trên để đẩy viên đó lên tầng trên rồi lắp lại cho đúng.',
   'solver.note.second-layer.done':
-    'Xoay tầng trên cho đến khi một viên cạnh trùng màu với viên tâm bên dưới, rồi dùng right insert ' +
-    "(U R U' R' U' F' U F) nếu nó thuộc chỗ bên phải, hoặc left insert (U' L' U L U F U' F') " +
-    'nếu nó thuộc chỗ bên trái. Nếu một viên cạnh đang kẹt sai chỗ ở tầng giữa, hãy ' +
-    'dùng một insert để đẩy nó lên tầng trên trước, rồi đặt lại. Tầng giữa đã xong rồi, nên không cần xoay gì cả.',
+    'Xoay tầng trên cho mặt bên của viên cạnh khớp màu với viên tâm ngay dưới nó, rồi dùng công thức đưa sang phải ' +
+    "(U R U' R' U' F' U F) hoặc đưa sang trái (U' L' U L U F U' F') tùy vị trí cần lắp. Nếu có viên cạnh nằm nhầm chỗ ở tầng giữa, " +
+    'ta dùng một trong hai công thức trên để đẩy viên đó lên tầng trên rồi lắp lại cho đúng. Tầng giữa đã hoàn thành sẵn nên không cần xoay thêm.',
   'solver.note.yellow-cross':
-    "Nhìn các ô cạnh màu vàng ở mặt trên rồi dùng F R U R' U' F'. Nếu chỉ có một chấm vàng, bạn dùng thuật toán một lần để thành chữ L hoặc đường thẳng. " +
-    'Cầm khối sao cho chữ L có hai cạnh vàng chỉ về phía sau và bên trái, hoặc đường thẳng nằm ngang từ trái sang phải, rồi làm thuật toán lần nữa. ' +
-    'Đường thẳng thành chữ thập ngay; chữ L sẽ thành đường thẳng trước.',
+    "Quan sát các cạnh vàng ở mặt trên và áp dụng công thức F R U R' U' F'. Nếu chỉ có một chấm vàng ở tâm, làm một lần để tạo hình chữ L hoặc đường thẳng. " +
+    'Với chữ L, cầm Rubik sao cho hai cạnh vàng hướng ra sau và sang trái; với đường thẳng, đặt nằm ngang từ trái sang phải rồi làm tiếp công thức. ' +
+    'Từ chữ L sẽ chuyển thành đường thẳng, và thêm một lần nữa sẽ thành chữ thập vàng.',
   'solver.note.yellow-cross.done':
-    "Nhìn các ô cạnh màu vàng ở mặt trên rồi dùng F R U R' U' F'. Nếu chỉ có một chấm vàng, bạn dùng thuật toán một lần để thành chữ L hoặc đường thẳng. " +
-    'Cầm khối sao cho chữ L có hai cạnh vàng chỉ về phía sau và bên trái, hoặc đường thẳng nằm ngang từ trái sang phải, rồi làm thuật toán lần nữa. ' +
-    'Đường thẳng thành chữ thập ngay; chữ L sẽ thành đường thẳng trước. Chữ thập vàng đã có sẵn, nên không cần xoay gì cả.',
+    "Quan sát các cạnh vàng ở mặt trên và áp dụng công thức F R U R' U' F'. Nếu chỉ có một chấm vàng ở tâm, làm một lần để tạo hình chữ L hoặc đường thẳng. " +
+    'Với chữ L, cầm Rubik sao cho hai cạnh vàng hướng ra sau và sang trái; với đường thẳng, đặt nằm ngang từ trái sang phải rồi làm tiếp công thức. ' +
+    'Từ chữ L sẽ chuyển thành đường thẳng, và thêm một lần nữa sẽ thành chữ thập vàng. Chữ thập vàng đã có sẵn nên không cần xoay thêm.',
   'solver.note.orient-corners':
-    'Đếm xem có bao nhiêu viên góc ở tầng trên đã có ô vàng hướng lên. Nếu có đúng một viên, chỉ cần một thuật toán nữa là xong: ' +
-    "cầm khối sao cho viên đó nằm ở góc trước bên trái rồi làm Sune (R U R' U R U2 R'), hoặc cho nó nằm ở góc trước bên phải rồi làm " +
-    "Sune đối xứng (L' U' L U' L' U2 L); một trong hai cách sẽ hoàn thành mặt trên. Nếu không có viên nào hoặc có hai viên, hãy làm Sune hoặc " +
-    'Sune đối xứng trước để chỉ còn đúng một viên, rồi làm tiếp.',
+    'Đếm số viên góc tầng trên đã có mặt vàng hướng lên. Nếu có đúng 1 góc, chỉ cần một lần công thức là xong: ' +
+    "đặt góc đó ở phía trước bên trái rồi làm Sune (R U R' U R U2 R'), hoặc đặt ở phía trước bên phải rồi làm " +
+    "Mirror sune (L' U' L U' L' U2 L) tùy hướng màu vàng. Nếu chưa có góc nào hoặc đang có 2 góc vàng, ta làm Sune hoặc " +
+    'Mirror sune một lần để đưa về trường hợp 1 góc rồi giải dứt điểm.',
   'solver.note.orient-corners.done':
-    'Đếm xem có bao nhiêu viên góc ở tầng trên đã có ô vàng hướng lên. Nếu có đúng một viên, chỉ cần một thuật toán nữa là xong: ' +
-    "cầm khối sao cho viên đó nằm ở góc trước bên trái rồi làm Sune (R U R' U R U2 R'), hoặc cho nó nằm ở góc trước bên phải rồi làm " +
-    "Sune đối xứng (L' U' L U' L' U2 L); một trong hai cách sẽ hoàn thành mặt trên. Nếu không có viên nào hoặc có hai viên, hãy làm Sune hoặc " +
-    'Sune đối xứng trước để chỉ còn đúng một viên, rồi làm tiếp. Mặt trên đã vàng hết rồi, nên không cần xoay gì cả.',
+    'Đếm số viên góc tầng trên đã có mặt vàng hướng lên. Nếu có đúng 1 góc, chỉ cần một lần công thức là xong: ' +
+    "đặt góc đó ở phía trước bên trái rồi làm Sune (R U R' U R U2 R'), hoặc đặt ở phía trước bên phải rồi làm " +
+    "Mirror sune (L' U' L U' L' U2 L) tùy hướng màu vàng. Nếu chưa có góc nào hoặc đang có 2 góc vàng, ta làm Sune hoặc " +
+    'Mirror sune một lần để đưa về trường hợp 1 góc rồi giải dứt điểm. Mặt trên đã phủ kín màu vàng nên không cần xoay thêm.',
   'solver.note.permute-corners':
-    'Mặt trên đã vàng hết; giờ mỗi viên ở tầng trên cần về đúng chỗ giữa hai màu bên cạnh của nó. ' +
-    "Đổi chỗ ba viên góc theo vòng bằng corner-cycle. Ở đây mình làm R' F R' B2 R F' R' B2 R2, vì " +
-    "cách U R U' L' U R' U' L cũng làm xoay các viên góc nó di chuyển và sẽ phá mất mặt trên màu vàng. " +
-    "Đổi chỗ các viên cạnh trước, phải và trái theo vòng bằng Sune, U, Sune đối xứng, rồi U'. " +
-    'Lặp lại nếu cần, sau đó xoay tầng trên để mọi thứ thẳng hàng.',
+    'Mặt trên đã vàng hoàn toàn; bước cuối là đưa các viên tầng trên về đúng vị trí khớp màu với các mặt bên. ' +
+    "Ta hoán vị ba viên góc bằng công thức Corner cycle R' F R' B2 R F' R' B2 R2 (dùng công thức này thay vì " +
+    "U R U' L' U R' U' L để các góc không bị xoay lệch mặt vàng đã làm). " +
+    "Tiếp theo, hoán vị ba viên cạnh trước, phải, trái bằng tổ hợp Sune, U, Mirror sune rồi U'. " +
+    'Lặp lại nếu cần và xoay mặt trên cho khớp hẳn các màu.',
   'solver.note.permute-corners.done':
-    'Mặt trên đã vàng hết; giờ mỗi viên ở tầng trên cần về đúng chỗ giữa hai màu bên cạnh của nó. ' +
-    "Đổi chỗ ba viên góc theo vòng bằng corner-cycle. Ở đây mình làm R' F R' B2 R F' R' B2 R2, vì " +
-    "cách U R U' L' U R' U' L cũng làm xoay các viên góc nó di chuyển và sẽ phá mất mặt trên màu vàng. " +
-    "Đổi chỗ các viên cạnh trước, phải và trái theo vòng bằng Sune, U, Sune đối xứng, rồi U'. " +
-    'Lặp lại nếu cần, sau đó xoay tầng trên để mọi thứ thẳng hàng. Khối đã được giải rồi, nên không cần xoay gì cả.',
-  'celebration.cross': 'Bạn đã có thể làm chữ thập trắng — cố lên nào!',
-  'celebration.first-layer': 'Bạn đã có thể giải xong cả tầng thứ nhất — cố lên nào!',
-  'celebration.second-layer': 'Bạn đã có thể giải xong hai tầng đầu — cố lên nào!',
-  'celebration.yellow-cross': 'Bạn đã có thể giải xong hai tầng đầu và làm chữ thập vàng — cố lên nào!',
-  'celebration.orient-corners': 'Bạn đã có thể giải xong hai tầng đầu và làm cả mặt trên thành màu vàng — cố lên nào!',
-  'lesson.notFound.title': 'Không tìm thấy chặng này',
-  'lesson.notFound.body': 'Mình không tìm thấy chặng này. Có thể nó đã được đổi tên.',
-  'lesson.notFound.back': 'Về lộ trình',
-  'lesson.completed': 'đã xong',
+    'Mặt trên đã vàng hoàn toàn; bước cuối là đưa các viên tầng trên về đúng vị trí khớp màu với các mặt bên. ' +
+    "Ta hoán vị ba viên góc bằng công thức Corner cycle R' F R' B2 R F' R' B2 R2 (dùng công thức này thay vì " +
+    "U R U' L' U R' U' L để các góc không bị xoay lệch mặt vàng đã làm). " +
+    "Tiếp theo, hoán vị ba viên cạnh trước, phải, trái bằng tổ hợp Sune, U, Mirror sune rồi U'. " +
+    'Lặp lại nếu cần và xoay mặt trên cho khớp hẳn các màu. Khối Rubik đã hoàn thành sẵn nên không cần xoay thêm.',
+  'celebration.cross': 'Bạn đã giải được chữ thập trắng rồi — tiếp tục phát huy nhé!',
+  'celebration.first-layer': 'Bạn đã giải trọn vẹn tầng thứ nhất rồi — tiếp tục phát huy nhé!',
+  'celebration.second-layer': 'Bạn đã hoàn thành được hai tầng đầu rồi — tiếp tục phát huy nhé!',
+  'celebration.yellow-cross': 'Bạn đã giải được hai tầng đầu và chữ thập vàng rồi — tiếp tục phát huy nhé!',
+  'celebration.orient-corners': 'Bạn đã giải xong hai tầng đầu và phủ vàng cả mặt trên — chỉ còn chặng cuối thôi!',
+  'lesson.notFound.title': 'Không tìm thấy chặng học',
+  'lesson.notFound.body': 'Chặng học này không tồn tại hoặc đã được đổi tên.',
+  'lesson.notFound.back': 'Quay lại lộ trình',
+  'lesson.completed': 'hoàn thành',
   'lesson.trail.label': 'Tiến độ các chặng',
-  'lesson.trail.done': 'Chặng {n}, đã xong',
+  'lesson.trail.done': 'Chặng {n}, đã hoàn thành',
   'lesson.trail.locked': 'Chặng {n}, đã khóa',
   'lesson.eyebrow': 'Chặng {stage} · Bài {n}/{count}',
   'lesson.goal': 'Mục tiêu',
-  'lesson.lockedNotice': 'Chặng này xây trên chặng trước. Bạn cứ xem thử, nhưng mình khuyên bạn nên hoàn thành chặng trước đã.',
-  'lesson.empty': 'Chặng này chưa có bài học nào.',
-  'lesson.nav.label': 'Các bài học',
+  'lesson.lockedNotice': 'Chặng này nối tiếp kiến thức của chặng trước. Bạn vẫn có thể xem trước, nhưng tốt nhất hãy hoàn thành chặng trước đó nhé.',
+  'lesson.empty': 'Chặng này hiện chưa có bài học nào.',
+  'lesson.nav.label': 'Điều hướng bài học',
   'lesson.prev': 'Bài trước',
   'lesson.backToPath': 'Về lộ trình',
   'lesson.gotItBackToPath': 'Đã hiểu, về lộ trình',
   'lesson.next': 'Bài tiếp theo',
   'lesson.nextTitled': 'Bài tiếp theo: {title}',
-  'lesson.gotItNext': 'Đã hiểu, bài tiếp theo',
-  'lesson.gotItNextTitled': 'Đã hiểu, bài tiếp theo: {title}',
-  'lesson.moveOf': 'Nước xoay {n}/{total}',
-  'lesson.moveCount': '{n} nước xoay',
-  'lesson.movesLabel': 'Các nước xoay của {name}',
+  'lesson.gotItNext': 'Đã hiểu, qua bài tiếp',
+  'lesson.gotItNextTitled': 'Đã hiểu, qua bài tiếp: {title}',
+  'lesson.moveOf': 'Bước xoay {n}/{total}',
+  'lesson.moveCount': '{n} bước xoay',
+  'lesson.movesLabel': 'Các bước xoay của {name}',
   'lesson.play': 'Xem mẫu',
-  'lesson.tryIt': 'Tự thử',
+  'lesson.tryIt': 'Tự thực hành',
   'tryit.title': 'Đến lượt bạn',
-  'tryit.intro': "Khối của bạn đã được giải và sẵn sàng. Bạn tự làm {notation} nhé: gõ các chữ cái (thêm ' để xoay ngược chiều kim đồng hồ, hoặc 2 để xoay nửa vòng) hoặc kéo một mặt. Chuỗi nào cho ra cùng vị trí cuối cũng được tính.",
-  'tryit.check': 'Kiểm tra',
-  'tryit.reset': 'Đặt lại khối',
-  'tryit.checking': 'Đang kiểm tra khối của bạn...',
-  'tryit.success': 'Bạn làm được rồi! Đó chính là điều {name} làm. Bài học hoàn thành.',
-  'tryit.retry': 'Chưa đúng lắm. Bạn so khối của mình với các nước xoay ở trên, bấm Đặt lại khối rồi thử lại nhé. Lần thử nào cũng giúp bạn học thêm.',
-  'tryit.noMoves': 'Khối của bạn vẫn đang ở trạng thái đã giải. Hãy xoay trước, rồi mới kiểm tra nhé.',
+  'tryit.intro': "Khối Rubik đã ở trạng thái sẵn sàng. Bạn hãy thực hiện chuỗi {notation} bằng cách gõ phím (thêm ' để xoay ngược chiều kim đồng hồ, 2 để xoay nửa vòng) hoặc kéo trực tiếp các mặt. Miễn sao khối Rubik ra đúng trạng thái cuối cùng là đạt.",
+  'tryit.check': 'Kiểm tra kết quả',
+  'tryit.reset': 'Đặt lại Rubik',
+  'tryit.checking': 'Đang kiểm tra…',
+  'tryit.success': 'Chính xác! Bạn vừa thực hiện thành công công thức {name}. Đã hoàn thành bài học!',
+  'tryit.retry': 'Chưa khớp rồi. Bạn hãy đối chiếu với các bước xoay mẫu ở trên, nhấn Đặt lại Rubik rồi thử lại nhé. Cứ bình tĩnh thử vài lần là quen tay ngay!',
+  'tryit.noMoves': 'Khối Rubik vẫn chưa được xoay. Bạn hãy thực hiện các bước xoay trước rồi mới nhấn kiểm tra nhé.',
   'face.U': 'mặt trên (U – Up)',
   'face.D': 'mặt dưới (D – Down)',
   'face.L': 'mặt trái (L – Left)',
@@ -219,5 +217,5 @@ export const vi: Record<MessageKey, string> = {
   'hint.label': 'Gợi ý',
   'hint.dismiss': 'Đóng gợi ý',
   'hint.gotIt': 'Đã hiểu',
-  'hint.middleLayer': 'Mình chưa xoay được tầng giữa — ở đây chỉ dùng các nước xoay mặt (U D L R F B). Bạn thử xoay một mặt ngoài nhé.',
+  'hint.middleLayer': 'Không xoay trực tiếp tầng giữa ở đây — phương pháp này chỉ xoay 6 mặt ngoài (U D L R F B). Bạn hãy thử kéo một mặt bên ngoài nhé.',
 }

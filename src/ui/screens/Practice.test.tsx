@@ -310,14 +310,14 @@ describe('Vietnamese', () => {
 
   const viSolve = () => screen.getByRole('button', { name: 'Giải khối này' })
   const viTyped = (text: string) => {
-    fireEvent.click(screen.getByRole('radio', { name: 'Nhập nước xoay' }))
-    fireEvent.change(screen.getByRole('textbox', { name: 'Chuỗi xáo trộn của bạn' }), { target: { value: text } })
+    fireEvent.click(screen.getByRole('radio', { name: 'Nhập ký hiệu' }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Chuỗi xáo của bạn' }), { target: { value: text } })
   }
 
   test('chrome is translated: heading, modes, solve button', () => {
     renderPractice()
     expect(screen.getByRole('heading', { level: 1, name: 'Luyện tập' })).toBeInTheDocument()
-    for (const name of ['Xáo trộn', 'Nhập nước xoay', 'Tự xoay']) expect(screen.getByRole('radio', { name })).toBeInTheDocument()
+    for (const name of ['Xáo ngẫu nhiên', 'Nhập ký hiệu', 'Tự xoay']) expect(screen.getByRole('radio', { name })).toBeInTheDocument()
     expect(viSolve()).toBeInTheDocument()
     expect(screen.queryByText('Solve it')).toBeNull()
   })
@@ -329,8 +329,8 @@ describe('Vietnamese', () => {
     act(() => window.__cubeTutorPractice!.loadCube(s.join('')))
     fireEvent.click(viSolve())
     const alert = screen.getByRole('alert')
-    expect(within(alert).getByRole('heading', { name: 'Khối này không thể giải bằng cách xoay các mặt' })).toBeInTheDocument()
-    expect(alert).toHaveTextContent('Màu ở các viên góc (corner) không ghép thành một khối Rubik thật')
+    expect(within(alert).getByRole('heading', { name: 'Khối Rubik này không thể giải bằng cách xoay thông thường' })).toBeInTheDocument()
+    expect(alert).toHaveTextContent('Màu trên các viên góc (corner) không hợp lệ')
     expect(alert).not.toHaveTextContent(/can't be solved/i)
     expect(walkthrough()).toBeNull()
     expect(document.querySelector('.ct-step')).toBeNull()
@@ -339,21 +339,21 @@ describe('Vietnamese', () => {
   test('invariant 2: typing "R Q" → inline Vietnamese error naming Q, Solve disabled', () => {
     renderPractice()
     viTyped('R Q')
-    expect(screen.getByText(/"Q" không phải là một nước xoay/)).toBeInTheDocument()
+    expect(screen.getByText(/"Q" không phải ký hiệu xoay hợp lệ/)).toBeInTheDocument()
     expect(viSolve()).toBeDisabled()
   })
 
   test('invariant 2: empty input → Vietnamese hint, Solve disabled', () => {
     renderPractice()
     viTyped('  ')
-    expect(screen.getByText(/Hãy nhập chuỗi xáo trộn trước/)).toBeInTheDocument()
+    expect(screen.getByText(/Hãy nhập chuỗi xáo trước/)).toBeInTheDocument()
     expect(viSolve()).toBeDisabled()
   })
 
   test('valid typed input shows a Vietnamese move count', () => {
     renderPractice()
     viTyped("R U R'")
-    expect(screen.getByText('3 nước xoay. Gõ chữ thường cũng được.')).toBeInTheDocument()
+    expect(screen.getByText('3 bước xoay. Bạn gõ chữ thường cũng được.')).toBeInTheDocument()
   })
 
   test('invariant 3: learned only the cross → one group, Vietnamese banner, no later stages', () => {
@@ -361,10 +361,10 @@ describe('Vietnamese', () => {
     viTyped(SCRAMBLE)
     fireEvent.click(viSolve())
     expect(groups()).toHaveLength(1)
-    expect(screen.getByRole('status')).toHaveTextContent('Bạn đã có thể làm chữ thập trắng — cố lên nào!')
+    expect(screen.getByRole('status')).toHaveTextContent('Bạn đã giải được chữ thập trắng rồi — tiếp tục phát huy nhé!')
     expect(screen.getByRole('region', { name: 'Hướng dẫn giải' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Phát' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Xem lại chặng này' })).toHaveAttribute('href', '/learn/cross')
+    expect(screen.getByRole('link', { name: 'Ôn lại chặng này' })).toHaveAttribute('href', '/learn/cross')
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
@@ -393,7 +393,7 @@ describe('switching language while a solution is on screen', () => {
     act(() => localeStore.getState().setLocale('vi'))
 
     expect(within(groups()[0]).getByRole('heading', { level: 3 })).not.toHaveTextContent(goalEn)
-    expect(screen.getByRole('status')).toHaveTextContent('Bạn đã có thể làm chữ thập trắng — cố lên nào!')
+    expect(screen.getByRole('status')).toHaveTextContent('Bạn đã giải được chữ thập trắng rồi — tiếp tục phát huy nhé!')
     expect(document.body).not.toHaveTextContent(goalEn)
     expect(document.body).not.toHaveTextContent(bannerEn)
     expect(screen.queryByText(noteEn)).toBeNull()

@@ -43,7 +43,7 @@ test('sound toggle is a labelled pressed-state button wired to the store', () =>
 test('in Vietnamese the nav, skip link and tool buttons are translated', () => {
   localeStore.getState().setLocale('vi')
   renderLayout()
-  expect(screen.getByRole('link', { name: 'Đi thẳng tới nội dung' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Chuyển đến nội dung chính' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Trang chủ' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Lộ trình' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Luyện tập' })).toBeInTheDocument()

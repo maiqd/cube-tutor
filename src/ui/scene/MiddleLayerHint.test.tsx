@@ -88,7 +88,7 @@ describe('MiddleLayerHint in Vietnamese', () => {
     expect(live).toHaveAttribute('aria-live', 'polite')
     expect(live).toBeEmptyDOMElement()
     fireEvent.click(screen.getByText('trigger'))
-    expect(live).toHaveTextContent('Mình chưa xoay được tầng giữa')
+    expect(live).toHaveTextContent('Không xoay trực tiếp tầng giữa ở đây')
     expect(screen.getByRole('button', { name: 'Đóng gợi ý' })).toHaveTextContent('Đã hiểu')
     advance(HINT_MS + 10)
     expect(live).toBeEmptyDOMElement()

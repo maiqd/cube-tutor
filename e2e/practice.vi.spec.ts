@@ -39,9 +39,9 @@ test('refresh on #/practice keeps Vietnamese and renders the screen', async ({ p
 
 test("typo'd scramble: inline Vietnamese error, Solve disabled, app still usable", async ({ page }) => {
   await open(page)
-  await page.getByRole('radio', { name: /nhập nước xoay/i }).check()
-  await page.getByRole('textbox', { name: /chuỗi xáo trộn của bạn/i }).fill('zzz')
-  await expect(page.getByText(/"zzz" không phải là một nước xoay/)).toBeVisible()
+  await page.getByRole('radio', { name: /nhập ký hiệu/i }).check()
+  await page.getByRole('textbox', { name: /chuỗi xáo của bạn/i }).fill('zzz')
+  await expect(page.getByText(/"zzz" không phải ký hiệu xoay hợp lệ/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Giải khối này' })).toBeDisabled()
   await page.getByRole('navigation', { name: 'Điều hướng chính' }).getByRole('link', { name: 'Lộ trình' }).click()
   await expect(page).toHaveURL(/#\/path$/)
@@ -50,10 +50,10 @@ test("typo'd scramble: inline Vietnamese error, Solve disabled, app still usable
 test('partial progress: Vietnamese celebration and only the learned stages', async ({ page }) => {
   await seed(page, PARTIAL)
   await open(page)
-  await page.getByRole('radio', { name: /^xáo trộn/i }).check()
+  await page.getByRole('radio', { name: /^xáo ngẫu nhiên/i }).check()
   await page.getByRole('button', { name: 'Giải khối này' }).click()
-  await expect(page.getByRole('status').filter({ hasText: /cố lên nào/ })).toContainText(
-    'Bạn đã có thể giải xong hai tầng đầu — cố lên nào!',
+  await expect(page.getByRole('status').filter({ hasText: /tiếp tục phát huy nhé/ })).toContainText(
+    'Bạn đã hoàn thành được hai tầng đầu rồi — tiếp tục phát huy nhé!',
   )
   await expect(page.getByRole('region', { name: 'Hướng dẫn giải' }).locator('.ct-step')).toHaveCount(3)
 })

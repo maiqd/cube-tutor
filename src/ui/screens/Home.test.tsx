@@ -59,13 +59,13 @@ describe('Vietnamese', () => {
 
   test('CTA, practice link, picker and path card are translated', () => {
     renderHome()
-    expect(screen.getByRole('link', { name: 'Học giải 3x3' })).toHaveAttribute('href', '/path')
+    expect(screen.getByRole('link', { name: 'Bắt đầu học 3x3' })).toHaveAttribute('href', '/path')
     expect(screen.getByRole('link', { name: 'Luyện tập' })).toHaveAttribute('href', '/practice')
-    expect(screen.getByText('Chọn loại khối')).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: /2x2.*sắp có/ })).toBeDisabled()
-    expect(screen.getByText('Đã xong 0/7 chặng')).toBeInTheDocument()
-    expect(screen.getByRole('progressbar', { name: 'Số chặng đã xong' })).toBeInTheDocument()
-    expect(screen.getByText('Bạn đang ở đây')).toBeInTheDocument()
+    expect(screen.getByText('Chọn loại Rubik')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /2x2.*sắp ra mắt/ })).toBeDisabled()
+    expect(screen.getByText('Hoàn thành 0/7 chặng')).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: 'Số chặng đã hoàn thành' })).toBeInTheDocument()
+    expect(screen.getByText('Đang ở đây')).toBeInTheDocument()
   })
 
   test('Continue shows the stage label', () => {
