@@ -246,7 +246,7 @@ export const en = {
   'tour.skip': 'Skip tour',
   'tour.done': 'Got it',
   'tour.progress': 'Step {n} of {total}',
-  'tour.replay': 'Replay tour',
+  'tour.replay': 'Take the tour again',
   'tour.illustration.orbit': 'A mouse dragging on empty space to turn the whole cube',
   'tour.illustration.twist': 'A mouse dragging across one face to turn that layer',
   'tour.illustration.keyboard': 'Keyboard keys R, U with an apostrophe, and F with a 2',

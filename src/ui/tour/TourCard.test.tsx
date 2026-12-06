@@ -140,3 +140,19 @@ describe('TourCard', () => {
     vi.unstubAllGlobals()
   })
 })
+
+describe('TourCard placement', () => {
+  it('parks the card at the side when the target is too tall to sit it below', () => {
+    const target = document.createElement('div')
+    target.setAttribute('data-tour', 'cube')
+    target.getBoundingClientRect = () => ({ x: 0, y: 0, left: 0, top: 0, width: 1000, height: 700, right: 1000, bottom: 700, toJSON: () => ({}) })
+    document.body.append(target)
+    vi.stubGlobal('innerWidth', 1200)
+    vi.stubGlobal('innerHeight', 800)
+    render(<TourCard />)
+    begin('practice')
+    expect(screen.getByRole('dialog').className).toContain('ct-tour-card-side')
+    vi.unstubAllGlobals()
+    target.remove()
+  })
+})

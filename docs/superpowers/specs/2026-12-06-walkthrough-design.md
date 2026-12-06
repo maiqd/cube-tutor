@@ -9,7 +9,7 @@ A brand-new learner lands on Cube Tutor and sees four screens (Home, Path, Pract
 - Home tour: 3–4 steps introducing the nav destinations (Path, Practice, Library) and the hero cube.
 - Practice tour: shown the first time the learner opens Practice. Steps: (1) drag the background to orbit the view, (2) drag a face to twist it, (3) type moves on the keyboard (`R`, `U'`, `F2`), (4) enter a scramble / set colors and press Solve.
 - Steps 1–3 of the Practice tour carry a small illustration (mouse / keyboard) rather than text alone.
-- Seen-state persists; a "Replay tour" control brings the relevant tour back.
+- Seen-state persists; a "Take the tour again" control brings the relevant tour back.
 - English and Vietnamese, following `vi-glossary.md`.
 
 ## Non-goals
@@ -47,7 +47,7 @@ Chosen by the owner: **B**.
 - `src/ui/tour/TourCard.tsx` — the card: title, body, optional illustration, step counter ("2 of 4"), Back / Next / Skip, final step "Got it". Anchors to the target element's bounding rect when one exists and is visible; otherwise centers on screen. Dim backdrop with a cut-out highlight around the target.
 - `src/ui/tour/TourIllustrations.tsx` — small SVG/CSS illustrations (mouse dragging background, mouse dragging a face, keyboard keys R U' F2). Looping motion only when not reduced-motion; static otherwise.
 - `Layout` mounts `<TourHost />`, which starts the Home tour on `/` when unseen and the Practice tour on `/practice` when unseen (and locale is set). Tour state ignores other routes.
-- A "Replay tour" button: on Home (replays Home tour) and in Practice header (replays Practice tour).
+- A "Take the tour again" button: on Home (replays Home tour) and in Practice header (replays Practice tour).
 
 **Behavior**
 - Starting: after route render, small delay so targets exist; if a step's target is missing, the card falls back to centered rather than skipping the step.

@@ -50,7 +50,7 @@ export function TourCard() {
   useEffect(() => {
     if (!open) return
     const update = () => setBox(findTarget(target))
-    document.querySelector(`[data-tour="${target}"]`)?.scrollIntoView?.({ block: 'nearest' })
+    document.querySelector(`[data-tour="${target}"]`)?.scrollIntoView?.({ block: 'center' })
     update()
     window.addEventListener('resize', update)
     return () => window.removeEventListener('resize', update)
@@ -68,7 +68,8 @@ export function TourCard() {
       left: Math.max(MARGIN, Math.min(box.left, window.innerWidth - CARD_W - MARGIN)),
     }
   }
-  const placed = style !== undefined
+  // A target too big to sit the card below (e.g. the cube scene): park it at the right edge, off the centre.
+  const mode = style ? 'anchored' : box ? 'side' : 'docked'
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Escape') {
@@ -102,7 +103,7 @@ export function TourCard() {
       )}
       <div
         ref={dialogRef}
-        className={`ct-tour-card${placed ? '' : ' ct-tour-card-docked'}`}
+        className={`ct-tour-card${mode === 'anchored' ? '' : ` ct-tour-card-${mode}`}`}
         style={style}
         role="dialog"
         aria-modal="true"

@@ -81,7 +81,7 @@ describe('TourHost', () => {
 
   it('the Replay button starts the tour even when it was seen', () => {
     render(<ReplayTourButton tour="practice" />)
-    fireEvent.click(screen.getByRole('button', { name: 'Replay tour' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Take the tour again' }))
     expect(tourStore.getState().active).toBe('practice')
     expect(tourStore.getState().seen.practice).toBe(true)
   })
