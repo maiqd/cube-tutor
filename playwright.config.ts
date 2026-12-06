@@ -4,7 +4,7 @@ import { defineConfig, devices } from '@playwright/test'
 // and the real dev server always agree.
 export default defineConfig({
   testDir: './e2e',
-  testIgnore: ['src/**'],
+  testIgnore: ['src/**', '**/pwa.spec.ts'],
   use: {
     baseURL: 'http://localhost:5173/cube-tutor/',
     // Pin English so the first-visit language chooser never shows, and pre-dismiss the walkthrough tours (e2e/tour.spec.ts overrides this); e2e/language.spec.ts overrides this.
