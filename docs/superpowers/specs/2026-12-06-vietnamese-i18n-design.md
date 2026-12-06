@@ -62,8 +62,8 @@ The owner picked A.
 
 ### Curriculum
 
-- Structure stays in `src/core/curriculum/beginner.ts`: ids, ordering, notation, algorithm refs, challenge ids. Its text fields (titles, goals, lesson bodies, algorithm names and descriptions) move to per-language curriculum text files under `src/i18n/`, keyed by stage, lesson and algorithm id.
-- The curriculum text type is checked for completeness against the structure, so a lesson with no Vietnamese text fails the build. (The mechanism is left to the builder.)
+- Structure stays in `src/core/curriculum/beginner.ts`: ids, ordering, notation, algorithm refs, challenge ids. Its text fields (titles, goals, lesson bodies, algorithm names and descriptions) move to per-language curriculum text files, `src/core/curriculum/text/<method>.<locale>.ts` (registered in `src/core/registry.ts`), keyed by stage, lesson and algorithm id.
+- Completeness of the curriculum text against the structure is enforced by the unit test in `beginner.test.ts`, which CI runs (`npm test`) before the build, so a lesson with no Vietnamese text fails the deploy.
 - Vietnamese bodies are rewritten, not translated word for word.
 
 ### First-visit chooser

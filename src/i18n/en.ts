@@ -6,11 +6,6 @@ import type { CoreMessageId } from '../core/messages'
  * (no markup): split a sentence into several keys when it needs a link or bold.
  */
 export const en = {
-  'app.name': 'Cube Tutor',
-  'locale.en': 'English',
-  'locale.vi': 'Vietnamese',
-  'common.next': 'Next',
-  'common.back': 'Back',
   'layout.skip': 'Skip to content',
   'layout.nav.label': 'Main',
   'layout.nav.home': 'Home',

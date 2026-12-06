@@ -330,7 +330,7 @@ describe('Vietnamese', () => {
     fireEvent.click(viSolve())
     const alert = screen.getByRole('alert')
     expect(within(alert).getByRole('heading', { name: 'Khối này không thể giải bằng cách xoay các mặt' })).toBeInTheDocument()
-    expect(alert).toHaveTextContent('Các màu ở viên góc (corner) này không ghép thành một khối Rubik thật')
+    expect(alert).toHaveTextContent('Màu ở các viên góc (corner) không ghép thành một khối Rubik thật')
     expect(alert).not.toHaveTextContent(/can't be solved/i)
     expect(walkthrough()).toBeNull()
     expect(document.querySelector('.ct-step')).toBeNull()

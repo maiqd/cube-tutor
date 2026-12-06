@@ -2,12 +2,7 @@ import type { MessageKey } from './index'
 
 /** Vietnamese dictionary. Draft for owner or native-speaker review; follow docs/superpowers/specs/vi-glossary.md. */
 export const vi: Record<MessageKey, string> = {
-  'app.name': 'Cube Tutor',
-  'locale.en': 'Tiếng Anh',
-  'locale.vi': 'Tiếng Việt',
-  'common.next': 'Tiếp theo',
-  'common.back': 'Quay lại',
-  'layout.skip': 'Bỏ qua đến nội dung',
+  'layout.skip': 'Đi thẳng tới nội dung',
   'layout.nav.label': 'Điều hướng chính',
   'layout.nav.home': 'Trang chủ',
   'layout.nav.path': 'Lộ trình',
@@ -25,8 +20,8 @@ export const vi: Record<MessageKey, string> = {
   'validate.stickerCount': 'Khối Rubik cần đúng 54 ô màu — có ô bị thiếu hoặc thừa.',
   'validate.colorCount': 'Mỗi màu phải có đúng 9 ô — bạn kiểm tra xem có ô nào bị tô sai màu không nhé.',
   'validate.centers': 'Các ô ở viên tâm (center) đang sai vị trí — trên khối Rubik thật, viên tâm không bao giờ di chuyển.',
-  'validate.cornerColors': 'Các màu ở viên góc (corner) này không ghép thành một khối Rubik thật — bạn kiểm tra lại các ô ở từng góc nhé.',
-  'validate.edgeColors': 'Các màu ở viên cạnh (edge) này không ghép thành một khối Rubik thật — bạn kiểm tra lại các ô ở từng cạnh nhé.',
+  'validate.cornerColors': 'Màu ở các viên góc (corner) không ghép thành một khối Rubik thật — bạn kiểm tra lại các ô ở từng góc nhé.',
+  'validate.edgeColors': 'Màu ở các viên cạnh (edge) không ghép thành một khối Rubik thật — bạn kiểm tra lại các ô ở từng cạnh nhé.',
   'validate.cornerTwist': 'Có một viên góc bị xoay tại chỗ — khối này không thể giải bằng cách xoay các mặt.',
   'validate.edgeFlip': 'Có một viên cạnh bị lật tại chỗ — khối này không thể giải bằng cách xoay các mặt.',
   'validate.swap': 'Có hai viên bị đổi chỗ cho nhau — khối này không thể giải bằng cách xoay các mặt.',
@@ -120,10 +115,10 @@ export const vi: Record<MessageKey, string> = {
     'Làm từng viên một, đừng làm hỏng những viên bạn đã xếp xong. Chữ thập đã xong rồi, nên không cần xoay gì cả.',
   'solver.note.first-layer':
     'Xoay tầng trên để mỗi viên góc trắng nằm ngay phía trên chỗ của nó (giữa hai viên tâm cùng màu), ' +
-    "rồi lặp lại right-hook (R U R' U') cho đến khi viên góc rơi vào chỗ với mặt trắng hướng xuống.",
+    "rồi lặp lại right-hook (R U R' U') cho đến khi viên góc rơi vào chỗ với ô trắng hướng xuống.",
   'solver.note.first-layer.done':
     'Xoay tầng trên để mỗi viên góc trắng nằm ngay phía trên chỗ của nó (giữa hai viên tâm cùng màu), ' +
-    "rồi lặp lại right-hook (R U R' U') cho đến khi viên góc rơi vào chỗ với mặt trắng hướng xuống. Tầng thứ nhất đã xong rồi, nên không cần xoay gì cả.",
+    "rồi lặp lại right-hook (R U R' U') cho đến khi viên góc rơi vào chỗ với ô trắng hướng xuống. Tầng thứ nhất đã xong rồi, nên không cần xoay gì cả.",
   'solver.note.second-layer':
     'Xoay tầng trên cho đến khi một viên cạnh trùng màu với viên tâm bên dưới, rồi dùng right insert ' +
     "(U R U' R' U' F' U F) nếu nó thuộc chỗ bên phải, hoặc left insert (U' L' U L U F U' F') " +
@@ -143,24 +138,24 @@ export const vi: Record<MessageKey, string> = {
     'Cầm khối sao cho chữ L có hai cạnh vàng chỉ về phía sau và bên trái, hoặc đường thẳng nằm ngang từ trái sang phải, rồi làm thuật toán lần nữa. ' +
     'Đường thẳng thành chữ thập ngay; chữ L sẽ thành đường thẳng trước. Chữ thập vàng đã có sẵn, nên không cần xoay gì cả.',
   'solver.note.orient-corners':
-    'Đếm xem có bao nhiêu viên góc ở tầng trên đã có mặt vàng hướng lên. Nếu có đúng một viên, chỉ cần một thuật toán nữa là xong: ' +
+    'Đếm xem có bao nhiêu viên góc ở tầng trên đã có ô vàng hướng lên. Nếu có đúng một viên, chỉ cần một thuật toán nữa là xong: ' +
     "cầm khối sao cho viên đó nằm ở góc trước bên trái rồi làm Sune (R U R' U R U2 R'), hoặc cho nó nằm ở góc trước bên phải rồi làm " +
     "Sune đối xứng (L' U' L U' L' U2 L); một trong hai cách sẽ hoàn thành mặt trên. Nếu không có viên nào hoặc có hai viên, hãy làm Sune hoặc " +
     'Sune đối xứng trước để chỉ còn đúng một viên, rồi làm tiếp.',
   'solver.note.orient-corners.done':
-    'Đếm xem có bao nhiêu viên góc ở tầng trên đã có mặt vàng hướng lên. Nếu có đúng một viên, chỉ cần một thuật toán nữa là xong: ' +
+    'Đếm xem có bao nhiêu viên góc ở tầng trên đã có ô vàng hướng lên. Nếu có đúng một viên, chỉ cần một thuật toán nữa là xong: ' +
     "cầm khối sao cho viên đó nằm ở góc trước bên trái rồi làm Sune (R U R' U R U2 R'), hoặc cho nó nằm ở góc trước bên phải rồi làm " +
     "Sune đối xứng (L' U' L U' L' U2 L); một trong hai cách sẽ hoàn thành mặt trên. Nếu không có viên nào hoặc có hai viên, hãy làm Sune hoặc " +
     'Sune đối xứng trước để chỉ còn đúng một viên, rồi làm tiếp. Mặt trên đã vàng hết rồi, nên không cần xoay gì cả.',
   'solver.note.permute-corners':
     'Mặt trên đã vàng hết; giờ mỗi viên ở tầng trên cần về đúng chỗ giữa hai màu bên cạnh của nó. ' +
-    "Đổi chỗ ba viên góc theo vòng bằng corner-cycle. Ở đây ta làm R' F R' B2 R F' R' B2 R2, vì " +
+    "Đổi chỗ ba viên góc theo vòng bằng corner-cycle. Ở đây mình làm R' F R' B2 R F' R' B2 R2, vì " +
     "cách U R U' L' U R' U' L cũng làm xoay các viên góc nó di chuyển và sẽ phá mất mặt trên màu vàng. " +
     "Đổi chỗ các viên cạnh trước, phải và trái theo vòng bằng Sune, U, Sune đối xứng, rồi U'. " +
     'Lặp lại nếu cần, sau đó xoay tầng trên để mọi thứ thẳng hàng.',
   'solver.note.permute-corners.done':
     'Mặt trên đã vàng hết; giờ mỗi viên ở tầng trên cần về đúng chỗ giữa hai màu bên cạnh của nó. ' +
-    "Đổi chỗ ba viên góc theo vòng bằng corner-cycle. Ở đây ta làm R' F R' B2 R F' R' B2 R2, vì " +
+    "Đổi chỗ ba viên góc theo vòng bằng corner-cycle. Ở đây mình làm R' F R' B2 R F' R' B2 R2, vì " +
     "cách U R U' L' U R' U' L cũng làm xoay các viên góc nó di chuyển và sẽ phá mất mặt trên màu vàng. " +
     "Đổi chỗ các viên cạnh trước, phải và trái theo vòng bằng Sune, U, Sune đối xứng, rồi U'. " +
     'Lặp lại nếu cần, sau đó xoay tầng trên để mọi thứ thẳng hàng. Khối đã được giải rồi, nên không cần xoay gì cả.',
@@ -188,7 +183,7 @@ export const vi: Record<MessageKey, string> = {
   'lesson.nextTitled': 'Bài tiếp theo: {title}',
   'lesson.gotItNext': 'Đã hiểu, bài tiếp theo',
   'lesson.gotItNextTitled': 'Đã hiểu, bài tiếp theo: {title}',
-  'lesson.moveOf': 'Nước {n}/{total}',
+  'lesson.moveOf': 'Nước xoay {n}/{total}',
   'lesson.moveCount': '{n} nước xoay',
   'lesson.movesLabel': 'Các nước xoay của {name}',
   'lesson.play': 'Xem mẫu',
@@ -198,7 +193,7 @@ export const vi: Record<MessageKey, string> = {
   'tryit.check': 'Kiểm tra',
   'tryit.reset': 'Đặt lại khối',
   'tryit.checking': 'Đang kiểm tra khối của bạn...',
-  'tryit.success': 'Bạn làm được rồi! Đúng là những gì {name} làm. Bài học hoàn thành.',
+  'tryit.success': 'Bạn làm được rồi! Đó chính là điều {name} làm. Bài học hoàn thành.',
   'tryit.retry': 'Chưa đúng lắm. Bạn so khối của mình với các nước xoay ở trên, bấm Đặt lại khối rồi thử lại nhé. Lần thử nào cũng giúp bạn học thêm.',
   'tryit.noMoves': 'Khối của bạn vẫn đang ở trạng thái đã giải. Hãy xoay trước, rồi mới kiểm tra nhé.',
   'face.U': 'mặt trên (U – Up)',
