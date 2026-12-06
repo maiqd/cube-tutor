@@ -118,6 +118,16 @@ export const themeCss = `
 }
 [data-theme='night'] {${vars(themes.night)}
 }
+/* Vietnamese: the system display fonts above (e.g. Avenir Next Condensed) lack stacked diacritics such as ặ and ủ,
+   so the browser swaps fonts mid-word. These bundled families cover Vietnamese; English keeps the stacks above. */
+html[lang='vi'] {
+  --ct-font: 'Be Vietnam Pro', ${themes.toybox.font};
+  --ct-font-display: 'Baloo 2', ${themes.toybox.display};
+}
+html[lang='vi'][data-theme='night'] {
+  --ct-font: 'Be Vietnam Pro', ${themes.night.font};
+  --ct-font-display: 'Barlow Condensed', ${themes.night.display};
+}
 :root {
   --ct-space-xs: ${theme.space.xs};
   --ct-space-sm: ${theme.space.sm};
