@@ -274,7 +274,9 @@ h1, h2, h3, .ct-node-title { font-family: var(--ct-font-display); }
 [data-theme='night'] .ct-title-toybox { display: none; }
 
 /* Header */
-.ct-brand { display: inline-flex; align-items: center; gap: var(--ct-space-sm); font-family: var(--ct-font-display); font-weight: 800; font-size: 1.1rem; }
+.ct-brand { display: inline-flex; align-items: center; gap: var(--ct-space-sm); font-family: var(--ct-font-display); font-weight: 800; font-size: 1.1rem; color: inherit; text-decoration: none; border-radius: 6px; }
+.ct-brand:hover { opacity: 0.85; }
+.ct-brand:focus-visible { outline: 2px solid var(--ct-accent); outline-offset: 3px; }
 .ct-brand-mark { display: grid; grid-template-columns: repeat(2, 0.5rem); gap: 2px; padding: 2px; background: var(--ct-border); border-radius: 4px; }
 .ct-brand-mark i { width: 0.5rem; height: 0.5rem; border-radius: 1.5px; }
 .ct-brand-mark i:nth-child(1) { background: var(--ct-st-y); }

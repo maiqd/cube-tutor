@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { motion, MotionConfig } from 'framer-motion'
 import { useStore } from 'zustand'
 import { useReducedMotion } from './scene/reducedMotion'
@@ -38,12 +38,12 @@ export function Layout() {
           {t('layout.skip')}
         </a>
         <header className="ct-header">
-          <span className="ct-brand">
+          <Link to="/" className="ct-brand">
             <span className="ct-brand-mark" aria-hidden="true">
               <i /><i /><i /><i />
             </span>
             Cube Tutor
-          </span>
+          </Link>
           <nav className="ct-nav" aria-label={t('layout.nav.label')}>
             <NavLink to="/" end>{t('layout.nav.home')}</NavLink>
             <NavLink to="/path">{t('layout.nav.path')}</NavLink>

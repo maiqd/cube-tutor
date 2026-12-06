@@ -23,6 +23,11 @@ afterEach(() => {
   progressStore.getState().reset()
 })
 
+test('the brand is a link to the home route', () => {
+  renderLayout()
+  expect(screen.getByRole('link', { name: 'Cube Tutor' })).toHaveAttribute('href', '/')
+})
+
 test('theme toggle shows the current theme in text and switches it', () => {
   renderLayout()
   const btn = screen.getByRole('button', { name: 'Switch theme (currently Toy Box)' })
