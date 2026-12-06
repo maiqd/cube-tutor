@@ -106,9 +106,15 @@ describe('curriculum text', () => {
   it('vi bodies keep every algorithm notation the en body uses, unchanged', () => {
     const { text } = methods.get('beginner')!
     const notations = beginnerCurriculum.stages.flatMap((s) => s.algorithms.map((a) => a.notation))
+    let checked = 0
     for (const [id, en] of Object.entries(text.en.lessons)) {
-      for (const n of notations) if (en.body.includes(n)) expect(text.vi.lessons[id].body, `${id}: ${n}`).toContain(n)
+      for (const n of notations) {
+        if (!en.body.includes(n)) continue
+        checked++
+        expect(text.vi.lessons[id].body, `${id}: ${n}`).toContain(n)
+      }
     }
+    expect(checked).toBeGreaterThan(0)
   })
 
   it('vi stage title or goal keeps the English key term', () => {

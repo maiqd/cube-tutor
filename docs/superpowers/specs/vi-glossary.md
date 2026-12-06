@@ -35,6 +35,7 @@ Move letters are never translated. A face name is written with its letter wherev
 | center | viên tâm | "viên tâm (center)" on first use; "tâm" alone afterwards. |
 | algorithm | thuật toán | "thuật toán (algorithm)" on first use. Algorithm names stay in English. |
 | move | nước xoay | "nước xoay" for one turn in a sequence ("20 nước xoay", "Các nước xoay của Sune"). Not "bước xoay": "bước" is kept for a step of a walkthrough. |
+| beginner method | phương pháp cho người mới | Matches the home eyebrow ("Phương pháp cho người mới · 3x3"). |
 | notation | ký hiệu | "ký hiệu (notation)" on first use. The letters themselves are never translated. |
 | clockwise | theo chiều kim đồng hồ | "xoay theo chiều kim đồng hồ (clockwise)" on first use; "xuôi chiều kim đồng hồ" is an accepted variant. |
 | counter-clockwise | ngược chiều kim đồng hồ | "xoay ngược chiều kim đồng hồ (counter-clockwise)" on first use. With the prime mark: "R' (đọc là \"R phẩy\")". |

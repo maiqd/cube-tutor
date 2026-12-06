@@ -188,7 +188,7 @@ export const vi: Record<MessageKey, string> = {
   'lesson.nextTitled': 'Bài tiếp theo: {title}',
   'lesson.gotItNext': 'Đã hiểu, bài tiếp theo',
   'lesson.gotItNextTitled': 'Đã hiểu, bài tiếp theo: {title}',
-  'lesson.moveOf': 'Bước {n}/{total}',
+  'lesson.moveOf': 'Nước {n}/{total}',
   'lesson.moveCount': '{n} nước xoay',
   'lesson.movesLabel': 'Các nước xoay của {name}',
   'lesson.play': 'Xem mẫu',
