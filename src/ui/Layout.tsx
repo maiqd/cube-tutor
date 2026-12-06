@@ -8,6 +8,7 @@ import { Icon } from './icons'
 import { themeStore, THEME_LABELS } from './state/themeStore'
 import { themeCss } from './theme'
 import { useT } from '../i18n'
+import { LanguageSwitch } from './LanguageSwitch'
 
 export function Layout() {
   const t = useT()
@@ -61,6 +62,7 @@ export function Layout() {
               <Icon name={soundOn ? 'sound' : 'mute'} />
               {t('layout.sound')} <span aria-hidden="true">{soundOn ? t('layout.sound.on') : t('layout.sound.off')}</span>
             </button>
+            <LanguageSwitch />
           </div>
         </header>
         <main id="main" ref={mainRef} tabIndex={-1} className="ct-main">

@@ -22,6 +22,7 @@ export const en = {
   'layout.sound': 'Sound',
   'layout.sound.on': 'on',
   'layout.sound.off': 'off',
+  'layout.language.switch': 'Switch language to {language}',
   'notFound.title': 'Page not found',
   'notFound.body': "We couldn't find that page.",
   'notFound.home': 'Back to home',

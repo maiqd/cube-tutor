@@ -36,12 +36,12 @@ test('keyboard tab order walks home → path → lesson', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Cube Tutor' })).toBeVisible()
   const focused = () => page.evaluate(() => document.activeElement?.textContent?.trim() ?? '')
   const order: string[] = []
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 9; i++) {
     await page.keyboard.press('Tab')
     order.push(await focused())
     if (/learn the 3x3|continue/i.test(order.at(-1)!)) break
   }
-  // Skip link, then the main nav, then the theme and sound toggles, then the page's own call to action.
+  // Skip link, then the main nav, then the theme, sound and language toggles, then the page's own call to action.
   expect(order.slice(0, 7)).toEqual(['Skip to content', 'Home', 'Path', 'Practice', 'Library', expect.stringMatching(/^Theme: /), 'Sound off'])
   expect(order.at(-1)).toMatch(/learn the 3x3/i)
   await page.keyboard.press('Enter')

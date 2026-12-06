@@ -18,6 +18,7 @@ export const vi: Record<MessageKey, string> = {
   'layout.sound': 'Âm thanh',
   'layout.sound.on': 'bật',
   'layout.sound.off': 'tắt',
+  'layout.language.switch': 'Chuyển ngôn ngữ sang {language}',
   'notFound.title': 'Không tìm thấy trang',
   'notFound.body': 'Mình không tìm thấy trang này.',
   'notFound.home': 'Về trang chủ',
