@@ -172,6 +172,29 @@ describe('walkthrough', () => {
     expect(screen.getByRole('button', { name: 'Play' })).toBeEnabled()
   })
 
+  test('Next move plays exactly one move and Previous move undoes it', () => {
+    renderPractice()
+    typeScramble(SCRAMBLE)
+    fireEvent.click(solveButton())
+    expect(screen.getByRole('button', { name: 'Previous move' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Next move' }))
+    expect(controller().queue).toHaveLength(1)
+    runToEnd()
+    expect(controller().cube).not.toBe(scrambled)
+    fireEvent.click(screen.getByRole('button', { name: 'Previous move' }))
+    expect(controller().cube).toBe(scrambled)
+    expect(screen.getByRole('button', { name: 'Previous move' })).toBeDisabled()
+  })
+
+  test('offers slow speeds', () => {
+    renderPractice()
+    typeScramble(SCRAMBLE)
+    fireEvent.click(solveButton())
+    const select = screen.getByRole('combobox', { name: 'Speed' })
+    expect(select).toHaveValue('0.5')
+    expect(within(select).getByRole('option', { name: '0.25x' })).toBeInTheDocument()
+  })
+
   test('learner twists are ignored while watching the walkthrough', () => {
     renderPractice()
     typeScramble(SCRAMBLE)

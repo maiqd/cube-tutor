@@ -9,7 +9,8 @@ import type { Stage } from '../../core/curriculum/types'
 import type { Msg } from '../../core/messages'
 import type { Solution, SolutionStep } from '../../core/solver/types'
 import { tm, useCurriculumText, useT, type MessageKey } from '../../i18n'
-import { createPlayback, locateMove, SPEEDS, type Playback } from '../practice/playback'
+import { PlayerBar } from '../PlayerBar'
+import { createPlayback, locateMove, type Playback } from '../practice/playback'
 import {
   celebration,
   learnedSolverStages,
@@ -133,7 +134,7 @@ export function Practice({ store = progressStore }: { store?: Store }) {
     playback: createPlayback(
       createTwistController({ initial: state }),
       solution.steps.map((s) => s.moves),
-      { instant: reducedMotion },
+      { instant: reducedMotion, speed: 0.5, gapMs: 350 },
     ),
   })
 
@@ -354,38 +355,17 @@ function Walkthrough({ outcome, learned, reducedMotion, onRestart, onChangeCube 
       )}
 
       <div className="ct-playback">
-        <div className="ct-actions" role="group" aria-label={t('practice.playback.label')}>
-          {snap.status === 'playing' ? (
-            <button type="button" className="ct-btn" onClick={() => playback.pause()}>
-              {t('practice.playback.pause')}
-            </button>
-          ) : (
-            <button type="button" className="ct-btn" disabled={snap.status === 'finished'} onClick={() => playback.play()}>
-              {t('practice.playback.play')}
-            </button>
-          )}
+        <PlayerBar playback={playback} reducedMotion={reducedMotion}>
           <button type="button" className="ct-btn ct-btn-secondary" disabled={snap.status === 'finished'} onClick={() => playback.step()}>
             {t('practice.playback.step')}
           </button>
-          {!reducedMotion && (
-            <label className="ct-speed">
-              {t('practice.playback.speed')}
-              <select className="ct-select" value={snap.speed} onChange={(e) => playback.setSpeed(Number(e.target.value))}>
-                {SPEEDS.map((s) => (
-                  <option key={s} value={s}>
-                    {s}x
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
           <button type="button" className="ct-btn ct-btn-secondary" onClick={onRestart}>
             {t('practice.playback.restart')}
           </button>
           <button type="button" className="ct-btn ct-btn-secondary" onClick={onChangeCube}>
             {t('practice.playback.change')}
           </button>
-        </div>
+        </PlayerBar>
         <p className="ct-playback-status" aria-live="polite">
           {statusText}
         </p>
