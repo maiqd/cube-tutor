@@ -103,6 +103,17 @@ describe('curriculum text', () => {
     expect(Object.keys(methods.get('beginner')!.text).sort()).toEqual(['en', 'vi'])
   })
 
+  it('every stage, lesson and algorithm in the structure has text in every locale', () => {
+    const { text } = methods.get('beginner')!
+    for (const locale of ['en', 'vi'] as const) {
+      for (const stage of beginnerCurriculum.stages) {
+        expect(text[locale].stages[stage.id]?.title, `${locale} stage ${stage.id}`).toBeTruthy()
+        for (const lesson of stage.lessons) expect(text[locale].lessons[lesson.id]?.title, `${locale} ${lesson.id}`).toBeTruthy()
+        for (const alg of stage.algorithms) expect(text[locale].algorithms[alg.id]?.name, `${locale} ${alg.id}`).toBeTruthy()
+      }
+    }
+  })
+
   it('vi bodies keep every algorithm notation the en body uses, unchanged', () => {
     const { text } = methods.get('beginner')!
     const notations = beginnerCurriculum.stages.flatMap((s) => s.algorithms.map((a) => a.notation))

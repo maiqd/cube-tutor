@@ -20,7 +20,7 @@ export function LanguageChooser() {
     <div className="ct-chooser">
       <style>{themeCss}</style>
       <div className="ct-chooser-card" role="dialog" aria-modal="true" aria-labelledby="ct-chooser-title">
-        <h1 id="ct-chooser-title">Choose your language / Chọn ngôn ngữ</h1>
+        <h1 id="ct-chooser-title"><span lang="en">Choose your language</span> / <span lang="vi">Chọn ngôn ngữ</span></h1>
         <div className="ct-chooser-options">
           {OPTIONS.map((o) => (
             <button

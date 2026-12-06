@@ -56,9 +56,9 @@ test('App shows the chooser instead of the nav until a language is chosen', () =
 
 test('header switch shows the other language and flips the locale', () => {
   render(<LanguageSwitch />)
-  fireEvent.click(screen.getByRole('button', { name: 'Switch language to Tiếng Việt' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Switch language to Tiếng Việt (VI)' }))
   expect(localeStore.getState().locale).toBe('vi')
-  const back = screen.getByRole('button', { name: 'Chuyển ngôn ngữ sang English' })
+  const back = screen.getByRole('button', { name: 'Chuyển ngôn ngữ sang English (EN)' })
   expect(back).toHaveTextContent('English')
   fireEvent.click(back)
   expect(localeStore.getState().locale).toBe('en')

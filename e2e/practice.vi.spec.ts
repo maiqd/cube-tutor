@@ -66,7 +66,6 @@ test('no learned stages: Vietnamese pointer to the journey, no walkthrough', asy
 })
 
 test('reduced motion with empty storage: chooser and app are usable', async ({ page }) => {
-  await page.context().clearCookies()
   await page.addInitScript(() => localStorage.removeItem('cube-tutor/locale/v1'))
   await page.goto('')
   const chooser = page.getByRole('dialog', { name: 'Choose your language / Chọn ngôn ngữ' })
@@ -75,4 +74,17 @@ test('reduced motion with empty storage: chooser and app are usable', async ({ p
   await expect(chooser).toHaveCount(0)
   await page.getByRole('navigation', { name: 'Điều hướng chính' }).getByRole('link', { name: 'Luyện tập' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Luyện tập' })).toBeVisible()
+})
+
+test('an impossible cube shows the friendly Vietnamese message, never a walkthrough', async ({ page }) => {
+  await seed(page, PARTIAL)
+  await open(page)
+  await page.waitForFunction(() => (window as any).__cubeTutorPractice !== undefined)
+  const SOLVED = 'YYYYYYYYYOOOOOOOOOGGGGGGGGGWWWWWWWWWRRRRRRRRRBBBBBBBBB'
+  const bad = SOLVED.split('')
+  ;[bad[9], bad[19]] = [bad[19], bad[9]]
+  await page.evaluate((s) => (window as any).__cubeTutorPractice.loadCube(s), bad.join(''))
+  await page.getByRole('button', { name: 'Giải khối này' }).click()
+  await expect(page.getByRole('alert')).toContainText(/không thể giải bằng cách xoay/i)
+  await expect(page.locator('.ct-step')).toHaveCount(0)
 })

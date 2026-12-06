@@ -14,11 +14,10 @@ export function LanguageSwitch() {
     <button
       type="button"
       className="ct-toggle ct-lang"
-      lang={other}
-      aria-label={t('layout.language.switch', { language: NAMES[other] })}
+      aria-label={`${t('layout.language.switch', { language: NAMES[other] })} (${SHORT[other]})`}
       onClick={() => localeStore.getState().setLocale(other)}>
-      <span className="ct-lang-full" aria-hidden="true">{NAMES[other]}</span>
-      <span className="ct-lang-short" aria-hidden="true">{SHORT[other]}</span>
+      <span lang={other} className="ct-lang-full" aria-hidden="true">{NAMES[other]}</span>
+      <span lang={other} className="ct-lang-short" aria-hidden="true">{SHORT[other]}</span>
     </button>
   )
 }
