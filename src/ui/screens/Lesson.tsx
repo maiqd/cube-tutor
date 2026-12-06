@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useStore } from 'zustand'
 import { SOLVED_3x3 } from '../../core/cube/cube3'
@@ -6,10 +6,12 @@ import { formatMoves } from '../../core/cube/moves'
 import type { CubeState } from '../../core/cube/types'
 import { beginnerCurriculum } from '../../core/curriculum/beginner'
 import type { Algorithm, Lesson as LessonData, Stage } from '../../core/curriculum/types'
+import { Icon } from '../icons'
+import { describeMove } from '../lesson/moveCaption'
 import { checkTryIt } from '../lesson/tryIt'
 import { CubeScene } from '../scene/CubeScene'
 import { createTwistController, type TwistController } from '../scene/twistController'
-import { progressStore, selectStageStatus } from '../state/progressStore'
+import { progressStore, selectStageStatus, selectStageStatuses } from '../state/progressStore'
 
 type Store = typeof progressStore
 
@@ -59,11 +61,61 @@ function StageView({ stage, store }: { stage: Stage; store: Store }) {
   }
   const readOnlyLesson = !!lesson && !lesson.challengeAlgorithmId
 
+  const stageNumber = stages.findIndex((s) => s.id === stage.id) + 1
+  const statuses = useMemo(
+    () => selectStageStatuses({ completedLessons, soundOn: false }, beginnerCurriculum),
+    [completedLessons],
+  )
+  const nextLesson = stage.lessons[index + 1]
+  const copy = lesson && (
+    <div className="ct-lesson-copy">
+      <h2>
+        {lesson.title}
+        {completedLessons.includes(lesson.id) && <span className="ct-badge">completed</span>}
+      </h2>
+      {paragraphs(lesson.body).map((p, i) => (
+        <p key={i}>{p}</p>
+      ))}
+    </div>
+  )
+
   return (
     <section className="ct-lesson">
-      <header>
+      <div className="ct-trail">
+        <ol aria-label="Stage progress">
+          {stages.map((st, i) => {
+            const here = st.id === stage.id
+            const state = statuses[st.id]
+            const cls = here ? 'now' : state === 'done' ? 'done' : state === 'locked' ? 'locked' : 'open'
+            return (
+              <li key={st.id} className={`ct-trail-${cls}`} aria-current={here ? 'step' : undefined}>
+                {here || cls === 'open' ? (
+                  <span>{i + 1}</span>
+                ) : (
+                  <>
+                    <Icon name={cls === 'done' ? 'check' : 'lock'} />
+                    <span className="ct-sr-only">{`Stage ${i + 1}, ${cls === 'done' ? 'done' : 'locked'}`}</span>
+                  </>
+                )}
+              </li>
+            )
+          })}
+        </ol>
+        <span className="ct-trail-count">
+          {stageNumber} / {stages.length}
+        </span>
+      </div>
+      <header className="ct-lesson-head">
+        {lesson && (
+          <p className="ct-eyebrow">
+            {`Stage ${stageNumber} · Lesson ${index + 1} of ${count}`}
+          </p>
+        )}
         <h1>{stage.title}</h1>
-        <p className="ct-lesson-goal">{stage.goal}</p>
+        <p className="ct-lesson-goal">
+          <span className="ct-goal-tag">Goal</span>
+          <span>{stage.goal}</span>
+        </p>
       </header>
       {status === 'locked' && (
         // Deep links to a locked stage are allowed (no hard block): reading ahead is harmless.
@@ -73,26 +125,24 @@ function StageView({ stage, store }: { stage: Stage; store: Store }) {
       )}
       {lesson ? (
         <article className="ct-lesson-body">
-          <p className="ct-lesson-count">
-            Lesson {index + 1} of {count}
-            {completedLessons.includes(lesson.id) && <span className="ct-badge">completed</span>}
-          </p>
-          <h2>{lesson.title}</h2>
-          {paragraphs(lesson.body).map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
-          {lesson.algorithmRefs.length > 0 && <LessonDemo key={lesson.id} stage={stage} lesson={lesson} store={store} />}
+          {lesson.algorithmRefs.length > 0 ? (
+            <LessonDemo key={lesson.id} stage={stage} lesson={lesson} store={store} copy={copy} />
+          ) : (
+            copy
+          )}
         </article>
       ) : (
         <p>There are no lessons in this stage yet.</p>
       )}
       <nav className="ct-lesson-nav" aria-label="Lessons">
         <button type="button" className="ct-btn ct-btn-secondary" disabled={index === 0} onClick={() => setIndex((i) => i - 1)}>
+          <Icon name="left" />
           Previous lesson
         </button>
         {isLast ? (
           <Link className="ct-btn" to="/path" onClick={markRead}>
             {readOnlyLesson ? 'Got it, back to your path' : 'Back to your path'}
+            <Icon name="right" />
           </Link>
         ) : (
           <button
@@ -103,7 +153,8 @@ function StageView({ stage, store }: { stage: Stage; store: Store }) {
               setIndex((i) => i + 1)
             }}
           >
-            {readOnlyLesson ? 'Got it, next lesson' : 'Next lesson'}
+            {(readOnlyLesson ? 'Got it, next lesson' : 'Next lesson') + (nextLesson ? `: ${nextLesson.title}` : '')}
+            <Icon name="right" />
           </button>
         )}
       </nav>
@@ -124,7 +175,7 @@ type Verdict =
  * those and unsubscribes on controller change/unmount), so replacing one is the
  * reset and an abandoned one is simply garbage — StrictMode double-inits are harmless.
  */
-function LessonDemo({ stage, lesson, store }: { stage: Stage; lesson: LessonData; store: Store }) {
+function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: LessonData; store: Store; copy: ReactNode }) {
   const algorithms = lesson.algorithmRefs.map((id) => findAlgorithm(stage, id)).filter((a): a is Algorithm => !!a)
   const challenge = lesson.challengeAlgorithmId ? findAlgorithm(stage, lesson.challengeAlgorithmId) : undefined
 
@@ -183,30 +234,48 @@ function LessonDemo({ stage, lesson, store }: { stage: Stage; lesson: LessonData
   const stale = verdict && 'at' in verdict && verdict.at !== cube
   const shown = stale ? null : verdict
 
+  const playing = algorithms.find((a) => a.id === playingId)
+  const stepOf = (alg: Algorithm) => (playingId === alg.id ? alg.moves.length - queue.length : -1)
+  const nowMove = playing ? playing.moves[stepOf(playing)] : undefined
+  const caption = nowMove ? describeMove(nowMove) : null
+
   return (
     <div className="ct-demo">
       <div className="ct-lesson-scene">
         <CubeScene controller={controller} />
+        {nowMove && caption && (
+          <p className="ct-caption">
+            <b>{formatMoves([nowMove])}</b>
+            <span className="ct-caption-long">{caption.long}</span>
+            <span className="ct-caption-short">{caption.short}</span>
+          </p>
+        )}
       </div>
+      {copy}
       {algorithms.map((alg) => {
-        const step = playingId === alg.id ? alg.moves.length - queue.length : -1
+        const step = stepOf(alg)
         return (
           <section key={alg.id} className="ct-algorithm" aria-label={alg.name}>
-            <h3>{alg.name}</h3>
+            <div className="ct-alg-head">
+              <h3>{alg.name}</h3>
+              <span>{step >= 0 ? `Move ${Math.min(step + 1, alg.moves.length)} of ${alg.moves.length}` : `${alg.moves.length} moves`}</span>
+            </div>
             <p>{alg.description}</p>
             <ol className="ct-moves" aria-label={`${alg.name} moves`}>
               {alg.moves.map((m, i) => (
-                <li key={i} className="ct-move" aria-current={i === step ? 'step' : undefined}>
+                <li key={i} className={`ct-move${i < step ? ' ct-move-past' : ''}`} aria-current={i === step ? 'step' : undefined}>
                   {formatMoves([m])}
                 </li>
               ))}
             </ol>
             <div className="ct-actions">
               <button type="button" className="ct-btn" disabled={!drained} onClick={() => play(alg)}>
+                <Icon name="play" />
                 Play
               </button>
               {challenge?.id === alg.id && mode === 'watch' && (
                 <button type="button" className="ct-btn ct-btn-secondary" onClick={startTry}>
+                  <Icon name="hand" />
                   Try it yourself
                 </button>
               )}

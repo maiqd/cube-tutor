@@ -4,6 +4,7 @@ import { motion, MotionConfig } from 'framer-motion'
 import { useStore } from 'zustand'
 import { useReducedMotion } from './scene/reducedMotion'
 import { progressStore } from './state/progressStore'
+import { Icon } from './icons'
 import { themeStore, THEME_LABELS } from './state/themeStore'
 import { themeCss } from './theme'
 
@@ -34,6 +35,12 @@ export function Layout() {
           Skip to content
         </a>
         <header className="ct-header">
+          <span className="ct-brand">
+            <span className="ct-brand-mark" aria-hidden="true">
+              <i /><i /><i /><i />
+            </span>
+            Cube Tutor
+          </span>
           <nav className="ct-nav" aria-label="Main">
             <NavLink to="/" end>Home</NavLink>
             <NavLink to="/path">Path</NavLink>
@@ -49,6 +56,7 @@ export function Layout() {
               Theme: {THEME_LABELS[theme]}
             </button>
             <button type="button" className="ct-toggle" aria-pressed={soundOn} onClick={() => progressStore.getState().toggleSound()}>
+              <Icon name={soundOn ? 'sound' : 'mute'} />
               Sound <span aria-hidden="true">{soundOn ? 'on' : 'off'}</span>
             </button>
           </div>

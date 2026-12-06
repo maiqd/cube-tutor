@@ -35,3 +35,8 @@ export class MoveKeyBuffer {
     return [move]
   }
 }
+
+/** M, E and S turn the middle slices, which this tutor does not support (face turns only). */
+export function isSliceKey(key: string): boolean {
+  return key.length === 1 && 'MES'.includes(key.toUpperCase())
+}

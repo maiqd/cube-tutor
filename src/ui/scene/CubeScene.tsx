@@ -4,7 +4,8 @@ import { OrbitControls } from '@react-three/drei'
 import { useStore } from 'zustand'
 import type { CubeState, Move } from '../../core/cube/types'
 import { CubeMesh } from './CubeMesh'
-import { MoveKeyBuffer } from './inputMap'
+import { isSliceKey, MoveKeyBuffer } from './inputMap'
+import { MiddleLayerHint, useTransientHint } from './MiddleLayerHint'
 import { useReducedMotion } from './reducedMotion'
 import type { TwistController } from './twistController'
 import { twistSound } from '../sound'
@@ -52,6 +53,8 @@ interface Props {
 export function CubeScene({ controller, autoRotate = false }: Props) {
   const cube = useSyncExternalStore(controller.subscribe, () => controller.cube)
   const [ready, setReady] = useState(false)
+  const hint = useTransientHint()
+  const showHint = hint.show
 
   // Global keyboard: letters (+ ' or 2) → MoveKeyBuffer → controller.
   useEffect(() => {
@@ -62,6 +65,11 @@ export function CubeScene({ controller, autoRotate = false }: Props) {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
       if (MODIFIER_KEYS.has(e.key) || isTextTarget(e.target)) return
+      if (isSliceKey(e.key)) {
+        send(buffer.flush())
+        showHint()
+        return
+      }
       send(buffer.push(e.key))
     }
     const onBlur = () => send(buffer.flush())
@@ -77,7 +85,7 @@ export function CubeScene({ controller, autoRotate = false }: Props) {
       window.removeEventListener('pointerdown', onPointerDown, true)
       send(buffer.flush())
     }
-  }, [controller])
+  }, [controller, showHint])
 
   // One soft click per completed twist (gated by the Sound toggle inside twistSound).
   useEffect(() => {
@@ -108,17 +116,18 @@ export function CubeScene({ controller, autoRotate = false }: Props) {
   const spin = autoRotate && !reduced
 
   return (
-    <div className="cube-scene" data-scene-ready={ready || undefined} data-auto-rotate={spin || undefined} data-scene-bg={bg} style={{ width: '100%', height: '100%', minHeight: 320, touchAction: 'none' }}>
-      <Canvas camera={{ position: [4.2, 3.6, 5.4], fov: 40 }} dpr={[1, 2]}>
-        <color attach="background" args={[bg]} />
+    <div className="cube-scene" data-scene-ready={ready || undefined} data-auto-rotate={spin || undefined} data-scene-bg={bg}>
+      {/* No scene background: the page, sun disc or spotlight behind the canvas shows through. */}
+      <Canvas camera={{ position: [4.2, 3.6, 5.4], fov: 40 }} dpr={[1, 2]} gl={{ alpha: true }}>
         <ambientLight intensity={1.4} />
         <directionalLight position={[5, 8, 6]} intensity={1.6} />
         <directionalLight position={[-6, -4, -5]} intensity={0.6} />
         <Ticker controller={controller} />
         <FirstFrame onReady={() => setReady(true)} />
-        <CubeMesh controller={controller} cube={cube} />
+        <CubeMesh controller={controller} cube={cube} onMiddleDrag={showHint} />
         <OrbitControls makeDefault enablePan={false} enableZoom={false} autoRotate={spin} autoRotateSpeed={1} />
       </Canvas>
+      <MiddleLayerHint visible={hint.visible} onDismiss={hint.dismiss} />
     </div>
   )
 }
