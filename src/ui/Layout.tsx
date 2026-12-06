@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { motion, MotionConfig } from 'framer-motion'
 import { useStore } from 'zustand'
 import { useReducedMotion } from './scene/reducedMotion'
@@ -7,8 +7,11 @@ import { progressStore } from './state/progressStore'
 import { Icon } from './icons'
 import { themeStore, THEME_LABELS } from './state/themeStore'
 import { themeCss } from './theme'
+import { useT } from '../i18n'
+import { LanguageSwitch } from './LanguageSwitch'
 
 export function Layout() {
+  const t = useT()
   const { pathname } = useLocation()
   const mainRef = useRef<HTMLElement>(null)
   const lastPath = useRef(pathname)
@@ -32,33 +35,34 @@ export function Layout() {
       <div className="ct-app">
         <style>{themeCss}</style>
         <a className="ct-skip" href="#main" onClick={(e) => { e.preventDefault(); mainRef.current?.focus() }}>
-          Skip to content
+          {t('layout.skip')}
         </a>
         <header className="ct-header">
-          <span className="ct-brand">
+          <Link to="/" className="ct-brand">
             <span className="ct-brand-mark" aria-hidden="true">
               <i /><i /><i /><i />
             </span>
             Cube Tutor
-          </span>
-          <nav className="ct-nav" aria-label="Main">
-            <NavLink to="/" end>Home</NavLink>
-            <NavLink to="/path">Path</NavLink>
-            <NavLink to="/practice">Practice</NavLink>
-            <NavLink to="/library">Library</NavLink>
+          </Link>
+          <nav className="ct-nav" aria-label={t('layout.nav.label')}>
+            <NavLink to="/" end>{t('layout.nav.home')}</NavLink>
+            <NavLink to="/path">{t('layout.nav.path')}</NavLink>
+            <NavLink to="/practice">{t('layout.nav.practice')}</NavLink>
+            <NavLink to="/library">{t('layout.nav.library')}</NavLink>
           </nav>
           <div className="ct-tools">
             <button
               type="button"
               className="ct-toggle"
-              aria-label={`Switch theme (currently ${THEME_LABELS[theme]})`}
+              aria-label={t('layout.theme.switch', { theme: THEME_LABELS[theme] })}
               onClick={() => themeStore.getState().toggleTheme()}>
-              Theme: {THEME_LABELS[theme]}
+              {t('layout.theme.button', { theme: THEME_LABELS[theme] })}
             </button>
             <button type="button" className="ct-toggle" aria-pressed={soundOn} onClick={() => progressStore.getState().toggleSound()}>
               <Icon name={soundOn ? 'sound' : 'mute'} />
-              Sound <span aria-hidden="true">{soundOn ? 'on' : 'off'}</span>
+              {t('layout.sound')} <span aria-hidden="true">{soundOn ? t('layout.sound.on') : t('layout.sound.off')}</span>
             </button>
+            <LanguageSwitch />
           </div>
         </header>
         <main id="main" ref={mainRef} tabIndex={-1} className="ct-main">

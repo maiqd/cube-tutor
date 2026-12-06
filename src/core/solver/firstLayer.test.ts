@@ -12,8 +12,8 @@ describe('firstLayerSolver', () => {
     const step = firstLayerSolver.solve(afterCross)!
     expect(firstLayerSolver.id).toBe('first-layer')
     expect(step.algorithmRef).toBe('right-hook')
-    expect(step.goal.length).toBeGreaterThan(0)
-    expect(step.note?.length).toBeGreaterThan(0)
+    expect(step.goal.id).toBe('solver.goal.first-layer')
+    expect(step.note?.id).toBe(step.moves.length === 0 ? 'solver.note.first-layer.done' : 'solver.note.first-layer')
   })
 
   it('solved cube: first layer already done, empty moves', () => {

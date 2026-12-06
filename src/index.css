@@ -24,3 +24,21 @@ h1 {
   line-height: 1.15;
   margin: 0;
 }
+
+/* Language chooser (first visit) and header switch. Variables come from themeCss, injected by the chooser / Layout. */
+.ct-chooser { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: var(--ct-space-md); background: var(--ct-bg); color: var(--ct-text); font-family: var(--ct-font); }
+.ct-chooser-card { width: 100%; max-width: 28rem; display: flex; flex-direction: column; gap: var(--ct-space-md); padding: var(--ct-space-lg); text-align: center; background: var(--ct-surface); border: var(--ct-bw) solid var(--ct-border); border-radius: var(--ct-radius); box-shadow: var(--ct-shadow); }
+.ct-chooser-card h1 { font-family: var(--ct-font-display); font-size: clamp(1.4rem, 5vw, 2rem); }
+.ct-chooser-options { display: flex; flex-wrap: wrap; gap: var(--ct-space-md); justify-content: center; }
+.ct-chooser-btn { flex: 1 1 10rem; font: inherit; font-size: 1.1rem; font-weight: 700; min-height: 3.25rem; padding: var(--ct-space-sm) var(--ct-space-lg); border-radius: var(--ct-radius); border: var(--ct-bw) solid var(--ct-border); background: var(--ct-surface); color: var(--ct-text); cursor: pointer; }
+.ct-chooser-btn[data-suggested='true'] { background: var(--ct-accent); border-color: var(--ct-accent); color: var(--ct-accent-text); }
+.ct-chooser :focus-visible { outline: 3px solid var(--ct-focus); outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ct-chooser-card { animation: ct-chooser-in 0.25s ease-out; }
+  @keyframes ct-chooser-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}
+.ct-lang .ct-lang-short { display: none; }
+@media (max-width: 40rem) {
+  .ct-lang .ct-lang-full { display: none; }
+  .ct-lang .ct-lang-short { display: inline; }
+}

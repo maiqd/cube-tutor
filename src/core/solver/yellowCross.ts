@@ -3,6 +3,7 @@ import type { CubeState } from '../cube/types'
 import { planWithOps, simplifyMoves, TOP_EDGE_FACELETS, U_TURN_OPS, yellowMask } from './pieces'
 import { isSecondLayerSolved } from './secondLayer'
 import type { SolutionStep, StageSolver } from './types'
+import { msg } from '../messages'
 
 /** The taught algorithm. It only moves top-layer pieces (asserted in tests), so the first two layers stay solved. */
 export const YELLOW_CROSS_MOVES = parseNotation("F R U R' U' F'")
@@ -25,12 +26,8 @@ export const yellowCrossSolver: StageSolver = {
     if (!plan) return null
     return {
       moves: simplifyMoves(plan.moves),
-      goal: 'Make a yellow cross on top',
-      note:
-        "Look at the yellow edge stickers on top and use F R U R' U' F'. A dot needs the algorithm once to become an L or a line. " +
-        'Hold an L so its two yellow edges point to the back and the left, or a line so it runs left to right, then do the algorithm again. ' +
-        'A line turns into the cross straight away; an L turns into a line first.' +
-        (plan.moves.length === 0 ? ' The yellow cross is already there, so there is nothing to move.' : ''),
+      goal: msg('solver.goal.yellow-cross'),
+      note: msg(plan.moves.length === 0 ? 'solver.note.yellow-cross.done' : 'solver.note.yellow-cross'),
       algorithmRef: 'yellow-cross',
     }
   },

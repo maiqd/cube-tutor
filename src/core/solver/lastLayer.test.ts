@@ -67,8 +67,8 @@ describe('yellowCrossSolver', () => {
     const step = yellowCrossSolver.solve(SOLVED_3x3)!
     expect(step.moves).toEqual([])
     expect(step.algorithmRef).toBe('yellow-cross')
-    expect(step.goal.length).toBeGreaterThan(0)
-    expect(step.note?.length).toBeGreaterThan(0)
+    expect(step.goal.id).toBe('solver.goal.yellow-cross')
+    expect(step.note?.id).toBe(step.moves.length === 0 ? 'solver.note.yellow-cross.done' : 'solver.note.yellow-cross')
   })
 
   it('returns null when the first two layers are not solved (precondition)', () => {
@@ -161,8 +161,8 @@ describe('orientCornersSolver', () => {
       const step = orientCornersSolver.solve(s)!
       expect(step).not.toBeNull()
       expect(['sune', 'sune-mirror']).toContain(step.algorithmRef)
-      expect(step.goal.length).toBeGreaterThan(0)
-      expect(step.note?.length).toBeGreaterThan(0)
+      expect(step.goal.id).toBe('solver.goal.orient-corners')
+      expect(step.note?.id).toBe(step.moves.length === 0 ? 'solver.note.orient-corners.done' : 'solver.note.orient-corners')
       const done = apply(s, step.moves)
       expect(isLastLayerOriented(done)).toBe(true)
       expect(sameBottom(s, done)).toBe(true)
@@ -219,8 +219,8 @@ describe('permuteCornersSolver', () => {
       const step = permuteCornersSolver.solve(s)!
       expect(step).not.toBeNull()
       expect(step.algorithmRef).toBe('corner-cycle')
-      expect(step.goal.length).toBeGreaterThan(0)
-      expect(step.note?.length).toBeGreaterThan(0)
+      expect(step.goal.id).toBe('solver.goal.permute-corners')
+      expect(step.note?.id).toBe(step.moves.length === 0 ? 'solver.note.permute-corners.done' : 'solver.note.permute-corners')
       expect(apply(s, step.moves)).toBe(SOLVED_3x3)
     }
   })

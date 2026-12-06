@@ -3,6 +3,7 @@ import type { CubeState } from '../cube/types'
 import { planWithOps, simplifyMoves, TOP_CORNER_FACELETS, U_TURN_OPS, yellowMask } from './pieces'
 import { isYellowCrossSolved } from './yellowCross'
 import type { SolutionStep, StageSolver } from './types'
+import { msg } from '../messages'
 
 /**
  * Sune and its left-hand mirror. Both only move top-layer pieces and keep the
@@ -32,13 +33,8 @@ export const orientCornersSolver: StageSolver = {
     if (!plan) return null
     return {
       moves: simplifyMoves(plan.moves),
-      goal: 'Turn the whole top face yellow',
-      note:
-        'Count the top corners that already show yellow on top. With exactly one, you are one algorithm away: ' +
-        "hold that corner at the front left and do the sune (R U R' U R U2 R'), or hold it at the front right and do " +
-        "the mirror sune (L' U' L U' L' U2 L); one of the two finishes the top. With none or two, first do a sune or " +
-        'mirror sune to get down to exactly one, then finish.' +
-        (plan.moves.length === 0 ? ' The top face is already all yellow, so there is nothing to move.' : ''),
+      goal: msg('solver.goal.orient-corners'),
+      note: msg(plan.moves.length === 0 ? 'solver.note.orient-corners.done' : 'solver.note.orient-corners'),
       algorithmRef: plan.refs[0] ?? 'sune',
     }
   },

@@ -4,6 +4,7 @@ import type { CubeState } from '../cube/types'
 import { isLastLayerOriented, SUNE, SUNE_MIRROR } from './orientCorners'
 import { planWithOps, simplifyMoves, U_TURN_OPS } from './pieces'
 import type { SolutionStep, StageSolver } from './types'
+import { msg } from '../messages'
 
 /** The curriculum's spelling of the corner-cycle. It cycles three corners but also twists them. */
 export const TAUGHT_CORNER_CYCLE = parseNotation("U R U' L' U R' U' L")
@@ -39,14 +40,8 @@ export const permuteCornersSolver: StageSolver = {
     if (!plan) return null
     return {
       moves: simplifyMoves(plan.moves),
-      goal: 'Move the top corners and edges into their places to finish the cube',
-      note:
-        'The top is all yellow; now each top piece has to reach the spot between its matching side colors. ' +
-        "Cycle three corners with the corner-cycle. Here it is done as R' F R' B2 R F' R' B2 R2, because the " +
-        "U R U' L' U R' U' L version also twists the corners it moves and would undo the yellow top. " +
-        "Cycle the front, right and left edges with a sune, U, the mirror sune, then U'. " +
-        'Repeat as needed, then turn the top layer to line everything up.' +
-        (plan.moves.length === 0 ? ' The cube is already solved, so there is nothing to move.' : ''),
+      goal: msg('solver.goal.permute-corners'),
+      note: msg(plan.moves.length === 0 ? 'solver.note.permute-corners.done' : 'solver.note.permute-corners'),
       algorithmRef: 'corner-cycle',
     }
   },

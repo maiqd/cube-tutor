@@ -6,8 +6,11 @@ import { formatMoves } from '../../core/cube/moves'
 import type { CubeState, Move } from '../../core/cube/types'
 import { beginnerCurriculum } from '../../core/curriculum/beginner'
 import type { Stage } from '../../core/curriculum/types'
+import type { Msg } from '../../core/messages'
 import type { Solution, SolutionStep } from '../../core/solver/types'
-import { createPlayback, locateMove, SPEEDS, type Playback } from '../practice/playback'
+import { tm, useCurriculumText, useT, type MessageKey } from '../../i18n'
+import { PlayerBar } from '../PlayerBar'
+import { createPlayback, currentMoveIndex, locateMove, type Playback } from '../practice/playback'
 import {
   celebration,
   learnedSolverStages,
@@ -38,17 +41,17 @@ type Store = typeof progressStore
 type Mode = 'scramble' | 'typed' | 'twisted'
 
 type Outcome =
-  | { kind: 'error'; message: string }
+  | { kind: 'error'; message: Msg }
   | { kind: 'journey' }
   | { kind: 'already-solved' }
   /** Some stages are learned, but none applies from here (e.g. corners learned before the cross). */
   | { kind: 'cannot-start'; next: Stage | undefined }
   | { kind: 'walkthrough'; state: CubeState; solution: Solution; stageIds: string[]; playback: Playback }
 
-const MODES: { id: Mode; label: string }[] = [
-  { id: 'scramble', label: 'Scramble' },
-  { id: 'typed', label: 'Type moves' },
-  { id: 'twisted', label: 'Twist it' },
+const MODES: { id: Mode; label: MessageKey }[] = [
+  { id: 'scramble', label: 'practice.mode.scramble' },
+  { id: 'typed', label: 'practice.mode.typed' },
+  { id: 'twisted', label: 'practice.mode.twisted' },
 ]
 
 const stages: Stage[] = [...beginnerCurriculum.stages].sort((a, b) => a.order - b.order)
@@ -58,6 +61,7 @@ function readOnly(c: TwistController): TwistController {
   return {
     enqueue() {},
     tick: (dt) => c.tick(dt),
+    jump() {},
     subscribe: (l) => c.subscribe(l),
     get cube() {
       return c.cube
@@ -78,6 +82,8 @@ function readOnly(c: TwistController): TwistController {
 }
 
 export function Practice({ store = progressStore }: { store?: Store }) {
+  const t = useT()
+  const curText = useCurriculumText()
   const completedLessons = useStore(store, (s) => s.completedLessons)
   const learned = useMemo(
     () => selectLearnedStageIds({ completedLessons, soundOn: false }, beginnerCurriculum),
@@ -128,7 +134,7 @@ export function Practice({ store = progressStore }: { store?: Store }) {
     playback: createPlayback(
       createTwistController({ initial: state }),
       solution.steps.map((s) => s.moves),
-      { instant: reducedMotion },
+      { instant: reducedMotion, speed: 0.5, gapMs: 350 },
     ),
   })
 
@@ -164,16 +170,16 @@ export function Practice({ store = progressStore }: { store?: Store }) {
   return (
     <section className="ct-practice">
       <header>
-        <h1>Practice</h1>
-        <p className="ct-lesson-goal">Set up a cube, then let the tutor walk you through solving it with the stages you have learned.</p>
+        <h1>{t('practice.title')}</h1>
+        <p className="ct-lesson-goal">{t('practice.goal')}</p>
       </header>
 
       <fieldset className="ct-picker">
-        <legend>Set up a cube</legend>
+        <legend>{t('practice.setup')}</legend>
         {MODES.map((m) => (
           <label key={m.id}>
             <input type="radio" name="practice-mode" value={m.id} checked={mode === m.id} onChange={() => changeMode(m.id)} />
-            <span>{m.label}</span>
+            <span>{t(m.label)}</span>
           </label>
         ))}
       </fieldset>
@@ -181,7 +187,7 @@ export function Practice({ store = progressStore }: { store?: Store }) {
       <div className="ct-panel">
         {mode === 'scramble' && (
           <>
-            <p>Get a random 20-move scramble, just like a real competition scramble.</p>
+            <p>{t('practice.scramble.intro')}</p>
             <div className="ct-actions">
               <button
                 type="button"
@@ -191,21 +197,21 @@ export function Practice({ store = progressStore }: { store?: Store }) {
                   setOutcome(null)
                 }}
               >
-                Scramble
+                {t('practice.scramble.button')}
               </button>
             </div>
           </>
         )}
         {mode === 'typed' && (
           <div className="ct-field">
-            <label htmlFor={typedId}>Your scramble</label>
+            <label htmlFor={typedId}>{t('practice.typed.label')}</label>
             <input
               id={typedId}
               className="ct-input"
               type="text"
               autoComplete="off"
               spellCheck={false}
-              placeholder="R U R' U'"
+              placeholder={t('practice.typed.placeholder')}
               value={text}
               aria-invalid={text.trim() !== '' && !parsed.ok}
               aria-describedby={`${typedId}-help`}
@@ -216,16 +222,16 @@ export function Practice({ store = progressStore }: { store?: Store }) {
             />
             <p id={`${typedId}-help`} className={parsed.ok ? 'ct-field-hint' : 'ct-field-error'} aria-live="polite">
               {parsed.ok
-                ? `${parsed.moves.length} ${parsed.moves.length === 1 ? 'move' : 'moves'}. Lowercase is fine.`
+                ? t(parsed.moves.length === 1 ? 'practice.typed.moves.one' : 'practice.typed.moves.many', { n: parsed.moves.length })
                 : text.trim() === ''
-                  ? "Type a scramble first, for example R U R' U'."
-                  : parsed.error}
+                  ? t('practice.typed.empty')
+                  : tm(t, parsed.error)}
             </p>
           </div>
         )}
         {mode === 'twisted' && (
           <>
-            <p>Twist the cube yourself: drag a face, or type letters like R U F (add ' for counter-clockwise, 2 for a half turn).</p>
+            <p>{t('practice.twisted.intro')}</p>
             <div className="ct-actions">
               <button
                 type="button"
@@ -235,7 +241,7 @@ export function Practice({ store = progressStore }: { store?: Store }) {
                   setOutcome(null)
                 }}
               >
-                Reset to solved
+                {t('practice.twisted.reset')}
               </button>
             </div>
           </>
@@ -248,39 +254,36 @@ export function Practice({ store = progressStore }: { store?: Store }) {
 
       <div className="ct-actions">
         <button type="button" className="ct-btn" disabled={typedInvalid} onClick={solve}>
-          Solve it
+          {t('practice.solve')}
         </button>
       </div>
 
       {outcome?.kind === 'error' && (
         <div className="ct-error" role="alert">
-          <h2>This cube can't be solved by turning</h2>
-          <p>{outcome.message}</p>
-          <p>A real cube only reaches positions you get by turning it. Try a fresh scramble instead.</p>
+          <h2>{t('practice.error.title')}</h2>
+          <p>{tm(t, outcome.message)}</p>
+          <p>{t('practice.error.body')}</p>
         </div>
       )}
       {outcome?.kind === 'journey' && (
         <div className="ct-notice">
-          <p>
-            Practice solves with the stages you have learned, and you haven't finished one yet. Learn the white cross on your
-            journey first, then come back and solve this cube together.
-          </p>
+          <p>{t('practice.journey.body')}</p>
           <p>
             <Link className="ct-btn" to="/path">
-              Start the journey
+              {t('practice.journey.start')}
             </Link>
           </p>
         </div>
       )}
       {outcome?.kind === 'already-solved' && (
-        <p className="ct-notice">This cube is already solved. Scramble it first, then ask for a walkthrough.</p>
+        <p className="ct-notice">{t('practice.alreadySolved')}</p>
       )}
       {outcome?.kind === 'cannot-start' && (
         <div className="ct-notice">
-          <p>The stages you have learned can't start on this cube yet: each stage builds on the one before it.</p>
+          <p>{t('practice.cannotStart')}</p>
           {outcome.next && (
             <p>
-              <Link to={`/learn/${outcome.next.id}`}>Next up: {outcome.next.title}</Link>
+              <Link to={`/learn/${outcome.next.id}`}>{t('practice.nextUp', { title: curText.stages[outcome.next.id].title })}</Link>
             </p>
           )}
         </div>
@@ -307,7 +310,7 @@ interface WalkthroughProps {
 }
 
 interface Group {
-  goal: string
+  goal: Msg
   stageId: string | undefined
   steps: { step: SolutionStep; index: number }[]
 }
@@ -317,73 +320,53 @@ function groupByGoal(steps: SolutionStep[], stageIds: string[]): Group[] {
   const groups: Group[] = []
   steps.forEach((step, index) => {
     const last = groups.at(-1)
-    if (last && last.goal === step.goal) last.steps.push({ step, index })
+    if (last && last.goal.id === step.goal.id) last.steps.push({ step, index })
     else groups.push({ goal: step.goal, stageId: stageIds[index], steps: [{ step, index }] })
   })
   return groups
 }
 
 function Walkthrough({ outcome, learned, reducedMotion, onRestart, onChangeCube }: WalkthroughProps) {
+  const t = useT()
+  const curText = useCurriculumText()
   const { solution, stageIds, playback } = outcome
   const snap = useSyncExternalStore(playback.subscribe, playback.getSnapshot)
   const moves = useMemo(() => solution.steps.map((s) => s.moves), [solution])
   const groups = useMemo(() => groupByGoal(solution.steps, stageIds), [solution, stageIds])
   const banner = celebration(solution, learned)
   const next = stages.find((s) => !learned.includes(s.id))
-  const active = snap.status === 'playing' || snap.status === 'paused' ? locateMove(moves, snap.done) : null
+  const current = currentMoveIndex(snap)
+  const active = current >= 0 ? locateMove(moves, current) : null
 
   let statusText: string
   if (snap.status === 'finished') {
-    statusText = solution.solved
-      ? 'Solved! Every move came from a stage you have learned.'
-      : 'That is as far as your learned stages go. Great work!'
-  } else if (snap.status === 'playing') statusText = 'Playing…'
-  else if (snap.status === 'paused') statusText = 'Paused. Press Play to continue, or Step for the next goal.'
-  else statusText = reducedMotion ? 'Press Play to jump to the end, or Step through one goal at a time.' : 'Press Play to watch, or Step through one goal at a time.'
+    statusText = t(solution.solved ? 'practice.status.solved' : 'practice.status.partial')
+  } else if (snap.status === 'playing') statusText = t('practice.status.playing')
+  else if (snap.status === 'paused') statusText = t('practice.status.paused')
+  else statusText = t(reducedMotion ? 'practice.status.readyReduced' : 'practice.status.ready')
 
   return (
-    <section className="ct-walkthrough" aria-label="Walkthrough">
-      <h2>Your walkthrough</h2>
+    <section className="ct-walkthrough" aria-label={t('practice.walkthrough.label')}>
+      <h2>{t('practice.walkthrough.title')}</h2>
       {banner && (
         <p className="ct-celebrate" role="status">
-          {banner}{' '}
-          {next && <Link to={`/learn/${next.id}`}>Next up: {next.title}</Link>}
+          {tm(t, banner)}{' '}
+          {next && <Link to={`/learn/${next.id}`}>{t('practice.nextUp', { title: curText.stages[next.id].title })}</Link>}
         </p>
       )}
 
       <div className="ct-playback">
-        <div className="ct-actions" role="group" aria-label="Playback">
-          {snap.status === 'playing' ? (
-            <button type="button" className="ct-btn" onClick={() => playback.pause()}>
-              Pause
-            </button>
-          ) : (
-            <button type="button" className="ct-btn" disabled={snap.status === 'finished'} onClick={() => playback.play()}>
-              Play
-            </button>
-          )}
+        <PlayerBar playback={playback} reducedMotion={reducedMotion}>
           <button type="button" className="ct-btn ct-btn-secondary" disabled={snap.status === 'finished'} onClick={() => playback.step()}>
-            Step
+            {t('practice.playback.step')}
           </button>
-          {!reducedMotion && (
-            <label className="ct-speed">
-              Speed
-              <select className="ct-select" value={snap.speed} onChange={(e) => playback.setSpeed(Number(e.target.value))}>
-                {SPEEDS.map((s) => (
-                  <option key={s} value={s}>
-                    {s}x
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
           <button type="button" className="ct-btn ct-btn-secondary" onClick={onRestart}>
-            Start over
+            {t('practice.playback.restart')}
           </button>
           <button type="button" className="ct-btn ct-btn-secondary" onClick={onChangeCube}>
-            Change the cube
+            {t('practice.playback.change')}
           </button>
-        </div>
+        </PlayerBar>
         <p className="ct-playback-status" aria-live="polite">
           {statusText}
         </p>
@@ -394,28 +377,28 @@ function Walkthrough({ outcome, learned, reducedMotion, onRestart, onChangeCube 
           const isActive = active !== null && g.steps.some((s) => s.index === active.step)
           return (
             <li key={g.steps[0].index} className={`ct-step${isActive ? ' ct-step-active' : ''}`}>
-              <h3>{g.goal}</h3>
+              <h3>{tm(t, g.goal)}</h3>
               {g.steps.map(({ step, index }) =>
                 step.moves.length === 0 ? (
                   <p key={index} className="ct-already">
-                    Already done: nothing to do for this goal.
+                    {t('practice.alreadyDone')}
                   </p>
                 ) : (
                   <div key={index} className="ct-step-body">
-                    <ol className="ct-moves" aria-label="Moves">
+                    <ol className="ct-moves" aria-label={t('practice.moves.label')}>
                       {step.moves.map((m: Move, i) => (
                         <li key={i} className="ct-move" aria-current={active?.step === index && active.move === i ? 'step' : undefined}>
                           {formatMoves([m])}
                         </li>
                       ))}
                     </ol>
-                    {step.note && <p className="ct-note">{step.note}</p>}
+                    {step.note && <p className="ct-note">{tm(t, step.note)}</p>}
                   </div>
                 ),
               )}
               {g.stageId && (
                 <p>
-                  <Link to={`/learn/${g.stageId}`}>Review this stage</Link>
+                  <Link to={`/learn/${g.stageId}`}>{t('practice.review')}</Link>
                 </p>
               )}
             </li>

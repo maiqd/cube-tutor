@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom'
+import { useT } from '../../i18n'
 
 export function NotFound() {
+  const t = useT()
   return (
     <section>
-      <h1>Page not found</h1>
-      <p>We couldn't find that page.</p>
+      <h1>{t('notFound.title')}</h1>
+      <p>{t('notFound.body')}</p>
       <p>
-        <Link to="/">Back to home</Link>
+        <Link to="/">{t('notFound.home')}</Link>
       </p>
     </section>
   )

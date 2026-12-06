@@ -118,6 +118,16 @@ export const themeCss = `
 }
 [data-theme='night'] {${vars(themes.night)}
 }
+/* Vietnamese: the system display fonts above (e.g. Avenir Next Condensed) lack stacked diacritics such as ặ and ủ,
+   so the browser swaps fonts mid-word. These bundled families cover Vietnamese; English keeps the stacks above. */
+html[lang='vi'] {
+  --ct-font: 'Be Vietnam Pro', ${themes.toybox.font};
+  --ct-font-display: 'Baloo 2', ${themes.toybox.display};
+}
+html[lang='vi'][data-theme='night'] {
+  --ct-font: 'Be Vietnam Pro', ${themes.night.font};
+  --ct-font-display: 'Barlow Condensed', ${themes.night.display};
+}
 :root {
   --ct-space-xs: ${theme.space.xs};
   --ct-space-sm: ${theme.space.sm};
@@ -138,10 +148,17 @@ html { background: var(--ct-bg); }
 .ct-picker input:disabled + span { color: var(--ct-muted); }
 .ct-badge { font-size: 0.75rem; padding: 0 var(--ct-space-sm); border-radius: 999px; border: var(--ct-bw) solid var(--ct-border); color: var(--ct-muted); }
 .ct-path { list-style: none; margin: var(--ct-space-md) 0 0; padding: 0; display: grid; gap: var(--ct-space-md); }
-.ct-node { display: flex; flex-direction: column; gap: var(--ct-space-xs); padding: var(--ct-space-md); border: var(--ct-bw) solid var(--ct-border); border-radius: var(--ct-radius); background: var(--ct-surface); color: var(--ct-text); text-decoration: none; }
+.ct-node { display: flex; flex-direction: row; align-items: center; gap: var(--ct-space-md); padding: var(--ct-space-md); border: var(--ct-bw) solid var(--ct-border); border-radius: var(--ct-radius); background: var(--ct-surface); color: var(--ct-text); text-decoration: none; }
 a.ct-node:hover { border-color: var(--ct-accent); }
 .ct-node-in-progress { border-color: var(--ct-accent); border-width: calc(var(--ct-bw) + 1px); }
 .ct-node-locked { color: var(--ct-muted); background: var(--ct-bg); border-style: dashed; cursor: not-allowed; }
+.ct-node-text { display: flex; flex-direction: column; gap: var(--ct-space-xs); flex: 1; min-width: 0; }
+.ct-node-diagram { flex: none; width: 9.5rem; height: auto; }
+.ct-diagram .ct-sticker { stroke: var(--ct-border); stroke-width: 0.5; }
+.ct-diagram .ct-sticker-ghost { fill: var(--ct-border); opacity: 0.35; stroke: none; }
+.ct-diagram-letter { font: 700 8px var(--ct-font-display); fill: #111; paint-order: stroke; stroke: rgba(255, 255, 255, 0.75); stroke-width: 1.4px; }
+.ct-node-locked .ct-node-diagram { opacity: 0.8; filter: grayscale(0.35); }
+@media (max-width: 30rem) { .ct-node { flex-direction: column; align-items: flex-start; } .ct-node-diagram { width: 100%; max-width: 12rem; } }
 .ct-node-title { font-weight: 600; font-size: 1.1rem; }
 .ct-node-meta { display: flex; flex-wrap: wrap; gap: var(--ct-space-sm) var(--ct-space-md); justify-content: space-between; color: var(--ct-muted); font-size: 0.9rem; }
 .ct-status { font-weight: 600; padding: 0 var(--ct-space-sm); border-radius: 999px; border: 1px solid currentColor; }
@@ -264,7 +281,9 @@ h1, h2, h3, .ct-node-title { font-family: var(--ct-font-display); }
 [data-theme='night'] .ct-title-toybox { display: none; }
 
 /* Header */
-.ct-brand { display: inline-flex; align-items: center; gap: var(--ct-space-sm); font-family: var(--ct-font-display); font-weight: 800; font-size: 1.1rem; }
+.ct-brand { display: inline-flex; align-items: center; gap: var(--ct-space-sm); font-family: var(--ct-font-display); font-weight: 800; font-size: 1.1rem; color: inherit; text-decoration: none; border-radius: 6px; }
+.ct-brand:hover { opacity: 0.85; }
+.ct-brand:focus-visible { outline: 2px solid var(--ct-accent); outline-offset: 3px; }
 .ct-brand-mark { display: grid; grid-template-columns: repeat(2, 0.5rem); gap: 2px; padding: 2px; background: var(--ct-border); border-radius: 4px; }
 .ct-brand-mark i { width: 0.5rem; height: 0.5rem; border-radius: 1.5px; }
 .ct-brand-mark i:nth-child(1) { background: var(--ct-st-y); }
@@ -371,6 +390,19 @@ a.ct-tile:hover .ct-tile-name { text-decoration: underline; }
 .ct-lesson-copy h2 { font-weight: 900; font-size: 1.3rem; display: flex; flex-wrap: wrap; align-items: center; gap: var(--ct-space-sm); }
 .ct-lesson-copy p { margin: 0; max-width: 38rem; font-size: 1.02rem; }
 .ct-lesson-scene { position: relative; background: var(--ct-scene); height: min(50vh, 24rem); min-height: 20rem; }
+.ct-reset { margin-top: var(--ct-space-lg, 1.5rem); display: flex; }
+.ct-reset-confirm { display: flex; flex-direction: column; gap: var(--ct-space-sm); padding: var(--ct-space-md); border: var(--ct-bw) dashed var(--ct-border); border-radius: var(--ct-radius); background: var(--ct-surface); }
+.ct-reset-confirm p { margin: 0; }
+.ct-figure { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--ct-space-md); padding: var(--ct-space-md); border: var(--ct-bw) solid var(--ct-border); border-radius: var(--ct-radius); background: var(--ct-surface); }
+.ct-figure-diagram { flex: none; width: min(100%, 16rem); height: auto; }
+.ct-figure figcaption { flex: 1 1 14rem; max-width: 34rem; line-height: 1.5; }
+.ct-playground { display: flex; flex-direction: column; gap: var(--ct-space-sm); padding: var(--ct-space-md); border: var(--ct-bw) solid var(--ct-border); border-radius: var(--ct-radius); background: var(--ct-surface); }
+.ct-playground h3 { margin: 0; }
+.ct-palette { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--ct-space-sm); }
+.ct-palette-row { display: flex; gap: var(--ct-space-xs); }
+button.ct-move-btn { cursor: pointer; color: var(--ct-text); flex: 1; }
+button.ct-move-btn:hover { border-color: var(--ct-accent); }
+button.ct-move-btn:focus-visible { outline: 2px solid var(--ct-accent); outline-offset: 2px; }
 [data-theme='toybox'] .ct-lesson-scene::before { content: ''; position: absolute; inset: auto -10% -45% -10%; height: 70%; background: var(--ct-floor); border-top: var(--ct-bw) solid var(--ct-border); border-radius: 50%; }
 [data-theme='night'] .ct-lesson-scene { background: radial-gradient(ellipse 70% 80% at 50% 10%, color-mix(in srgb, var(--ct-text) 10%, transparent), transparent 70%), var(--ct-scene); }
 .ct-caption { position: absolute; z-index: 2; margin: 0; left: 0.75rem; right: 0.75rem; bottom: 0.75rem; display: flex; align-items: center; gap: 0.6rem; background: var(--ct-surface); border: var(--ct-bw) solid var(--ct-border); border-radius: 0.75rem; padding: 0.4rem 0.6rem; font-weight: 600; font-size: 0.92rem; }

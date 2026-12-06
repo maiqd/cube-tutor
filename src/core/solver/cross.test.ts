@@ -8,8 +8,8 @@ describe('crossSolver', () => {
     const step = crossSolver.solve(engine3x3.scramble())!
     expect(crossSolver.id).toBe('cross')
     expect(step.algorithmRef).toBeUndefined()
-    expect(step.goal.length).toBeGreaterThan(0)
-    expect(step.note?.length).toBeGreaterThan(0)
+    expect(step.goal.id).toBe('solver.goal.cross')
+    expect(step.note?.id).toBe(step.moves.length === 0 ? 'solver.note.cross.done' : 'solver.note.cross')
   })
 
   it('solved cube is a cross already: step with empty moves', () => {

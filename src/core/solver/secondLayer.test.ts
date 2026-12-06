@@ -16,8 +16,8 @@ describe('secondLayerSolver', () => {
     const step = secondLayerSolver.solve(s)!
     expect(secondLayerSolver.id).toBe('second-layer')
     expect(['second-layer-right', 'second-layer-left']).toContain(step.algorithmRef)
-    expect(step.goal.length).toBeGreaterThan(0)
-    expect(step.note?.length).toBeGreaterThan(0)
+    expect(step.goal.id).toBe('solver.goal.second-layer')
+    expect(step.note?.id).toBe(step.moves.length === 0 ? 'solver.note.second-layer.done' : 'solver.note.second-layer')
   })
 
   it('solved cube: already done, empty moves', () => {

@@ -35,6 +35,6 @@ test('checkTryIt fails for a wrong sequence', () => {
 })
 
 test('checkTryIt handles an identity algorithm', () => {
-  const identity: Algorithm = { id: 'id', name: 'id', notation: "R R'", moves: parseNotation("R R'"), description: '' }
+  const identity: Algorithm = { id: 'id', notation: "R R'", moves: parseNotation("R R'") }
   expect(checkTryIt(SOLVED_3x3, identity)).toBe(true)
 })

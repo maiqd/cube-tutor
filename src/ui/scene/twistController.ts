@@ -9,13 +9,15 @@ export interface TwistControllerOptions {
    * `prefers-reduced-motion` setting, re-read on every enqueue/tick.
    */
   reducedMotion?: boolean
-  /** Starting cube (default: solved). There is no reset API: create a new controller to reset. */
+  /** Starting cube (default: solved). */
   initial?: CubeState
 }
 
 export interface TwistController {
   enqueue(moves: Move[]): void
   tick(dtMs: number): void
+  /** Instantly show `cube`: drops anything queued or in flight and goes idle (used to step backwards). */
+  jump(cube: CubeState): void
   subscribe(listener: () => void): () => void
   readonly cube: CubeState
   /**
@@ -86,6 +88,14 @@ export function createTwistController(opts: TwistControllerOptions = {}): TwistC
         }
       }
       if (cube !== prevCube || phase !== prevPhase) listeners.forEach((l) => l())
+    },
+    jump(next) {
+      cube = next
+      pending = []
+      phase = 'idle'
+      elapsed = 0
+      refresh()
+      listeners.forEach((l) => l())
     },
     subscribe(listener) {
       listeners.add(listener)

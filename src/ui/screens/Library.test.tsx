@@ -4,6 +4,8 @@ import { beginnerCurriculum } from '../../core/curriculum/beginner'
 import type { TwistController } from '../scene/twistController'
 import { createProgressStore } from '../state/progressStore'
 import { Library } from './Library'
+import { enText } from '../../test-utils/enText'
+import { localeStore } from '../../i18n/locale'
 
 const scene = vi.hoisted(() => ({ controller: undefined as TwistController | undefined }))
 vi.mock('../scene/CubeScene', () => ({
@@ -48,28 +50,28 @@ describe('library cards', () => {
     setup()
     expect(screen.getByRole('heading', { level: 1, name: /library/i })).toBeInTheDocument()
     expect(cards()).toHaveLength(7)
-    expect(cards().map((c) => within(c).getByRole('heading', { level: 2 }).textContent)).toEqual(algorithms.map((x) => x.a.name))
+    expect(cards().map((c) => within(c).getByRole('heading', { level: 2 }).textContent)).toEqual(algorithms.map((x) => enText.algorithms[x.a.id].name))
     expect(screen.getAllByTestId('cube-scene')).toHaveLength(1)
   })
 
   test('each card shows notation as separate move tokens and its description', () => {
     setup(lessonIds('first-layer'))
     for (const { a } of algorithms) {
-      const c = card(a.name)
-      const tokens = within(within(c).getByRole('list', { name: `${a.name} moves` })).getAllByRole('listitem')
+      const c = card(enText.algorithms[a.id].name)
+      const tokens = within(within(c).getByRole('list', { name: `${enText.algorithms[a.id].name} moves` })).getAllByRole('listitem')
       expect(tokens.map((t) => t.textContent)).toEqual(a.notation.split(' '))
-      expect(within(c).getByText(a.description)).toBeInTheDocument()
+      expect(within(c).getByText(enText.algorithms[a.id].description)).toBeInTheDocument()
     }
   })
 
   test('empty progress: all 7 locked with unlock text naming the stage, no Play, no lesson link', () => {
     setup()
     for (const { a, stage: st } of algorithms) {
-      const c = card(a.name)
-      expect(within(c).getByText(`Unlock at stage: ${st.title}`)).toBeInTheDocument()
+      const c = card(enText.algorithms[a.id].name)
+      expect(within(c).getByText(`Unlock at stage: ${enText.stages[st.id].title}`)).toBeInTheDocument()
       expect(within(c).getByText('Locked')).toBeInTheDocument()
       expect(within(c).queryByText('Learned')).toBeNull()
-      expect(play(a.name)).toBeNull()
+      expect(play(enText.algorithms[a.id].name)).toBeNull()
       expect(within(c).queryByRole('link')).toBeNull()
     }
   })
@@ -82,8 +84,8 @@ describe('library cards', () => {
     expect(play('Right hook')).toBeInTheDocument()
     expect(within(hook).getByRole('link', { name: /see it in a lesson/i })).toHaveAttribute('href', '/learn/first-layer')
     for (const a of stage('second-layer').algorithms) {
-      expect(within(card(a.name)).getByText(`Unlock at stage: ${stage('second-layer').title}`)).toBeInTheDocument()
-      expect(play(a.name)).toBeNull()
+      expect(within(card(enText.algorithms[a.id].name)).getByText(`Unlock at stage: ${enText.stages['second-layer'].title}`)).toBeInTheDocument()
+      expect(play(enText.algorithms[a.id].name)).toBeNull()
     }
   })
 
@@ -137,5 +139,24 @@ describe('playing', () => {
     act(() => first.tick(1e6))
     expect(play('Right hook')).toBeEnabled()
     expect(items.some((i) => i.hasAttribute('aria-current'))).toBe(false)
+  })
+})
+
+describe('Vietnamese', () => {
+  beforeEach(() => localeStore.getState().setLocale('vi'))
+
+  test('heading, states, unlock hint and buttons are translated', () => {
+    setup(lessonIds('first-layer'))
+    expect(screen.getByRole('heading', { level: 1, name: 'Thư viện công thức' })).toBeInTheDocument()
+    const list = screen.getByRole('list', { name: 'Danh sách công thức' })
+    const vcards = Array.from(list.children) as HTMLElement[]
+    const first = vcards[0]
+    expect(within(first).getByText('Đã học')).toBeInTheDocument()
+    expect(within(first).getByRole('button', { name: /^Phát / })).toBeInTheDocument()
+    expect(within(first).getByRole('link', { name: /^Xem bài học: / })).toHaveTextContent('Xem bài học')
+    expect(within(first).getByRole('list', { name: /^Các bước xoay của / })).toBeInTheDocument()
+    const locked = vcards[1]
+    expect(within(locked).getByText('Đã khóa')).toBeInTheDocument()
+    expect(within(locked).getByText(/^Mở khóa ở chặng: /)).toBeInTheDocument()
   })
 })

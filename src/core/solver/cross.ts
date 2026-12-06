@@ -3,6 +3,7 @@ import { engine3x3 } from '../cube/cube3'
 import { ALL_MOVES, buildDistanceTable, encode, homeAt, isHome, locate, moveTuple } from './pieces'
 import type { Home } from './pieces'
 import type { SolutionStep, StageSolver } from './types'
+import { msg } from '../messages'
 
 /** White edges DF, DR, DB, DL (each: white D sticker, then side sticker matching its center). */
 const EDGES: Home[] = [
@@ -50,11 +51,8 @@ export const crossSolver: StageSolver = {
     if (!isCrossSolved(working)) return null
     return {
       moves: all,
-      goal: 'Make the white cross on the bottom',
-      note:
-        'Bring each white edge down so its white sticker faces the bottom and its other color matches the center beside it. ' +
-        'Place them one at a time without undoing the edges you already finished.' +
-        (all.length === 0 ? ' The cross is already built, so there is nothing to move.' : ''),
+      goal: msg('solver.goal.cross'),
+      note: msg(all.length === 0 ? 'solver.note.cross.done' : 'solver.note.cross'),
     }
   },
 }

@@ -5,6 +5,7 @@ import { isFirstLayerSolved } from './firstLayer'
 import { encode, homeAt, isHome, locate, moveTuple, simplifyMoves } from './pieces'
 import type { Home } from './pieces'
 import type { SolutionStep, StageSolver } from './types'
+import { msg } from '../messages'
 
 const rightInsert = (front: Face, right: Face) => parseNotation(`U ${right} U' ${right}' U' ${front}' U ${front}`)
 const leftInsert = (front: Face, left: Face) => parseNotation(`U' ${left}' U ${left} U ${front} U' ${front}'`)
@@ -81,13 +82,8 @@ export const secondLayerSolver: StageSolver = {
     if (!isSecondLayerSolved(working)) return null
     return {
       moves: simplifyMoves(all),
-      goal: 'Complete the middle layer by placing the four edge pieces that have no yellow',
-      note:
-        'Turn the top layer until an edge matches the center below it, then use the right insert ' +
-        "(U R U' R' U' F' U F) if it belongs in the slot to its right, or the left insert (U' L' U L U F U' F') " +
-        'if it belongs to its left. An edge that is stuck in the middle layer in the wrong spot is first ' +
-        'popped up to the top layer with an insert, then placed again.' +
-        (all.length === 0 ? ' The middle layer is already complete, so there is nothing to move.' : ''),
+      goal: msg('solver.goal.second-layer'),
+      note: msg(all.length === 0 ? 'solver.note.second-layer.done' : 'solver.note.second-layer'),
       algorithmRef: ref ?? 'second-layer-right',
     }
   },

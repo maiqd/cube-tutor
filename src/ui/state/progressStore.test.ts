@@ -36,10 +36,8 @@ const throwing: ProgressStorage = {
 
 const stage = (id: string, order: number, lessonIds: string[]) => ({
   id,
-  title: id,
-  goal: '',
   order,
-  lessons: lessonIds.map((l) => ({ id: l, title: l, body: '', algorithmRefs: [] })),
+  lessons: lessonIds.map((l) => ({ id: l, algorithmRefs: [] })),
   algorithms: [],
 })
 const curriculum: CurriculumModule = {

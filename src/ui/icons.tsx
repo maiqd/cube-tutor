@@ -8,6 +8,7 @@ const PATHS = {
     </>
   ),
   play: <path d="M7 5l12 7-12 7z" fill="currentColor" />,
+  pause: <path d="M8 5v14M16 5v14" />,
   hand: <path d="M8 13V5.5a1.5 1.5 0 013 0V12m0-1.5v-2a1.5 1.5 0 013 0V12m0-1a1.5 1.5 0 013 0v4.5A5.5 5.5 0 0111.5 21h-.6a5 5 0 01-4-2l-2.6-3.6a1.5 1.5 0 012.3-1.9L8 15" />,
   sound: (
     <>

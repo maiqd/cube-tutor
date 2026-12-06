@@ -7,6 +7,8 @@ import type { Move } from '../../core/cube/types'
 import type { TwistController } from '../scene/twistController'
 import { createProgressStore } from '../state/progressStore'
 import { Lesson } from './Lesson'
+import { localeStore } from '../../i18n/locale'
+import { enText } from '../../test-utils/enText'
 
 // jsdom has no WebGL: a stub scene that hands the controller to the test so it can drive moves.
 const scene = vi.hoisted(() => ({ controller: undefined as TwistController | undefined, mounts: 0 }))
@@ -57,9 +59,9 @@ describe('stage and lesson content', () => {
   test('renders stage title, goal, lesson title and body', () => {
     renderLesson('first-layer')
     const stage = stages[2]
-    expect(screen.getByRole('heading', { level: 1, name: stage.title })).toBeInTheDocument()
-    expect(screen.getByText(stage.goal)).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: stage.lessons[0].title })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: enText.stages[stage.id].title })).toBeInTheDocument()
+    expect(screen.getByText(enText.stages[stage.id].goal)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: enText.lessons[stage.lessons[0].id].title })).toBeInTheDocument()
     expect(screen.getByText(/Put a white corner on the top layer/)).toBeInTheDocument()
   })
 
@@ -78,7 +80,7 @@ describe('stage and lesson content', () => {
   test('a locked stage is viewable but shows a gentle notice', () => {
     renderLesson('first-layer', [])
     expect(screen.getByText(/finish the previous stage first/i)).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1, name: stages[2].title })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: enText.stages[stages[2].id].title })).toBeInTheDocument()
   })
 
   test('an unlocked stage has no locked notice', () => {
@@ -86,12 +88,49 @@ describe('stage and lesson content', () => {
     expect(screen.queryByText(/finish the previous stage first/i)).toBeNull()
   })
 
-  test('a lesson without a demo shows only the body: no scene, no Play, no Try-it', () => {
+  test('a lesson with no algorithm still has a cube to look at, but no Play or Try-it', () => {
     renderLesson('notation', [])
     expect(screen.getByText(/white center on the bottom/)).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /play/i })).toBeNull()
+    expect(screen.getByTestId('cube-scene')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^play/i })).toBeNull()
     expect(screen.queryByRole('button', { name: /try it/i })).toBeNull()
-    expect(screen.queryByTestId('cube-scene')).toBeNull()
+  })
+})
+
+describe('lessons without an algorithm have a visual', () => {
+  test('Holding the cube: a labelled flat map of the faces beside a free cube', () => {
+    renderLesson('notation', [])
+    const map = screen.getByRole('img', { name: /flat map of a solved cube/i })
+    expect([...map.querySelectorAll('text')].map((x) => x.textContent)).toEqual(['U', 'R', 'F', 'D', 'L', 'B'])
+    expect(controller().cube).toBe(SOLVED_3x3)
+  })
+
+  test('Reading moves: pressing a move turns the cube slowly and captions it; the example plays R U R\'', () => {
+    renderLesson('notation', [])
+    fireEvent.click(screen.getByRole('button', { name: /got it, next lesson/i }))
+    expect(screen.getByRole('heading', { level: 3, name: 'Try each move' })).toBeInTheDocument()
+    fireEvent.click(within(screen.getByRole('group', { name: 'top' })).getByRole('button', { name: "U'" }))
+    expect(controller().queue).toEqual(parseNotation("U'"))
+    expect(screen.getByText(/counter-clockwise|counterclockwise/i, { selector: '.ct-caption-long' })).toBeInTheDocument()
+    act(() => controller().tick(1e6))
+    expect(controller().cube).toBe(engine3x3.applyMoves(SOLVED_3x3, parseNotation("U'")))
+    fireEvent.click(screen.getByRole('button', { name: /watch R U R'/i }))
+    expect(controller().queue).toEqual(parseNotation("R U R'"))
+    // each move takes long enough to see: one tick of a normal 180 ms turn does not land it
+    act(() => controller().tick(200))
+    expect(controller().queue).toHaveLength(3)
+    fireEvent.click(screen.getByRole('button', { name: /reset the cube/i }))
+    expect(controller().cube).toBe(SOLVED_3x3)
+  })
+
+  test('Building the white cross: a jumbled practice cube, the goal picture, and a reset', () => {
+    renderLesson('cross')
+    expect(controller().cube).not.toBe(SOLVED_3x3)
+    expect(screen.getByRole('img', { name: /white cross on the bottom face/i })).toBeInTheDocument()
+    const jumbled = controller().cube
+    turn('R')
+    fireEvent.click(screen.getByRole('button', { name: /reset the cube/i }))
+    expect(controller().cube).toBe(jumbled)
   })
 })
 
@@ -99,18 +138,18 @@ describe('prev/next navigation', () => {
   test('moves through the lessons of the stage; last lesson links back to the path', () => {
     renderLesson('second-layer')
     const [first, second] = stages[3].lessons
-    expect(screen.getByRole('heading', { level: 2, name: first.title })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: enText.lessons[first.id].title })).toBeInTheDocument()
     expect(screen.getByText(/lesson 1 of 2/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /previous lesson/i })).toBeDisabled()
 
     fireEvent.click(screen.getByRole('button', { name: /next lesson/i }))
-    expect(screen.getByRole('heading', { level: 2, name: second.title })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: enText.lessons[second.id].title })).toBeInTheDocument()
     expect(screen.getByText(/lesson 2 of 2/i)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /next lesson/i })).toBeNull()
     expect(screen.getByRole('link', { name: /back to your path/i })).toHaveAttribute('href', '/path')
 
     fireEvent.click(screen.getByRole('button', { name: /previous lesson/i }))
-    expect(screen.getByRole('heading', { level: 2, name: first.title })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: enText.lessons[first.id].title })).toBeInTheDocument()
   })
 
   test('changing lesson resets the cube to a fresh solved controller', () => {
@@ -143,40 +182,76 @@ describe('completion by reading', () => {
 })
 
 describe('Play', () => {
-  test('enqueues the algorithm on a fresh solved cube', () => {
+  /** Let the playback run to its end (each tick lands a move or burns through the gap). */
+  const finish = () => {
+    for (let i = 0; i < 60; i++) act(() => controller().tick(1000))
+  }
+  const HOOK = parseNotation("R U R' U'")
+
+  test('plays the algorithm on a fresh solved cube, one move at a time', () => {
     renderLesson('first-layer')
     turn('F') // learner messing around first
     fireEvent.click(screen.getByRole('button', { name: /^play/i }))
     expect(controller().cube).toBe(SOLVED_3x3)
-    expect(controller().queue).toEqual(parseNotation("R U R' U'"))
-    drain()
-    expect(controller().cube).toBe(engine3x3.applyMoves(SOLVED_3x3, parseNotation("R U R' U'")))
+    expect(controller().queue).toEqual(HOOK.slice(0, 1))
+    finish()
+    expect(controller().cube).toBe(engine3x3.applyMoves(SOLVED_3x3, HOOK))
   })
 
-  test('highlights the current move during playback, driven by the controller', () => {
+  test('highlights the current move and keeps it through the gap between moves', () => {
     renderLesson('first-layer')
     fireEvent.click(screen.getByRole('button', { name: /^play/i }))
     const current = () => moves('Right hook').findIndex((li) => li.getAttribute('aria-current') === 'step')
     expect(current()).toBe(0)
-    act(() => controller().tick(180))
+    act(() => controller().tick(360)) // move 0 lands at 0.5x; now resting in the gap
+    expect(current()).toBe(0)
+    act(() => controller().tick(1000)) // gap over: move 1 starts
     expect(current()).toBe(1)
-    act(() => controller().tick(180))
+    act(() => controller().tick(360))
+    act(() => controller().tick(1000))
     expect(current()).toBe(2)
-    drain()
+    finish()
     expect(current()).toBe(-1)
   })
 
-  test('double-pressing Play does not enqueue twice: it is disabled until playback ends', () => {
+  test('while playing, Play turns into Pause; once finished, Play replays from the start', () => {
     renderLesson('first-layer')
-    const play = screen.getByRole('button', { name: /^play/i })
-    fireEvent.click(play)
-    const c = controller()
-    expect(play).toBeDisabled()
-    fireEvent.click(play)
-    expect(controller()).toBe(c)
-    expect(controller().queue).toHaveLength(4)
-    drain()
-    expect(play).toBeEnabled()
+    fireEvent.click(screen.getByRole('button', { name: /^play/i }))
+    expect(screen.queryByRole('button', { name: /^play/i })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }))
+    expect(screen.getByRole('button', { name: /^play/i })).toBeEnabled()
+    fireEvent.click(screen.getByRole('button', { name: /^play/i }))
+    finish()
+    fireEvent.click(screen.getByRole('button', { name: /^play/i }))
+    expect(controller().cube).toBe(SOLVED_3x3)
+    finish()
+    expect(controller().cube).toBe(engine3x3.applyMoves(SOLVED_3x3, HOOK))
+  })
+
+  test('Next move plays exactly one move and pauses; Previous move undoes it', () => {
+    renderLesson('first-layer')
+    const previous = () => screen.getByRole('button', { name: 'Previous move' })
+    expect(previous()).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Next move' }))
+    finish()
+    expect(controller().cube).toBe(engine3x3.applyMoves(SOLVED_3x3, HOOK.slice(0, 1)))
+    fireEvent.click(screen.getByRole('button', { name: 'Next move' }))
+    finish()
+    expect(controller().cube).toBe(engine3x3.applyMoves(SOLVED_3x3, HOOK.slice(0, 2)))
+    expect(moves('Right hook')[1]).toHaveAttribute('aria-current', 'step') // what just happened
+    fireEvent.click(previous())
+    expect(controller().cube).toBe(engine3x3.applyMoves(SOLVED_3x3, HOOK.slice(0, 1)))
+  })
+
+  test('Start over returns to the solved cube; slow speeds are offered, default 0.5x', () => {
+    renderLesson('first-layer')
+    fireEvent.click(screen.getByRole('button', { name: /^play/i }))
+    finish()
+    fireEvent.click(screen.getByRole('button', { name: /start over/i }))
+    expect(controller().cube).toBe(SOLVED_3x3)
+    const speed = screen.getByRole('combobox', { name: 'Speed' })
+    expect(speed).toHaveValue('0.5')
+    expect(within(speed).getByRole('option', { name: '0.25x' })).toBeInTheDocument()
   })
 })
 
@@ -264,6 +339,42 @@ describe('Try it', () => {
     turn('R')
     fireEvent.click(screen.getByRole('button', { name: /^play/i }))
     expect(screen.queryByRole('button', { name: /check my answer/i })).toBeNull()
-    expect(controller().queue).toHaveLength(4)
+    expect(controller().cube).toBe(SOLVED_3x3)
+    expect(controller().queue).toHaveLength(1)
+  })
+})
+
+describe('Vietnamese', () => {
+  beforeEach(() => localeStore.getState().setLocale('vi'))
+
+  test('read-only lesson buttons and navigation are Vietnamese', () => {
+    renderLesson('notation', [])
+    expect(screen.getByText('Chặng 1 · Bài 1/2')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Đã hiểu, qua bài tiếp: / })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Bài trước' })).toBeDisabled()
+    expect(screen.getByRole('navigation', { name: 'Điều hướng bài học' })).toBeInTheDocument()
+  })
+
+  test('Play, Try it and the Try-it panel are Vietnamese', () => {
+    renderLesson('second-layer')
+    expect(screen.getAllByRole('button', { name: 'Xem mẫu' }).length).toBeGreaterThan(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Tự thực hành' }))
+    expect(screen.getByRole('heading', { name: 'Đến lượt bạn' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Kiểm tra kết quả' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Đặt lại Rubik' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra kết quả' }))
+    expect(screen.getByRole('status')).toHaveTextContent('Khối Rubik vẫn chưa được xoay')
+  })
+
+  test('the move caption is Vietnamese while an algorithm plays', () => {
+    renderLesson('second-layer')
+    fireEvent.click(screen.getAllByRole('button', { name: 'Xem mẫu' })[0])
+    expect(document.querySelector('.ct-caption-long')!.textContent).toMatch(/^Xoay mặt .*\([A-Z] – \w+\)/)
+  })
+
+  test('unknown stage shows a Vietnamese not-found message', () => {
+    renderLesson('nope')
+    expect(screen.getByRole('heading', { name: 'Không tìm thấy chặng học' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Quay lại lộ trình' })).toHaveAttribute('href', '/path')
   })
 })

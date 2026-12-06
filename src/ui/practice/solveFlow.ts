@@ -1,17 +1,18 @@
 import { engine3x3, SOLVED_3x3 } from '../../core/cube/cube3'
 import { NotationError, parseNotation } from '../../core/cube/moves'
 import type { CubeState, Move } from '../../core/cube/types'
+import { msg, type Msg } from '../../core/messages'
 import { BEGINNER_STAGES, beginnerSolver } from '../../core/solver/beginner'
 import type { Solution } from '../../core/solver/types'
 
 export type PracticeInput = { mode: 'scramble' } | { mode: 'typed'; text: string } | { mode: 'twisted' }
 
 /** `state` is the cube the solution starts from (the playback's starting point). */
-export type SolveResult = { ok: true; solution: Solution; state: CubeState } | { ok: false; error: string }
+export type SolveResult = { ok: true; solution: Solution; state: CubeState } | { ok: false; error: Msg }
 
-export type TypedResult = { ok: true; moves: Move[] } | { ok: false; error: string; token?: string }
+export type TypedResult = { ok: true; moves: Move[] } | { ok: false; error: Msg; token?: string }
 
-export const EMPTY_TYPED_ERROR = 'type a scramble first'
+export const EMPTY_TYPED_ERROR: Msg = msg('practice.error.empty')
 
 /** The solver's stage ids, in solving order. Curriculum-only stages (e.g. 'notation') are not here. */
 export const SOLVER_STAGE_IDS: string[] = BEGINNER_STAGES.map((s) => s.id)
@@ -42,7 +43,7 @@ export function parseTyped(text: string): TypedResult {
       return {
         ok: false,
         token,
-        error: `"${token}" is not a move. Use the letters U, D, L, R, F or B, optionally followed by ' (counter-clockwise) or 2 (half turn).`,
+        error: msg('practice.error.badToken', { token }),
       }
     }
   }
@@ -73,7 +74,7 @@ export function runSolve(input: PracticeInput, learnedStageIds: string[], curren
       return solveState(engine3x3.applyMoves(SOLVED_3x3, parsed.moves), learnedStageIds)
     }
     case 'twisted':
-      if (current === undefined) return { ok: false, error: 'twist the cube first' }
+      if (current === undefined) return { ok: false, error: msg('practice.error.twistFirst') }
       return solveState(current, learnedStageIds)
   }
 }
@@ -90,18 +91,17 @@ export function stageIdsForSteps(solution: Solution, learnedStageIds: readonly s
  * What the cube shows once each stage is done. Each solver requires the earlier stages
  * to be solved, so after stage X every earlier milestone also holds.
  */
-const ACHIEVEMENT: Record<string, string> = {
-  cross: 'make the white cross',
-  'first-layer': 'solve the whole first layer',
-  'second-layer': 'solve the first two layers',
-  'yellow-cross': 'solve the first two layers and make the yellow cross',
-  'orient-corners': 'solve the first two layers and turn the whole top yellow',
+const CELEBRATIONS: Record<string, Msg> = {
+  cross: msg('celebration.cross'),
+  'first-layer': msg('celebration.first-layer'),
+  'second-layer': msg('celebration.second-layer'),
+  'yellow-cross': msg('celebration.yellow-cross'),
+  'orient-corners': msg('celebration.orient-corners'),
 }
 
-/** "You can … — keep going!" for a partial solve; null when fully solved or nothing was solved. */
-export function celebration(solution: Solution, learnedStageIds: readonly string[]): string | null {
+/** The "You can … — keep going!" message for a partial solve; null when fully solved or nothing was solved. */
+export function celebration(solution: Solution, learnedStageIds: readonly string[]): Msg | null {
   if (solution.solved || solution.solvedStages === 0) return null
   const last = stageIdsForSteps(solution, learnedStageIds).at(-1)
-  const what = last && ACHIEVEMENT[last]
-  return what ? `You can ${what} — keep going!` : null
+  return (last && CELEBRATIONS[last]) || null
 }

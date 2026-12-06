@@ -17,6 +17,8 @@ export interface ProgressData {
 export interface ProgressActions {
   completeLesson(id: string): void
   toggleSound(): void
+  /** Forget every completed lesson; the sound setting is kept. */
+  resetProgress(): void
   reset(): void
 }
 
@@ -70,6 +72,7 @@ export function createProgressStore(storage: ProgressStorage = defaultStorage())
     completeLesson: (id) =>
       set((s) => (s.completedLessons.includes(id) ? s : { completedLessons: [...s.completedLessons, id] })),
     toggleSound: () => set((s) => ({ soundOn: !s.soundOn })),
+    resetProgress: () => set({ completedLessons: [] }),
     reset: () => set({ ...DEFAULTS }),
   }))
 

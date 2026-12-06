@@ -6,6 +6,7 @@ import { parseNotation } from '../../core/cube/moves'
 import { beginnerCurriculum } from '../../core/curriculum/beginner'
 import type { TwistController } from '../scene/twistController'
 import { createProgressStore } from '../state/progressStore'
+import { localeStore } from '../../i18n/locale'
 import { Practice } from './Practice'
 
 // jsdom has no WebGL: a stub scene that hands the controller to the test so it can drive moves.
@@ -23,6 +24,8 @@ const lessonsThrough = (lastStageId: string) =>
   stages.slice(0, stages.findIndex((s) => s.id === lastStageId) + 1).flatMap((s) => s.lessons.map((l) => l.id))
 const ALL_LESSONS = lessonsThrough('permute-corners')
 
+import { translate } from '../../i18n'
+const translateNote = () => translate('vi', 'solver.note.cross')
 const SCRAMBLE = "R U F' D2 L B' U2 R' F L2 D' B"
 const scrambled = engine3x3.applyMoves(SOLVED_3x3, parseNotation(SCRAMBLE))
 
@@ -51,7 +54,7 @@ function typeScramble(text: string) {
   chooseMode(/type moves/i)
   fireEvent.change(screen.getByRole('textbox', { name: /your scramble/i }), { target: { value: text } })
 }
-const walkthrough = () => screen.queryByRole('region', { name: /walkthrough/i })
+const walkthrough = () => screen.queryByRole('region', { name: /walkthrough|hướng dẫn giải/i })
 const groups = () => within(walkthrough()!).getAllByRole('listitem').filter((li) => li.matches('.ct-step'))
 /** Tick the scene until the playback is done (each tick lets one move land). */
 function runToEnd() {
@@ -167,6 +170,29 @@ describe('walkthrough', () => {
     runToEnd()
     expect(controller().cube).not.toBe(SOLVED_3x3)
     expect(screen.getByRole('button', { name: 'Play' })).toBeEnabled()
+  })
+
+  test('Next move plays exactly one move and Previous move undoes it', () => {
+    renderPractice()
+    typeScramble(SCRAMBLE)
+    fireEvent.click(solveButton())
+    expect(screen.getByRole('button', { name: 'Previous move' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Next move' }))
+    expect(controller().queue).toHaveLength(1)
+    runToEnd()
+    expect(controller().cube).not.toBe(scrambled)
+    fireEvent.click(screen.getByRole('button', { name: 'Previous move' }))
+    expect(controller().cube).toBe(scrambled)
+    expect(screen.getByRole('button', { name: 'Previous move' })).toBeDisabled()
+  })
+
+  test('offers slow speeds', () => {
+    renderPractice()
+    typeScramble(SCRAMBLE)
+    fireEvent.click(solveButton())
+    const select = screen.getByRole('combobox', { name: 'Speed' })
+    expect(select).toHaveValue('0.5')
+    expect(within(select).getByRole('option', { name: '0.25x' })).toBeInTheDocument()
   })
 
   test('learner twists are ignored while watching the walkthrough', () => {
@@ -299,5 +325,102 @@ describe('other input modes', () => {
     fireEvent.click(solveButton())
     expect(screen.getByRole('alert')).toHaveTextContent(/can't be solved by turning/i)
     expect(walkthrough()).toBeNull()
+  })
+})
+
+describe('Vietnamese', () => {
+  beforeEach(() => localeStore.getState().setLocale('vi'))
+
+  const viSolve = () => screen.getByRole('button', { name: 'Giải khối này' })
+  const viTyped = (text: string) => {
+    fireEvent.click(screen.getByRole('radio', { name: 'Nhập ký hiệu' }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Chuỗi xáo của bạn' }), { target: { value: text } })
+  }
+
+  test('chrome is translated: heading, modes, solve button', () => {
+    renderPractice()
+    expect(screen.getByRole('heading', { level: 1, name: 'Luyện tập' })).toBeInTheDocument()
+    for (const name of ['Xáo ngẫu nhiên', 'Nhập ký hiệu', 'Tự xoay']) expect(screen.getByRole('radio', { name })).toBeInTheDocument()
+    expect(viSolve()).toBeInTheDocument()
+    expect(screen.queryByText('Solve it')).toBeNull()
+  })
+
+  test('invariant 1: impossible state → friendly Vietnamese message, no steps', () => {
+    renderPractice()
+    const s = SOLVED_3x3.split('')
+    ;[s[9], s[19]] = [s[19], s[9]]
+    act(() => window.__cubeTutorPractice!.loadCube(s.join('')))
+    fireEvent.click(viSolve())
+    const alert = screen.getByRole('alert')
+    expect(within(alert).getByRole('heading', { name: 'Khối Rubik này không thể giải bằng cách xoay thông thường' })).toBeInTheDocument()
+    expect(alert).toHaveTextContent('Màu trên các viên góc (corner) không hợp lệ')
+    expect(alert).not.toHaveTextContent(/can't be solved/i)
+    expect(walkthrough()).toBeNull()
+    expect(document.querySelector('.ct-step')).toBeNull()
+  })
+
+  test('invariant 2: typing "R Q" → inline Vietnamese error naming Q, Solve disabled', () => {
+    renderPractice()
+    viTyped('R Q')
+    expect(screen.getByText(/"Q" không phải ký hiệu xoay hợp lệ/)).toBeInTheDocument()
+    expect(viSolve()).toBeDisabled()
+  })
+
+  test('invariant 2: empty input → Vietnamese hint, Solve disabled', () => {
+    renderPractice()
+    viTyped('  ')
+    expect(screen.getByText(/Hãy nhập chuỗi xáo trước/)).toBeInTheDocument()
+    expect(viSolve()).toBeDisabled()
+  })
+
+  test('valid typed input shows a Vietnamese move count', () => {
+    renderPractice()
+    viTyped("R U R'")
+    expect(screen.getByText('3 bước xoay. Bạn gõ chữ thường cũng được.')).toBeInTheDocument()
+  })
+
+  test('invariant 3: learned only the cross → one group, Vietnamese banner, no later stages', () => {
+    renderPractice(lessonsThrough('cross'))
+    viTyped(SCRAMBLE)
+    fireEvent.click(viSolve())
+    expect(groups()).toHaveLength(1)
+    expect(screen.getByRole('status')).toHaveTextContent('Bạn đã giải được chữ thập trắng rồi — tiếp tục phát huy nhé!')
+    expect(screen.getByRole('region', { name: 'Hướng dẫn giải' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Phát' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ôn lại chặng này' })).toHaveAttribute('href', '/learn/cross')
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  test('journey pointer is translated', () => {
+    renderPractice([])
+    viTyped('R U')
+    fireEvent.click(viSolve())
+    expect(screen.getByRole('link', { name: 'Bắt đầu lộ trình' })).toHaveAttribute('href', '/path')
+  })
+})
+
+describe('switching language while a solution is on screen', () => {
+  afterEach(() => act(() => localeStore.getState().setLocale('en')))
+
+  test('goal, note and celebration banner re-render in Vietnamese; the English is gone', () => {
+    renderPractice(lessonsThrough('cross'))
+    typeScramble(SCRAMBLE)
+    fireEvent.click(solveButton())
+    const goalEn = 'Make the white cross on the bottom'
+    const bannerEn = 'You can make the white cross — keep going!'
+    const noteEn = /Bring each white edge down/
+    expect(within(groups()[0]).getByRole('heading', { name: goalEn })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent(bannerEn)
+    expect(screen.getByText(noteEn)).toBeInTheDocument()
+
+    act(() => localeStore.getState().setLocale('vi'))
+
+    expect(within(groups()[0]).getByRole('heading', { level: 3 })).not.toHaveTextContent(goalEn)
+    expect(screen.getByRole('status')).toHaveTextContent('Bạn đã giải được chữ thập trắng rồi — tiếp tục phát huy nhé!')
+    expect(document.body).not.toHaveTextContent(goalEn)
+    expect(document.body).not.toHaveTextContent(bannerEn)
+    expect(screen.queryByText(noteEn)).toBeNull()
+    const note = document.querySelector('.ct-note')!
+    expect(note.textContent).toBe(translateNote())
   })
 })

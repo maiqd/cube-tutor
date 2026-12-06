@@ -5,6 +5,7 @@ import { isCrossSolved } from './cross'
 import { encode, homeAt, isHome, locate, moveTuple, simplifyMoves } from './pieces'
 import type { Home } from './pieces'
 import type { SolutionStep, StageSolver } from './types'
+import { msg } from '../messages'
 
 /**
  * White corners DFR, DLF, DLB, DBR, each paired with the right-hook for its
@@ -75,11 +76,8 @@ export const firstLayerSolver: StageSolver = {
     if (!isFirstLayerSolved(working)) return null
     return {
       moves: simplifyMoves(all),
-      goal: 'Finish the white layer by placing the four white corners',
-      note:
-        'Turn the top layer to line each white corner up above its slot (between its two matching centers), ' +
-        "then repeat the right-hook (R U R' U') until the corner drops in with white facing down." +
-        (all.length === 0 ? ' The first layer is already complete, so there is nothing to move.' : ''),
+      goal: msg('solver.goal.first-layer'),
+      note: msg(all.length === 0 ? 'solver.note.first-layer.done' : 'solver.note.first-layer'),
       algorithmRef: 'right-hook',
     }
   },

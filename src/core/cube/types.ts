@@ -1,3 +1,5 @@
+import type { Msg } from '../messages'
+
 /** The six faces of a 3x3 cube: Up, Down, Left, Right, Front, Back. */
 export type Face = 'U' | 'D' | 'L' | 'R' | 'F' | 'B'
 
@@ -16,7 +18,7 @@ export type Sticker = 'W' | 'Y' | 'G' | 'B' | 'O' | 'R'
 /** 54 facelets in order U R F D L B, 9 per face, row-major as seen from that face. */
 export type CubeState = string
 
-export type ValidationResult = { ok: true } | { ok: false; reason: string }
+export type ValidationResult = { ok: true } | { ok: false; reason: Msg }
 
 /** One implementation per cube type; registered in the core registry. */
 export interface CubeEngine {

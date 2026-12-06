@@ -1,3 +1,4 @@
+import { msg, type CoreMessageId } from '../messages'
 import type { CubeState, ValidationResult } from './types'
 
 // Facelet indices: U 0-8, R 9-17, F 18-26, D 27-35, L 36-44, B 45-53.
@@ -27,20 +28,20 @@ function parity(perm: number[]): number {
   return inversions % 2
 }
 
-const fail = (reason: string): ValidationResult => ({ ok: false, reason })
+const fail = (id: CoreMessageId): ValidationResult => ({ ok: false, reason: msg(id) })
 
 export function validate(state: CubeState): ValidationResult {
   if (typeof state !== 'string' || state.length !== 54) {
-    return fail('A cube needs exactly 54 stickers — some are missing or extra.')
+    return fail('validate.stickerCount')
   }
   for (const c of 'YORGWB') {
     if (state.split(c).length - 1 !== 9) {
-      return fail('Each color should appear on exactly 9 stickers — check for a mis-colored sticker.')
+      return fail('validate.colorCount')
     }
   }
   for (const i of CENTERS) {
     if (state[i] !== SOLVED[i]) {
-      return fail('The center stickers are in the wrong places — centers never move on a real cube.')
+      return fail('validate.centers')
     }
   }
 
@@ -50,7 +51,7 @@ export function validate(state: CubeState): ValidationResult {
   for (const c of CORNERS) {
     const piece = CORNER_HOME.indexOf(key(state, c))
     if (piece < 0 || seenC.has(piece)) {
-      return fail("Those corner colors don't form a real cube — check the stickers on each corner.")
+      return fail('validate.cornerColors')
     }
     seenC.add(piece)
     cornerPerm.push(piece)
@@ -63,7 +64,7 @@ export function validate(state: CubeState): ValidationResult {
   for (const e of EDGES) {
     const piece = EDGE_HOME.indexOf(key(state, e))
     if (piece < 0 || seenE.has(piece)) {
-      return fail("Those edge colors don't form a real cube — check the stickers on each edge.")
+      return fail('validate.edgeColors')
     }
     seenE.add(piece)
     edgePerm.push(piece)
@@ -72,13 +73,13 @@ export function validate(state: CubeState): ValidationResult {
   }
 
   if (cornerTwist.reduce((a, b) => a + b, 0) % 3 !== 0) {
-    return fail("One corner is twisted in place — this cube can't be solved by turning.")
+    return fail('validate.cornerTwist')
   }
   if (edgeFlip.reduce((a, b) => a + b, 0) % 2 !== 0) {
-    return fail("One edge is flipped in place — this cube can't be solved by turning.")
+    return fail('validate.edgeFlip')
   }
   if (parity(cornerPerm) !== parity(edgePerm)) {
-    return fail("Two pieces are swapped — this cube can't be solved by turning.")
+    return fail('validate.swap')
   }
   return { ok: true }
 }

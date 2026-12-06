@@ -23,6 +23,12 @@ describe('parseNotation', () => {
 
   test('an unknown face throws NotationError', () => {
     expect(() => parseNotation('X')).toThrow(NotationError)
+    expect.assertions(2)
+    try {
+      parseNotation('X')
+    } catch (e) {
+      expect(e).toMatchObject({ id: 'notation.invalid', params: { token: 'X' } })
+    }
   })
 
   test("a double modifier throws NotationError (\"R''\")", () => {
