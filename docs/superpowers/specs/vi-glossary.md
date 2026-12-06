@@ -34,18 +34,23 @@ Move letters are never translated. A face name is written with its letter wherev
 | corner | viên góc | "viên góc (corner)" on first use; "góc" alone when the context is clear. |
 | center | viên tâm | "viên tâm (center)" on first use; "tâm" alone afterwards. |
 | algorithm | thuật toán | "thuật toán (algorithm)" on first use. Algorithm names stay in English. |
+| move | nước xoay | "nước xoay" for one turn in a sequence ("20 nước xoay", "Các nước xoay của Sune"). Not "bước xoay": "bước" is kept for a step of a walkthrough. |
 | notation | ký hiệu | "ký hiệu (notation)" on first use. The letters themselves are never translated. |
 | clockwise | theo chiều kim đồng hồ | "xoay theo chiều kim đồng hồ (clockwise)" on first use; "xuôi chiều kim đồng hồ" is an accepted variant. |
 | counter-clockwise | ngược chiều kim đồng hồ | "xoay ngược chiều kim đồng hồ (counter-clockwise)" on first use. With the prime mark: "R' (đọc là \"R phẩy\")". |
 | half turn | xoay nửa vòng | "xoay nửa vòng (half turn)" on first use; "R2 = xoay mặt phải hai lần". |
 | scramble | xáo trộn / chuỗi xáo trộn | Verb: "xáo trộn khối (scramble)". Noun (the move list): "chuỗi xáo trộn (scramble)". |
-| solve | giải | "giải khối Rubik" (verb); "lời giải" (a solution). The "Solve it" button reads "Giải giúp mình". |
+| solve | giải | "giải khối Rubik" (verb); "lời giải" (a solution). The "Solve it" button reads "Giải khối này" (no pronoun: the app speaks as "mình", so "Giải giúp mình" would read as the learner speaking). |
 | white cross | chữ thập trắng | "chữ thập trắng (white cross)" on first use. |
 | first layer | tầng thứ nhất | "tầng thứ nhất (first layer)" on first use; "tầng một" in short labels. |
 | second layer | tầng thứ hai | "tầng thứ hai (second layer)" on first use; "tầng hai" in short labels. |
+| middle layer | tầng giữa | "tầng giữa (middle layer)" when describing where an edge goes; same layer as the second layer. |
+| first two layers | hai tầng đầu | "hai tầng đầu" (no English needed); never "tầng trắng" for the first layer. |
 | yellow cross | chữ thập vàng | "chữ thập vàng (yellow cross)" on first use. |
 | orient last corners | xoay đúng hướng các góc cuối | "xoay đúng hướng các góc cuối (orient last corners)": the corners are in place, now turn them so yellow faces up. |
 | permute last corners | đưa các góc cuối về đúng chỗ | "đưa các góc cuối về đúng chỗ (permute last corners)": move each corner to its home spot. |
+| (3-)cycle | đổi chỗ theo vòng | "đổi chỗ ba viên góc theo vòng" (plainer than "hoán vị vòng"). The algorithm name Corner cycle stays in English. |
+| stage titles | (short forms) | Stage titles appear in nav tiles and links, so they use short forms: "Chữ thập trắng", "Góc tầng một", "Cạnh tầng hai", "Chữ thập vàng", "Xoay góc cuối", "Đặt góc cuối". The longer forms above are for prose and stage goals. |
 | Sune | Sune | Left in English. "thuật toán Sune" is fine. |
 | mirror Sune | Sune đối xứng | "Sune đối xứng (mirror Sune)"; "Anti-Sune" may also be mentioned in parentheses if the lesson names it. |
 | hold the cube | cầm khối | "cầm khối sao cho mặt trắng ở dưới (hold the cube)"; the hold instruction is always explicit about white on the bottom. |
@@ -80,4 +85,6 @@ trắng (white), vàng (yellow), xanh lá (green), xanh dương (blue), cam (ora
 
 - "chặng" vs "giai đoạn" for *stage*: "chặng" is chosen as the plainer, more journey-like word; "giai đoạn" is more formal.
 - "viên cạnh / viên góc / viên tâm" vs "cạnh / góc / tâm" alone: the "viên" (piece) form is clearer for a first-timer, since "cạnh" and "góc" also mean geometric edge and angle.
-- Wording of the "Solve it" button ("Giải giúp mình") is a friendly placeholder until the Practice task settles it.
+- Wording of the "Solve it" button: "Giải khối này" replaced the placeholder "Giải giúp mình" to keep the app's "mình" voice consistent.
+- Algorithm names stay in English as the app names them (Right hook, Edge to the right, Edge to the left, Yellow cross, Sune, Mirror sune, Corner cycle), with a Vietnamese description beside them.
+- Night Session short move captions drop the face letter ("Mặt trên · cùng chiều kim"); the long caption keeps "mặt trên (U – Up)".

@@ -90,7 +90,7 @@ describe('Vietnamese', () => {
     expect(within(items()[0]).getByText('Xong')).toBeInTheDocument()
     expect(within(items()[1]).getByText('Đang học')).toBeInTheDocument()
     expect(within(items()[2]).getByText('Đã khóa')).toBeInTheDocument()
-    expect(within(items()[0]).getByText('Không có thuật toán nào cần nhớ')).toBeInTheDocument()
+    expect(within(items()[0]).getByText('Không cần nhớ thuật toán nào')).toBeInTheDocument()
     expect(within(items()[2]).getByText('1 thuật toán')).toBeInTheDocument()
     expect(within(items()[3]).getByText('2 thuật toán')).toBeInTheDocument()
   })

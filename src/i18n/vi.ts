@@ -48,7 +48,7 @@ export const vi: Record<MessageKey, string> = {
   'practice.typed.moves.many': '{n} nước xoay. Gõ chữ thường cũng được.',
   'practice.twisted.intro': "Bạn tự xoay khối nhé: kéo một mặt, hoặc gõ các chữ như R U F (thêm ' để xoay ngược chiều kim đồng hồ, thêm 2 để xoay nửa vòng).",
   'practice.twisted.reset': 'Đặt lại về khối đã giải',
-  'practice.solve': 'Giải giúp mình',
+  'practice.solve': 'Giải khối này',
   'practice.error.title': 'Khối này không thể giải bằng cách xoay các mặt',
   'practice.error.body': 'Khối Rubik thật chỉ có những vị trí tạo ra được bằng cách xoay. Bạn thử một chuỗi xáo trộn mới nhé.',
   'practice.journey.body': 'Phần Luyện tập giải bằng các chặng bạn đã học, mà bạn chưa hoàn thành chặng nào. Bạn học chữ thập trắng (white cross) trên lộ trình trước nhé, rồi quay lại đây mình cùng giải khối này.',
@@ -66,7 +66,7 @@ export const vi: Record<MessageKey, string> = {
   'practice.playback.restart': 'Làm lại từ đầu',
   'practice.playback.change': 'Đổi khối khác',
   'practice.status.solved': 'Xong rồi! Mọi nước xoay đều đến từ các chặng bạn đã học.',
-  'practice.status.partial': 'Các chặng bạn đã học đến đây là hết. Bạn làm tốt lắm!',
+  'practice.status.partial': 'Đến đây là hết các chặng bạn đã học rồi. Bạn làm tốt lắm!',
   'practice.status.playing': 'Đang phát…',
   'practice.status.paused': 'Đã tạm dừng. Bấm Phát để xem tiếp, hoặc Từng bước để sang mục tiêu kế tiếp.',
   'practice.status.ready': 'Bấm Phát để xem, hoặc xem từng mục tiêu một bằng Từng bước.',
@@ -78,7 +78,7 @@ export const vi: Record<MessageKey, string> = {
   'status.here': 'Bạn đang ở đây',
   'status.inProgress': 'Đang học',
   'status.locked': 'Đã khóa',
-  'home.eyebrow': 'Cách học cho người mới · 3x3',
+  'home.eyebrow': 'Phương pháp cho người mới · 3x3',
   'home.tagline': 'Học giải khối Rubik, từng bước nhỏ một.',
   'home.start': 'Học giải 3x3',
   'home.continue': 'Tiếp tục',
@@ -92,7 +92,7 @@ export const vi: Record<MessageKey, string> = {
   'home.progress': 'Đã xong {done}/{total} chặng',
   'home.stagesDone': 'Số chặng đã xong',
   'path.title': 'Lộ trình học của bạn',
-  'path.algorithms.none': 'Không có thuật toán nào cần nhớ',
+  'path.algorithms.none': 'Không cần nhớ thuật toán nào',
   'path.algorithms.one': '1 thuật toán',
   'path.algorithms.many': '{n} thuật toán',
   'library.title': 'Thư viện thuật toán',
@@ -100,13 +100,13 @@ export const vi: Record<MessageKey, string> = {
   'library.list': 'Thuật toán',
   'library.learned': 'Đã học',
   'library.unlockAt': 'Mở khóa ở chặng: {title}',
-  'library.moves': '{name} – các nước xoay',
+  'library.moves': 'Các nước xoay của {name}',
   'library.play': 'Phát',
   'library.playLabel': 'Phát {name}',
   'library.seeLesson': 'Xem trong bài học',
   'library.seeLessonLabel': 'Xem trong bài học: {name}',
   'solver.goal.cross': 'Làm chữ thập trắng (white cross) ở mặt dưới',
-  'solver.goal.first-layer': 'Hoàn thành tầng trắng bằng cách đưa bốn viên góc trắng vào đúng chỗ',
+  'solver.goal.first-layer': 'Hoàn thành tầng thứ nhất bằng cách đưa bốn viên góc trắng vào đúng chỗ',
   'solver.goal.second-layer': 'Hoàn thành tầng giữa bằng cách đưa bốn viên cạnh không có màu vàng vào đúng chỗ',
   'solver.goal.yellow-cross': 'Làm chữ thập vàng (yellow cross) ở mặt trên',
   'solver.goal.orient-corners': 'Xoay đúng hướng các góc cuối để cả mặt trên thành màu vàng',
@@ -144,24 +144,24 @@ export const vi: Record<MessageKey, string> = {
   'solver.note.orient-corners':
     'Đếm xem có bao nhiêu viên góc ở tầng trên đã có mặt vàng hướng lên. Nếu có đúng một viên, chỉ cần một thuật toán nữa là xong: ' +
     "cầm khối sao cho viên đó nằm ở góc trước bên trái rồi làm Sune (R U R' U R U2 R'), hoặc cho nó nằm ở góc trước bên phải rồi làm " +
-    "Sune đối xứng (L' U' L U' L' U2 L); một trong hai cách sẽ hoàn thành mặt trên. Nếu có không viên nào hoặc hai viên, hãy làm Sune hoặc " +
+    "Sune đối xứng (L' U' L U' L' U2 L); một trong hai cách sẽ hoàn thành mặt trên. Nếu không có viên nào hoặc có hai viên, hãy làm Sune hoặc " +
     'Sune đối xứng trước để chỉ còn đúng một viên, rồi làm tiếp.',
   'solver.note.orient-corners.done':
     'Đếm xem có bao nhiêu viên góc ở tầng trên đã có mặt vàng hướng lên. Nếu có đúng một viên, chỉ cần một thuật toán nữa là xong: ' +
     "cầm khối sao cho viên đó nằm ở góc trước bên trái rồi làm Sune (R U R' U R U2 R'), hoặc cho nó nằm ở góc trước bên phải rồi làm " +
-    "Sune đối xứng (L' U' L U' L' U2 L); một trong hai cách sẽ hoàn thành mặt trên. Nếu có không viên nào hoặc hai viên, hãy làm Sune hoặc " +
+    "Sune đối xứng (L' U' L U' L' U2 L); một trong hai cách sẽ hoàn thành mặt trên. Nếu không có viên nào hoặc có hai viên, hãy làm Sune hoặc " +
     'Sune đối xứng trước để chỉ còn đúng một viên, rồi làm tiếp. Mặt trên đã vàng hết rồi, nên không cần xoay gì cả.',
   'solver.note.permute-corners':
     'Mặt trên đã vàng hết; giờ mỗi viên ở tầng trên cần về đúng chỗ giữa hai màu bên cạnh của nó. ' +
-    "Hoán đổi vòng ba viên góc bằng corner-cycle. Ở đây ta làm R' F R' B2 R F' R' B2 R2, vì " +
+    "Đổi chỗ ba viên góc theo vòng bằng corner-cycle. Ở đây ta làm R' F R' B2 R F' R' B2 R2, vì " +
     "cách U R U' L' U R' U' L cũng làm xoay các viên góc nó di chuyển và sẽ phá mất mặt trên màu vàng. " +
-    "Hoán đổi vòng các viên cạnh trước, phải và trái bằng Sune, U, Sune đối xứng, rồi U'. " +
+    "Đổi chỗ các viên cạnh trước, phải và trái theo vòng bằng Sune, U, Sune đối xứng, rồi U'. " +
     'Lặp lại nếu cần, sau đó xoay tầng trên để mọi thứ thẳng hàng.',
   'solver.note.permute-corners.done':
     'Mặt trên đã vàng hết; giờ mỗi viên ở tầng trên cần về đúng chỗ giữa hai màu bên cạnh của nó. ' +
-    "Hoán đổi vòng ba viên góc bằng corner-cycle. Ở đây ta làm R' F R' B2 R F' R' B2 R2, vì " +
+    "Đổi chỗ ba viên góc theo vòng bằng corner-cycle. Ở đây ta làm R' F R' B2 R F' R' B2 R2, vì " +
     "cách U R U' L' U R' U' L cũng làm xoay các viên góc nó di chuyển và sẽ phá mất mặt trên màu vàng. " +
-    "Hoán đổi vòng các viên cạnh trước, phải và trái bằng Sune, U, Sune đối xứng, rồi U'. " +
+    "Đổi chỗ các viên cạnh trước, phải và trái theo vòng bằng Sune, U, Sune đối xứng, rồi U'. " +
     'Lặp lại nếu cần, sau đó xoay tầng trên để mọi thứ thẳng hàng. Khối đã được giải rồi, nên không cần xoay gì cả.',
   'celebration.cross': 'Bạn đã có thể làm chữ thập trắng — cố lên nào!',
   'celebration.first-layer': 'Bạn đã có thể giải xong cả tầng thứ nhất — cố lên nào!',
@@ -177,7 +177,7 @@ export const vi: Record<MessageKey, string> = {
   'lesson.trail.locked': 'Chặng {n}, đã khóa',
   'lesson.eyebrow': 'Chặng {stage} · Bài {n}/{count}',
   'lesson.goal': 'Mục tiêu',
-  'lesson.lockedNotice': 'Chặng này xây trên chặng trước. Bạn cứ xem thử, nhưng mình khuyên bạn nên xong chặng trước đã.',
+  'lesson.lockedNotice': 'Chặng này xây trên chặng trước. Bạn cứ xem thử, nhưng mình khuyên bạn nên hoàn thành chặng trước đã.',
   'lesson.empty': 'Chặng này chưa có bài học nào.',
   'lesson.nav.label': 'Các bài học',
   'lesson.prev': 'Bài trước',
@@ -188,8 +188,8 @@ export const vi: Record<MessageKey, string> = {
   'lesson.gotItNext': 'Đã hiểu, bài tiếp theo',
   'lesson.gotItNextTitled': 'Đã hiểu, bài tiếp theo: {title}',
   'lesson.moveOf': 'Bước {n}/{total}',
-  'lesson.moveCount': '{n} bước xoay',
-  'lesson.movesLabel': 'Các bước xoay của {name}',
+  'lesson.moveCount': '{n} nước xoay',
+  'lesson.movesLabel': 'Các nước xoay của {name}',
   'lesson.play': 'Xem mẫu',
   'lesson.tryIt': 'Tự thử',
   'tryit.title': 'Đến lượt bạn',
@@ -198,7 +198,7 @@ export const vi: Record<MessageKey, string> = {
   'tryit.reset': 'Đặt lại khối',
   'tryit.checking': 'Đang kiểm tra khối của bạn...',
   'tryit.success': 'Bạn làm được rồi! Đúng là những gì {name} làm. Bài học hoàn thành.',
-  'tryit.retry': 'Chưa đúng lắm. Bạn so khối của mình với các bước xoay ở trên, bấm Đặt lại khối rồi thử lại nhé. Lần thử nào cũng giúp bạn học thêm.',
+  'tryit.retry': 'Chưa đúng lắm. Bạn so khối của mình với các nước xoay ở trên, bấm Đặt lại khối rồi thử lại nhé. Lần thử nào cũng giúp bạn học thêm.',
   'tryit.noMoves': 'Khối của bạn vẫn đang ở trạng thái đã giải. Hãy xoay trước, rồi mới kiểm tra nhé.',
   'face.U': 'mặt trên (U – Up)',
   'face.D': 'mặt dưới (D – Down)',
@@ -209,6 +209,15 @@ export const vi: Record<MessageKey, string> = {
   'dir.cw': 'theo chiều kim đồng hồ',
   'dir.ccw': 'ngược chiều kim đồng hồ',
   'dir.half': 'nửa vòng',
+  'face.short.U': 'Mặt trên',
+  'face.short.D': 'Mặt dưới',
+  'face.short.L': 'Mặt trái',
+  'face.short.R': 'Mặt phải',
+  'face.short.F': 'Mặt trước',
+  'face.short.B': 'Mặt sau',
+  'dir.short.cw': 'cùng chiều kim',
+  'dir.short.ccw': 'ngược chiều kim',
+  'dir.short.half': 'nửa vòng',
   'caption.long': 'Xoay {face} {dir}',
   'caption.short': '{face} · {dir}',
   'hint.label': 'Gợi ý',

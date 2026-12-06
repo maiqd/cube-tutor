@@ -154,7 +154,7 @@ describe('Vietnamese', () => {
     expect(within(first).getByText('Đã học')).toBeInTheDocument()
     expect(within(first).getByRole('button', { name: /^Phát / })).toBeInTheDocument()
     expect(within(first).getByRole('link', { name: /^Xem trong bài học: / })).toHaveTextContent('Xem trong bài học')
-    expect(within(first).getByRole('list', { name: /– các nước xoay$/ })).toBeInTheDocument()
+    expect(within(first).getByRole('list', { name: /^Các nước xoay của / })).toBeInTheDocument()
     const locked = vcards[1]
     expect(within(locked).getByText('Đã khóa')).toBeInTheDocument()
     expect(within(locked).getByText(/^Mở khóa ở chặng: /)).toBeInTheDocument()

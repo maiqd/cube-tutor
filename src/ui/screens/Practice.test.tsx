@@ -308,7 +308,7 @@ describe('other input modes', () => {
 describe('Vietnamese', () => {
   beforeEach(() => localeStore.getState().setLocale('vi'))
 
-  const viSolve = () => screen.getByRole('button', { name: 'Giải giúp mình' })
+  const viSolve = () => screen.getByRole('button', { name: 'Giải khối này' })
   const viTyped = (text: string) => {
     fireEvent.click(screen.getByRole('radio', { name: 'Nhập nước xoay' }))
     fireEvent.change(screen.getByRole('textbox', { name: 'Chuỗi xáo trộn của bạn' }), { target: { value: text } })
