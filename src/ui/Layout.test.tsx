@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { Layout } from './Layout'
 import { progressStore } from './state/progressStore'
 import { themeStore } from './state/themeStore'
+import { localeStore } from '../i18n/locale'
 
 function renderLayout() {
   return render(
@@ -17,6 +18,7 @@ function renderLayout() {
 }
 
 afterEach(() => {
+  localeStore.getState().setLocale('en')
   themeStore.getState().setTheme('toybox')
   progressStore.getState().reset()
 })
@@ -36,4 +38,19 @@ test('sound toggle is a labelled pressed-state button wired to the store', () =>
   fireEvent.click(btn)
   expect(progressStore.getState().soundOn).toBe(true)
   expect(btn).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('in Vietnamese the nav, skip link and tool buttons are translated', () => {
+  localeStore.getState().setLocale('vi')
+  renderLayout()
+  expect(screen.getByRole('link', { name: 'Bỏ qua đến nội dung' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Trang chủ' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Lộ trình' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Luyện tập' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Thư viện' })).toBeInTheDocument()
+  expect(screen.getByRole('navigation', { name: 'Chính' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /Toy Box/ })).toHaveAccessibleName(/Đổi giao diện/)
+  expect(screen.getByRole('button', { name: 'Âm thanh' })).toHaveAttribute('aria-pressed', 'false')
+  fireEvent.click(screen.getByRole('button', { name: /Toy Box/ }))
+  expect(screen.getByRole('button', { name: /Night Session/ })).toBeInTheDocument()
 })

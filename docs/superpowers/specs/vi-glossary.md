@@ -53,6 +53,11 @@ Move letters are never translated. A face name is written with its letter wherev
 | lesson | bài học | "bài học"; "bài" alone in short labels ("Bài 3"). |
 | practice | luyện tập | Nav label "Luyện tập"; the screen title may add "(Practice)" next to it. |
 | library | thư viện | Nav label "Thư viện"; "thư viện thuật toán" (algorithm library) in headings. |
+| home | trang chủ | Nav label "Trang chủ". |
+| path | lộ trình | Nav label "Lộ trình" (the learning path). |
+| hint | gợi ý | "Gợi ý" for hint buttons and labels. |
+| sound | âm thanh | Nav toggle "Âm thanh", state "bật" / "tắt". |
+| theme | giao diện | "Giao diện: Toy Box". The theme names Toy Box and Night Session are never translated. |
 
 ## Face names
 
