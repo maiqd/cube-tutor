@@ -42,7 +42,7 @@ test('keyboard tab order walks home → path → lesson', async ({ page }) => {
     if (/learn the 3x3|continue/i.test(order.at(-1)!)) break
   }
   // Skip link, then the main nav, then the theme, sound and language toggles, then the page's own call to action.
-  expect(order.slice(0, 7)).toEqual(['Skip to content', 'Home', 'Path', 'Practice', 'Library', expect.stringMatching(/^Theme: /), 'Sound off'])
+  expect(order.slice(0, 8)).toEqual(['Skip to content', 'Home', 'Path', 'Practice', 'Library', expect.stringMatching(/^Theme: /), 'Sound off', expect.stringMatching(/^Tiếng Việt/)])
   expect(order.at(-1)).toMatch(/learn the 3x3/i)
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { level: 1, name: 'Your learning path' })).toBeVisible()

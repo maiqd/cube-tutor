@@ -1,4 +1,5 @@
 import { createHashRouter, RouterProvider, type RouteObject } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
 import { useStore } from 'zustand'
 import { localeStore } from './i18n/locale'
 import { LanguageChooser } from './ui/LanguageChooser'
@@ -29,6 +30,14 @@ const router = createHashRouter(routes)
 
 function App() {
   const locale = useStore(localeStore, (s) => s.locale)
+  // True only when this load began with the chooser: its button unmounts on choosing, so hand focus
+  // to the new screen's <main> once (never on a stored-locale load, never on a header-switch change).
+  const choosing = useRef(locale === null)
+  useEffect(() => {
+    if (locale === null || !choosing.current) return
+    choosing.current = false
+    document.getElementById('main')?.focus({ preventScroll: true })
+  }, [locale])
   // First visit: ask before showing anything. The hash stays in the URL, so choosing lands on the deep link.
   if (locale === null) return <LanguageChooser />
   return <RouterProvider router={router} />

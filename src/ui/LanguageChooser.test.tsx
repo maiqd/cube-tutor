@@ -63,3 +63,19 @@ test('header switch shows the other language and flips the locale', () => {
   fireEvent.click(back)
   expect(localeStore.getState().locale).toBe('en')
 })
+
+test('after choosing, focus lands on main; a header switch afterwards does not move it', () => {
+  localeStore.setState({ locale: null })
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'English' }))
+  const main = document.getElementById('main')
+  expect(main).toHaveFocus()
+  ;(screen.getByRole('link', { name: 'Path' }) as HTMLElement).focus()
+  fireEvent.click(screen.getByRole('button', { name: /Switch language to/ }))
+  expect(main).not.toHaveFocus()
+})
+
+test('with a stored locale on load, focus is not moved to main', () => {
+  render(<App />)
+  expect(document.getElementById('main')).not.toHaveFocus()
+})

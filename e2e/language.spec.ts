@@ -62,3 +62,12 @@ test('375px wide in Vietnamese: no horizontal scroll, switch reachable', async (
   await sw.click()
   await expect(page.getByRole('link', { name: 'Home' })).toBeVisible()
 })
+
+test('choosing a language moves focus to main; a stored locale load does not', async ({ page }) => {
+  await page.goto('')
+  await page.getByRole('button', { name: 'English' }).click()
+  await expect(page.locator('#main')).toBeFocused()
+  await page.reload()
+  await expect(page.getByRole('link', { name: 'Home' })).toBeVisible()
+  await expect(page.locator('#main')).not.toBeFocused()
+})
