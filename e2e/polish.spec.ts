@@ -36,13 +36,13 @@ test('keyboard tab order walks home → path → lesson', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Cube Tutor' })).toBeVisible()
   const focused = () => page.evaluate(() => document.activeElement?.textContent?.trim() ?? '')
   const order: string[] = []
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 10; i++) {
     await page.keyboard.press('Tab')
     order.push(await focused())
     if (/learn the 3x3|continue/i.test(order.at(-1)!)) break
   }
-  // Skip link, then the main nav, then the theme, sound and language toggles, then the page's own call to action.
-  expect(order.slice(0, 8)).toEqual(['Skip to content', 'Home', 'Path', 'Practice', 'Library', expect.stringMatching(/^Theme: /), 'Sound off', expect.stringMatching(/^Tiếng Việt/)])
+  // Skip link, then the brand (home) link, then the main nav, then the theme, sound and language toggles, then the page's own call to action.
+  expect(order.slice(0, 9)).toEqual(['Skip to content', 'Cube Tutor', 'Home', 'Path', 'Practice', 'Library', expect.stringMatching(/^Theme: /), 'Sound off', expect.stringMatching(/^Tiếng Việt/)])
   expect(order.at(-1)).toMatch(/learn the 3x3/i)
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { level: 1, name: 'Your learning path' })).toBeVisible()
