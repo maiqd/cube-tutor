@@ -8,7 +8,6 @@ import { beginnerCurriculum } from '../../core/curriculum/beginner'
 import type { Algorithm, Lesson as LessonData, Stage } from '../../core/curriculum/types'
 import { checkTryIt } from '../lesson/tryIt'
 import { CubeScene } from '../scene/CubeScene'
-import { prefersReducedMotion } from '../scene/reducedMotion'
 import { createTwistController, type TwistController } from '../scene/twistController'
 import { progressStore, selectStageStatus } from '../state/progressStore'
 
@@ -117,9 +116,7 @@ function LessonDemo({ stage, lesson, store }: { stage: Stage; lesson: LessonData
   const algorithms = lesson.algorithmRefs.map((id) => findAlgorithm(stage, id)).filter((a): a is Algorithm => !!a)
   const challenge = lesson.challengeAlgorithmId ? findAlgorithm(stage, lesson.challengeAlgorithmId) : undefined
 
-  // prefers-reduced-motion is read once, when the lesson mounts; playback then applies instantly.
-  const [reducedMotion] = useState(prefersReducedMotion)
-  const [controller, setController] = useState<TwistController>(() => createTwistController({ reducedMotion }))
+  const [controller, setController] = useState<TwistController>(() => createTwistController())
   const [mode, setMode] = useState<'watch' | 'try'>('watch')
   const [playingId, setPlayingId] = useState<string | null>(null)
   const [verdict, setVerdict] = useState<Verdict>(null)
@@ -149,7 +146,7 @@ function LessonDemo({ stage, lesson, store }: { stage: Stage; lesson: LessonData
 
   if (algorithms.length === 0) return null
 
-  const fresh = () => createTwistController({ reducedMotion })
+  const fresh = () => createTwistController()
 
   const play = (alg: Algorithm) => {
     const c = fresh()

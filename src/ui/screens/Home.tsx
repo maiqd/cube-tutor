@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useStore } from 'zustand'
 import { cubeTypes } from '../../core/registry'
 import { CubeScene } from '../scene/CubeScene'
-import { prefersReducedMotion } from '../scene/reducedMotion'
+import { useReducedMotion } from '../scene/reducedMotion'
 import { createTwistController } from '../scene/twistController'
 import { progressStore } from '../state/progressStore'
 
@@ -12,9 +12,8 @@ const COMING_SOON = ['2x2', '4x4', 'Pyraminx']
 const hasProgress = (s: { completedLessons: string[] }) => s.completedLessons.length > 0
 
 export function Home({ store = progressStore }: { store?: typeof progressStore }) {
-  // prefers-reduced-motion is read once, when the controller/scene is created.
-  const [reducedMotion] = useState(prefersReducedMotion)
-  const [controller] = useState(() => createTwistController({ reducedMotion }))
+  const reducedMotion = useReducedMotion()
+  const [controller] = useState(() => createTwistController())
   const started = useStore(store, hasProgress)
   const [cubeType, setCubeType] = useState('3x3')
 

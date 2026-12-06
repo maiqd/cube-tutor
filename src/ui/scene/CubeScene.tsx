@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
+import { useStore } from 'zustand'
 import type { CubeState, Move } from '../../core/cube/types'
 import { CubeMesh } from './CubeMesh'
 import { MoveKeyBuffer } from './inputMap'
-import { prefersReducedMotion } from './reducedMotion'
+import { useReducedMotion } from './reducedMotion'
 import type { TwistController } from './twistController'
+import { twistSound } from '../sound'
+import { themeStore } from '../state/themeStore'
+import { themes } from '../theme'
 
 declare global {
   interface Window {
@@ -75,6 +79,16 @@ export function CubeScene({ controller, autoRotate = false }: Props) {
     }
   }, [controller])
 
+  // One soft click per completed twist (gated by the Sound toggle inside twistSound).
+  useEffect(() => {
+    let last = controller.cube
+    return controller.subscribe(() => {
+      if (controller.cube === last) return
+      last = controller.cube
+      twistSound.play()
+    })
+  }, [controller])
+
   useEffect(() => {
     const hook = {
       get cube() {
@@ -88,12 +102,15 @@ export function CubeScene({ controller, autoRotate = false }: Props) {
     }
   }, [controller])
 
-  // Read once at mount; live changes to the OS setting are not tracked (documented in Task 11 report).
-  const spin = autoRotate && !prefersReducedMotion()
+  const themeName = useStore(themeStore, (s) => s.theme)
+  const bg = themes[themeName].bg
+  const reduced = useReducedMotion()
+  const spin = autoRotate && !reduced
 
   return (
-    <div className="cube-scene" data-scene-ready={ready || undefined} data-auto-rotate={spin || undefined} style={{ width: '100%', height: '100%', minHeight: 320, touchAction: 'none' }}>
+    <div className="cube-scene" data-scene-ready={ready || undefined} data-auto-rotate={spin || undefined} data-scene-bg={bg} style={{ width: '100%', height: '100%', minHeight: 320, touchAction: 'none' }}>
       <Canvas camera={{ position: [4.2, 3.6, 5.4], fov: 40 }} dpr={[1, 2]}>
+        <color attach="background" args={[bg]} />
         <ambientLight intensity={1.4} />
         <directionalLight position={[5, 8, 6]} intensity={1.6} />
         <directionalLight position={[-6, -4, -5]} intensity={0.6} />

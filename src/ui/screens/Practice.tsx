@@ -18,7 +18,7 @@ import {
   type SolveResult,
 } from '../practice/solveFlow'
 import { CubeScene } from '../scene/CubeScene'
-import { prefersReducedMotion } from '../scene/reducedMotion'
+import { useReducedMotion } from '../scene/reducedMotion'
 import { createTwistController, type TwistController } from '../scene/twistController'
 import { progressStore, selectLearnedStageIds } from '../state/progressStore'
 
@@ -84,14 +84,13 @@ export function Practice({ store = progressStore }: { store?: Store }) {
     [completedLessons],
   )
 
-  // prefers-reduced-motion is read once, at mount; playback then applies instantly.
-  const [reducedMotion] = useState(prefersReducedMotion)
+  const reducedMotion = useReducedMotion()
   const [mode, setMode] = useState<Mode>('scramble')
   const [text, setText] = useState('')
   /** Scramble mode: the scramble on screen, if one has been made. */
   const [scramble, setScramble] = useState<CubeState | null>(null)
   /** Twist-it mode: the learner's own cube (kept across mode switches). */
-  const [twistCube, setTwistCube] = useState<TwistController>(() => createTwistController({ reducedMotion }))
+  const [twistCube, setTwistCube] = useState<TwistController>(() => createTwistController())
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const typedId = useId()
 
@@ -103,15 +102,15 @@ export function Practice({ store = progressStore }: { store?: Store }) {
     let initial: CubeState = SOLVED_3x3
     if (mode === 'scramble' && scramble) initial = scramble
     if (mode === 'typed' && parsed.ok) initial = engine3x3.applyMoves(SOLVED_3x3, parsed.moves)
-    return readOnly(createTwistController({ reducedMotion, initial }))
-  }, [mode, twistCube, scramble, parsed, reducedMotion])
+    return readOnly(createTwistController({ initial }))
+  }, [mode, twistCube, scramble, parsed])
 
   useEffect(() => {
     if (!import.meta.env.DEV) return
     const hook = {
       loadCube(state: CubeState) {
         setMode('twisted')
-        setTwistCube(createTwistController({ reducedMotion, initial: state }))
+        setTwistCube(createTwistController({ initial: state }))
         setOutcome(null)
       },
     }
@@ -119,7 +118,7 @@ export function Practice({ store = progressStore }: { store?: Store }) {
     return () => {
       if (window.__cubeTutorPractice === hook) delete window.__cubeTutorPractice
     }
-  }, [reducedMotion])
+  }, [])
 
   const startWalkthrough = (state: CubeState, solution: Solution, stageIds: string[]): Outcome => ({
     kind: 'walkthrough',
@@ -127,7 +126,7 @@ export function Practice({ store = progressStore }: { store?: Store }) {
     solution,
     stageIds,
     playback: createPlayback(
-      createTwistController({ reducedMotion, initial: state }),
+      createTwistController({ initial: state }),
       solution.steps.map((s) => s.moves),
       { instant: reducedMotion },
     ),
@@ -232,7 +231,7 @@ export function Practice({ store = progressStore }: { store?: Store }) {
                 type="button"
                 className="ct-btn ct-btn-secondary"
                 onClick={() => {
-                  setTwistCube(createTwistController({ reducedMotion }))
+                  setTwistCube(createTwistController())
                   setOutcome(null)
                 }}
               >

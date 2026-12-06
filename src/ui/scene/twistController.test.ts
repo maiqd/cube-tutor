@@ -173,3 +173,38 @@ describe('createTwistController', () => {
     expect(c.cube).toBe(after(R))
   })
 })
+
+describe('global reduced motion (follows the OS setting when no option is given)', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  const stub = (matches: boolean) => vi.stubGlobal('matchMedia', (q: string) => ({ matches, media: q }))
+
+  it('emulating reduced motion applies a queued twist instantly', () => {
+    stub(true)
+    const c = createTwistController()
+    c.enqueue([R])
+    expect(c.phase).toBe('idle')
+    c.tick(0)
+    expect(c.queue).toHaveLength(0)
+    expect(c.cube).not.toBe(createTwistController().cube)
+  })
+
+  it('without reduced motion the same twist animates', () => {
+    stub(false)
+    const c = createTwistController()
+    c.enqueue([R])
+    expect(c.phase).toBe('animating')
+    c.tick(0)
+    expect(c.queue).toHaveLength(1)
+  })
+
+  it('turning reduced motion on mid-twist finishes the queue on the next tick', () => {
+    stub(false)
+    const c = createTwistController()
+    c.enqueue([R, R])
+    c.tick(50)
+    stub(true)
+    c.tick(0)
+    expect(c.queue).toHaveLength(0)
+    expect(c.phase).toBe('idle')
+  })
+})

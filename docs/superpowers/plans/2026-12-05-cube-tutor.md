@@ -623,19 +623,19 @@ stage ids deep-equal ['notation','cross','first-layer','second-layer','yellow-cr
 
 - [ ] **Step 1: Mockups for the owner** — produce 2–3 visual directions as standalone HTML mockups (home + lesson screens) in `docs/mockups/`, then **pause and present them to the owner**; implement the direction they pick. (Spec: "the owner will react to mockups before implementation locks in.")
 
-- [ ] **Step 2: Apply the chosen direction** through `theme.ts` + framer-motion transitions; screens keep their logic untouched.
+- [x] **Step 2: Apply the chosen direction** through `theme.ts` + framer-motion transitions; screens keep their logic untouched.
 
-- [ ] **Step 3: Responsive + a11y tests** — add Playwright checks: home renders at 375×667 with no horizontal overflow; keyboard tab order walks home → path → lesson; focus-visible styles present.
+- [x] **Step 3: Responsive + a11y tests** — add Playwright checks: home renders at 375×667 with no horizontal overflow; keyboard tab order walks home → path → lesson; focus-visible styles present.
 
-- [ ] **Step 4: Journey smoke test** — `e2e/journey.spec.ts`, the spec's end-to-end chain in one spec: home → open the learning path → open the first algorithm-teaching lesson → **Play** the algorithm → perform it via keyboard so Try-it passes and the lesson completes → go to `/practice` → **Solve it** → a walkthrough renders and the cube ends solved. This is the one test that would catch a screen that renders but is unusable; the per-screen specs above cannot.
+- [x] **Step 4: Journey smoke test** — `e2e/journey.spec.ts`, the spec's end-to-end chain in one spec: home → open the learning path → open the first algorithm-teaching lesson → **Play** the algorithm → perform it via keyboard so Try-it passes and the lesson completes → go to `/practice` → **Solve it** → a walkthrough renders and the cube ends solved. This is the one test that would catch a screen that renders but is unusable; the per-screen specs above cannot.
 
-- [ ] **Step 5: Reduced motion** — wire a global `prefers-reduced-motion` listener into the controller (`reducedMotion: true`) and framer-motion; test: emulating reduced motion → a queued twist applies instantly.
+- [x] **Step 5: Reduced motion** — wire a global `prefers-reduced-motion` listener into the controller (`reducedMotion: true`) and framer-motion; test: emulating reduced motion → a queued twist applies instantly.
 
-- [ ] **Step 6: Sound** — `src/ui/sound.ts`: short synthesized click on each twist, gated by `soundOn`; toggle in the UI.
+- [x] **Step 6: Sound** — `src/ui/sound.ts`: short synthesized click on each twist, gated by `soundOn`; toggle in the UI.
 
-- [ ] **Step 7: Run the full suite** — `npm test && npm run test:e2e && npm run build` — Expected: all PASS.
+- [x] **Step 7: Run the full suite** — `npm test && npm run test:e2e && npm run build` — Expected: all PASS.
 
-- [ ] **Step 8: Commit** — `git add -A && git commit -m "feat: visual polish, motion, a11y, and sound"`
+- [x] **Step 8: Commit** — `git add -A && git commit -m "feat: visual polish, motion, a11y, and sound"`
 
 ---
 

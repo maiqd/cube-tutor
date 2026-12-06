@@ -1,0 +1,54 @@
+import { test, expect } from '@playwright/test'
+
+
+const PROGRESS_KEY = 'cube-tutor/progress/v1'
+const SOLVED = 'YYYYYYYYYOOOOOOOOOGGGGGGGGGWWWWWWWWWRRRRRRRRRBBBBBBBBB'
+// Every lesson except the first algorithm-teaching one (the right hook, in stage "first-layer").
+// Stages before it are done, so its stage is the first open one that has Play / Try-it.
+const ALL_BUT_HOOK = [
+  'notation-hold', 'notation-moves', 'cross-build',
+  'second-layer-right', 'second-layer-left', 'yellow-cross-cases',
+  'orient-corners-sune', 'orient-corners-mirror', 'permute-corners-cycle', 'permute-corners-edges',
+]
+
+test('journey: home → path → lesson → Play → Try-it by keyboard → Practice → Solve it ends solved', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.addInitScript(
+    ([key, value]) => localStorage.setItem(key, value),
+    [PROGRESS_KEY, JSON.stringify({ completedLessons: ALL_BUT_HOOK, soundOn: false })] as const,
+  )
+
+  // Home → learning path
+  await page.goto('./')
+  await expect(page.getByRole('heading', { level: 1, name: 'Cube Tutor' })).toBeVisible()
+  await page.getByRole('link', { name: /continue/i }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Your learning path' })).toBeVisible()
+
+  // Path → the first lesson that teaches an algorithm
+  await page.getByRole('link', { name: /First-layer corners/ }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'First-layer corners' })).toBeVisible()
+  await expect(page.locator('.cube-scene[data-scene-ready]')).toBeAttached()
+
+  // Play the algorithm: the scene leaves the solved state
+  await page.getByRole('button', { name: 'Play' }).click()
+  await expect.poll(() => page.evaluate(() => window.__cubeTutor!.cube)).not.toBe(SOLVED)
+
+  // Try it yourself, performing R U R' U' on the keyboard
+  await page.getByRole('button', { name: 'Try it yourself' }).click()
+  await expect(page.locator('.cube-scene[data-scene-ready]')).toBeAttached()
+  for (const key of ['r', 'u', 'r', "'", 'u', "'"]) await page.keyboard.press(key)
+  await expect(page.getByRole('status').filter({ hasText: /you did it/i })).toBeVisible()
+  await expect(page.getByText('completed')).toBeVisible()
+
+  // Practice → Solve it → walkthrough that ends with the cube solved
+  await page.getByRole('link', { name: 'Practice' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Practice' })).toBeVisible()
+  await expect(page.locator('.cube-scene[data-scene-ready]')).toBeAttached()
+  await page.getByRole('radio', { name: /^scramble/i }).check()
+  await page.getByRole('button', { name: 'Solve it' }).click()
+  const walkthrough = page.getByRole('region', { name: /walkthrough/i })
+  await expect(walkthrough.locator('.ct-step').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Play' }).click()
+  await expect.poll(() => page.evaluate(() => window.__cubeTutor!.cube)).toBe(SOLVED)
+  await expect(page.locator('.ct-playback-status')).toContainText(/solved/i)
+})

@@ -5,6 +5,22 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Cube Tutor</title>
+    <script>
+      // Set the theme before first paint (no flash). Mirrors themeStore: a saved choice wins,
+      // otherwise follow the OS colour scheme.
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('cube-tutor/theme/v1'); } catch (e) {}
+        if (t !== 'toybox' && t !== 'night') {
+          t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'toybox';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+      })();
+    </script>
+    <style>
+      html { background: #fff4de; }
+      html[data-theme='night'] { background: #0f1014; color-scheme: dark; }
+    </style>
   </head>
   <body>
     <div id="root"></div>

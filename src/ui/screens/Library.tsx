@@ -5,7 +5,6 @@ import { formatMoves } from '../../core/cube/moves'
 import { beginnerCurriculum } from '../../core/curriculum/beginner'
 import type { Algorithm, Stage } from '../../core/curriculum/types'
 import { CubeScene } from '../scene/CubeScene'
-import { prefersReducedMotion } from '../scene/reducedMotion'
 import { createTwistController, type TwistController } from '../scene/twistController'
 import { progressStore, selectStageStatuses } from '../state/progressStore'
 
@@ -28,9 +27,7 @@ export function Library({ store = progressStore }: { store?: Store }) {
     [completedLessons],
   )
 
-  // prefers-reduced-motion is read once on mount; playback then applies instantly.
-  const [reducedMotion] = useState(prefersReducedMotion)
-  const [controller, setController] = useState<TwistController>(() => createTwistController({ reducedMotion }))
+  const [controller, setController] = useState<TwistController>(() => createTwistController())
   const [playingId, setPlayingId] = useState<string | null>(null)
 
   const queue = useSyncExternalStore(controller.subscribe, () => controller.queue)
@@ -43,7 +40,7 @@ export function Library({ store = progressStore }: { store?: Store }) {
 
   const play = (alg: Algorithm) => {
     if (!drained) return
-    const c = createTwistController({ reducedMotion })
+    const c = createTwistController()
     c.enqueue(alg.moves)
     setController(c)
     setPlayingId(alg.id)

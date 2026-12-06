@@ -1,8 +1,13 @@
 import { engine3x3, SOLVED_3x3 } from '../../core/cube/cube3'
 import type { CubeState, Move } from '../../core/cube/types'
+import { prefersReducedMotion } from './reducedMotion'
 
 export interface TwistControllerOptions {
   durationMs?: number
+  /**
+   * Force reduced motion on/off. When omitted the controller follows the live OS
+   * `prefers-reduced-motion` setting, re-read on every enqueue/tick.
+   */
   reducedMotion?: boolean
   /** Starting cube (default: solved). There is no reset API: create a new controller to reset. */
   initial?: CubeState
@@ -32,7 +37,7 @@ export interface TwistController {
  */
 export function createTwistController(opts: TwistControllerOptions = {}): TwistController {
   const durationMs = opts.durationMs ?? 180
-  const reduced = opts.reducedMotion ?? false
+  const isReduced = () => opts.reducedMotion ?? prefersReducedMotion()
   let cube: CubeState = opts.initial ?? SOLVED_3x3
   let pending: Move[] = []
   let elapsed = 0
@@ -53,7 +58,7 @@ export function createTwistController(opts: TwistControllerOptions = {}): TwistC
       if (moves.length === 0) return
       pending.push(...moves.map((m) => ({ ...m })))
       refresh()
-      if (!reduced && phase === 'idle') {
+      if (!isReduced() && phase === 'idle') {
         phase = 'animating'
         elapsed = 0
       }
@@ -62,9 +67,11 @@ export function createTwistController(opts: TwistControllerOptions = {}): TwistC
       if (pending.length === 0) return
       const prevCube = cube
       const prevPhase = phase
-      if (reduced) {
+      if (isReduced()) {
         pending.forEach(apply)
         pending = []
+        phase = 'idle' // also ends an in-flight animation if the setting flipped mid-twist
+        elapsed = 0
         refresh()
       } else {
         elapsed += Number.isFinite(dtMs) ? Math.max(0, dtMs) : 0

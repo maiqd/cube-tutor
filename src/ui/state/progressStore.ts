@@ -25,7 +25,7 @@ export type ProgressState = ProgressData & ProgressActions
 /** Sound defaults to off: unexpected audio is worse than a missing opt-in. */
 const DEFAULTS: ProgressData = { completedLessons: [], soundOn: false }
 
-function memoryStorage(): ProgressStorage {
+export function memoryStorage(): ProgressStorage {
   const m = new Map<string, string>()
   return {
     getItem: (k) => m.get(k) ?? null,
@@ -34,7 +34,7 @@ function memoryStorage(): ProgressStorage {
   }
 }
 
-function defaultStorage(): ProgressStorage {
+export function defaultStorage(): ProgressStorage {
   try {
     const ls = (globalThis as { localStorage?: ProgressStorage }).localStorage
     if (ls) return ls
