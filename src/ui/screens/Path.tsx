@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { useStore } from 'zustand'
 import { beginnerCurriculum } from '../../core/curriculum/beginner'
 import type { Stage } from '../../core/curriculum/types'
+import { StickerDiagram } from '../StickerDiagram'
+import { stageDiagram } from '../path/stageDiagrams'
 import { progressStore, selectStageStatus } from '../state/progressStore'
 import { useCurriculumText, useT, type MessageKey, type TFunction } from '../../i18n'
 
@@ -20,13 +22,17 @@ function algorithmCount(t: TFunction, n: number): string {
 function NodeBody({ stage, status }: { stage: Stage; status: Status }) {
   const text = useCurriculumText()
   const t = useT()
+  const diagram = stageDiagram(stage.id)
   return (
     <>
-      <span className="ct-node-title">{text.stages[stage.id].title}</span>
-      <span className="ct-node-goal">{text.stages[stage.id].goal}</span>
-      <span className="ct-node-meta">
-        <span>{algorithmCount(t, stage.algorithms.length)}</span>
-        <span className={`ct-status ct-status-${status}`}>{t(STATUS_LABEL[status])}</span>
+      {diagram && <StickerDiagram className="ct-node-diagram" state={diagram.state} showFaceLetters={diagram.showFaceLetters} />}
+      <span className="ct-node-text">
+        <span className="ct-node-title">{text.stages[stage.id].title}</span>
+        <span className="ct-node-goal">{text.stages[stage.id].goal}</span>
+        <span className="ct-node-meta">
+          <span>{algorithmCount(t, stage.algorithms.length)}</span>
+          <span className={`ct-status ct-status-${status}`}>{t(STATUS_LABEL[status])}</span>
+        </span>
       </span>
     </>
   )

@@ -95,3 +95,14 @@ describe('Vietnamese', () => {
     expect(within(items()[3]).getByText('2 công thức')).toBeInTheDocument()
   })
 })
+
+test('every stage card carries a decorative sticker diagram, locked ones too', () => {
+  renderPath()
+  items().forEach((li) => {
+    const svg = li.querySelector('svg.ct-node-diagram')
+    expect(svg).not.toBeNull()
+    expect(svg).toHaveAttribute('aria-hidden', 'true')
+  })
+  // the diagram must not leak into the link's accessible name
+  expect(screen.getByRole('link', { name: new RegExp(`^${enText.stages[stages[0].id].title}`) })).toBeInTheDocument()
+})

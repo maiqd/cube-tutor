@@ -148,10 +148,17 @@ html { background: var(--ct-bg); }
 .ct-picker input:disabled + span { color: var(--ct-muted); }
 .ct-badge { font-size: 0.75rem; padding: 0 var(--ct-space-sm); border-radius: 999px; border: var(--ct-bw) solid var(--ct-border); color: var(--ct-muted); }
 .ct-path { list-style: none; margin: var(--ct-space-md) 0 0; padding: 0; display: grid; gap: var(--ct-space-md); }
-.ct-node { display: flex; flex-direction: column; gap: var(--ct-space-xs); padding: var(--ct-space-md); border: var(--ct-bw) solid var(--ct-border); border-radius: var(--ct-radius); background: var(--ct-surface); color: var(--ct-text); text-decoration: none; }
+.ct-node { display: flex; flex-direction: row; align-items: center; gap: var(--ct-space-md); padding: var(--ct-space-md); border: var(--ct-bw) solid var(--ct-border); border-radius: var(--ct-radius); background: var(--ct-surface); color: var(--ct-text); text-decoration: none; }
 a.ct-node:hover { border-color: var(--ct-accent); }
 .ct-node-in-progress { border-color: var(--ct-accent); border-width: calc(var(--ct-bw) + 1px); }
 .ct-node-locked { color: var(--ct-muted); background: var(--ct-bg); border-style: dashed; cursor: not-allowed; }
+.ct-node-text { display: flex; flex-direction: column; gap: var(--ct-space-xs); flex: 1; min-width: 0; }
+.ct-node-diagram { flex: none; width: 9.5rem; height: auto; }
+.ct-diagram .ct-sticker { stroke: var(--ct-border); stroke-width: 0.5; }
+.ct-diagram .ct-sticker-ghost { fill: var(--ct-border); opacity: 0.35; stroke: none; }
+.ct-diagram-letter { font: 700 8px var(--ct-font-display); fill: #111; paint-order: stroke; stroke: rgba(255, 255, 255, 0.75); stroke-width: 1.4px; }
+.ct-node-locked .ct-node-diagram { opacity: 0.45; filter: grayscale(0.7); }
+@media (max-width: 30rem) { .ct-node { flex-direction: column; align-items: flex-start; } .ct-node-diagram { width: 100%; max-width: 12rem; } }
 .ct-node-title { font-weight: 600; font-size: 1.1rem; }
 .ct-node-meta { display: flex; flex-wrap: wrap; gap: var(--ct-space-sm) var(--ct-space-md); justify-content: space-between; color: var(--ct-muted); font-size: 0.9rem; }
 .ct-status { font-weight: 600; padding: 0 var(--ct-space-sm); border-radius: 999px; border: 1px solid currentColor; }
