@@ -113,15 +113,25 @@ describe('core message ids', () => {
 })
 
 describe('useCurriculumText', () => {
-  it('returns English text, and falls back to it when the locale has none', async () => {
+  it('returns the locale text, and falls back to English when the locale has none', async () => {
     const { renderHook, act } = await import('@testing-library/react')
     const { localeStore } = await import('./locale')
     const { useCurriculumText } = await import('./index')
     const { enText } = await import('../test-utils/enText')
-    const { result } = renderHook(() => useCurriculumText())
-    expect(result.current).toBe(enText)
-    act(() => localeStore.getState().setLocale('vi'))
-    expect(result.current).toBe(enText) // no vi text registered yet
-    act(() => localeStore.getState().setLocale('en'))
+    const { methods } = await import('../core/registry')
+    const { beginnerVi } = await import('../core/curriculum/text/beginner.vi')
+    const beginner = methods.get('beginner')!
+    methods.set('en-only', { ...beginner, text: { en: enText } })
+    try {
+      const { result } = renderHook(() => useCurriculumText())
+      const { result: enOnly } = renderHook(() => useCurriculumText('en-only'))
+      expect(result.current).toBe(enText)
+      act(() => localeStore.getState().setLocale('vi'))
+      expect(result.current).toBe(beginnerVi)
+      expect(enOnly.current).toBe(enText) // no vi text for this method: falls back to English
+    } finally {
+      act(() => localeStore.getState().setLocale('en'))
+      methods.delete('en-only')
+    }
   })
 })

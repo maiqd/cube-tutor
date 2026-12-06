@@ -99,6 +99,40 @@ describe('curriculum text', () => {
     expect(methods.get('beginner')!.text).toHaveProperty('en')
   })
 
+  it('beginner has English and Vietnamese text', () => {
+    expect(Object.keys(methods.get('beginner')!.text).sort()).toEqual(['en', 'vi'])
+  })
+
+  it('vi bodies keep every algorithm notation the en body uses, unchanged', () => {
+    const { text } = methods.get('beginner')!
+    const notations = beginnerCurriculum.stages.flatMap((s) => s.algorithms.map((a) => a.notation))
+    for (const [id, en] of Object.entries(text.en.lessons)) {
+      for (const n of notations) if (en.body.includes(n)) expect(text.vi.lessons[id].body, `${id}: ${n}`).toContain(n)
+    }
+  })
+
+  it('vi stage title or goal keeps the English key term', () => {
+    const { text } = methods.get('beginner')!
+    const terms: Record<string, string> = {
+      notation: 'notation',
+      cross: 'white cross',
+      'first-layer': 'first layer',
+      'second-layer': 'second layer',
+      'yellow-cross': 'yellow cross',
+      'orient-corners': 'Sune',
+      'permute-corners': 'corner',
+    }
+    for (const [id, term] of Object.entries(terms)) {
+      const { title, goal } = text.vi.stages[id]
+      expect(`${title} ${goal}`, id).toContain(term)
+    }
+  })
+
+  it('vi bodies are not copies of en', () => {
+    const { text } = methods.get('beginner')!
+    for (const [id, en] of Object.entries(text.en.lessons)) expect(text.vi.lessons[id].body, id).not.toBe(en.body)
+  })
+
   for (const [methodId, method] of methods) {
     for (const [locale, text] of Object.entries(method.text)) {
       it(`${methodId}/${locale} covers exactly the structure ids with non-empty text`, () => {
