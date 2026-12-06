@@ -17,10 +17,11 @@ describe('beginnerSolver', () => {
       expect(sol.solved).toBe(true)
       expect(sol.solvedStages).toBe(6)
       expect(sol.steps.length).toBe(6)
-      for (const step of sol.steps) {
-        expect(step.goal.length).toBeGreaterThan(0)
-        expect(step.note?.length).toBeGreaterThan(0)
-      }
+      const stageIds = ['cross', 'first-layer', 'second-layer', 'yellow-cross', 'orient-corners', 'permute-corners']
+      sol.steps.forEach((step, i) => {
+        expect(step.goal.id).toBe(`solver.goal.${stageIds[i]}`)
+        expect(step.note?.id).toMatch(new RegExp(`^solver\\.note\\.${stageIds[i]}(\\.done)?$`))
+      })
       expect(engine3x3.applyMoves(scramble, sol.steps.flatMap((s) => s.moves))).toBe(SOLVED_3x3)
     }
   })

@@ -6,7 +6,9 @@ import { formatMoves } from '../../core/cube/moves'
 import type { CubeState, Move } from '../../core/cube/types'
 import { beginnerCurriculum } from '../../core/curriculum/beginner'
 import type { Stage } from '../../core/curriculum/types'
+import type { Msg } from '../../core/messages'
 import type { Solution, SolutionStep } from '../../core/solver/types'
+import { tm, useT } from '../../i18n'
 import { createPlayback, locateMove, SPEEDS, type Playback } from '../practice/playback'
 import {
   celebration,
@@ -38,7 +40,7 @@ type Store = typeof progressStore
 type Mode = 'scramble' | 'typed' | 'twisted'
 
 type Outcome =
-  | { kind: 'error'; message: string }
+  | { kind: 'error'; message: Msg }
   | { kind: 'journey' }
   | { kind: 'already-solved' }
   /** Some stages are learned, but none applies from here (e.g. corners learned before the cross). */
@@ -78,6 +80,7 @@ function readOnly(c: TwistController): TwistController {
 }
 
 export function Practice({ store = progressStore }: { store?: Store }) {
+  const t = useT()
   const completedLessons = useStore(store, (s) => s.completedLessons)
   const learned = useMemo(
     () => selectLearnedStageIds({ completedLessons, soundOn: false }, beginnerCurriculum),
@@ -219,7 +222,7 @@ export function Practice({ store = progressStore }: { store?: Store }) {
                 ? `${parsed.moves.length} ${parsed.moves.length === 1 ? 'move' : 'moves'}. Lowercase is fine.`
                 : text.trim() === ''
                   ? "Type a scramble first, for example R U R' U'."
-                  : parsed.error}
+                  : tm(t, parsed.error)}
             </p>
           </div>
         )}
@@ -255,7 +258,7 @@ export function Practice({ store = progressStore }: { store?: Store }) {
       {outcome?.kind === 'error' && (
         <div className="ct-error" role="alert">
           <h2>This cube can't be solved by turning</h2>
-          <p>{outcome.message}</p>
+          <p>{tm(t, outcome.message)}</p>
           <p>A real cube only reaches positions you get by turning it. Try a fresh scramble instead.</p>
         </div>
       )}
@@ -307,7 +310,7 @@ interface WalkthroughProps {
 }
 
 interface Group {
-  goal: string
+  goal: Msg
   stageId: string | undefined
   steps: { step: SolutionStep; index: number }[]
 }
@@ -317,13 +320,14 @@ function groupByGoal(steps: SolutionStep[], stageIds: string[]): Group[] {
   const groups: Group[] = []
   steps.forEach((step, index) => {
     const last = groups.at(-1)
-    if (last && last.goal === step.goal) last.steps.push({ step, index })
+    if (last && last.goal.id === step.goal.id) last.steps.push({ step, index })
     else groups.push({ goal: step.goal, stageId: stageIds[index], steps: [{ step, index }] })
   })
   return groups
 }
 
 function Walkthrough({ outcome, learned, reducedMotion, onRestart, onChangeCube }: WalkthroughProps) {
+  const t = useT()
   const { solution, stageIds, playback } = outcome
   const snap = useSyncExternalStore(playback.subscribe, playback.getSnapshot)
   const moves = useMemo(() => solution.steps.map((s) => s.moves), [solution])
@@ -346,7 +350,7 @@ function Walkthrough({ outcome, learned, reducedMotion, onRestart, onChangeCube 
       <h2>Your walkthrough</h2>
       {banner && (
         <p className="ct-celebrate" role="status">
-          {banner}{' '}
+          {tm(t, banner)}{' '}
           {next && <Link to={`/learn/${next.id}`}>Next up: {next.title}</Link>}
         </p>
       )}
@@ -394,7 +398,7 @@ function Walkthrough({ outcome, learned, reducedMotion, onRestart, onChangeCube 
           const isActive = active !== null && g.steps.some((s) => s.index === active.step)
           return (
             <li key={g.steps[0].index} className={`ct-step${isActive ? ' ct-step-active' : ''}`}>
-              <h3>{g.goal}</h3>
+              <h3>{tm(t, g.goal)}</h3>
               {g.steps.map(({ step, index }) =>
                 step.moves.length === 0 ? (
                   <p key={index} className="ct-already">
@@ -409,7 +413,7 @@ function Walkthrough({ outcome, learned, reducedMotion, onRestart, onChangeCube 
                         </li>
                       ))}
                     </ol>
-                    {step.note && <p className="ct-note">{step.note}</p>}
+                    {step.note && <p className="ct-note">{tm(t, step.note)}</p>}
                   </div>
                 ),
               )}

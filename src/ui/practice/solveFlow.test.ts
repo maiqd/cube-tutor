@@ -1,3 +1,4 @@
+import type { Msg } from '../../core/messages'
 import { engine3x3, SOLVED_3x3 } from '../../core/cube/cube3'
 import { parseNotation } from '../../core/cube/moves'
 import { beginnerCurriculum } from '../../core/curriculum/beginner'
@@ -52,19 +53,20 @@ describe('runSolve: typed mode', () => {
     expect(() => (r = runSolve({ mode: 'typed', text: 'zzz' }, ALL))).not.toThrow()
     expect(r!.ok).toBe(false)
     if (r!.ok) return
-    expect(r!.error).toContain('"zzz"')
-    expect(r!.error).not.toMatch(/NotationError/)
+    expect(r!.error).toEqual({ id: 'practice.error.badToken', params: { token: 'zzz' } })
   })
 
   test('reports the first offending token as the learner typed it', () => {
     const r = parseTyped("R U x2 F q")
-    expect(r).toEqual({ ok: false, error: expect.stringContaining('"x2"'), token: 'x2' })
+    expect(r).toEqual({ ok: false, error: { id: 'practice.error.badToken', params: { token: 'x2' } }, token: 'x2' })
+    const q = parseTyped('r u Q')
+    expect(q).toMatchObject({ ok: false, error: { id: 'practice.error.badToken', params: { token: 'Q' } } })
   })
 
-  test("whitespace-only or empty → 'type a scramble first'", () => {
-    expect(runSolve({ mode: 'typed', text: '   ' }, ALL)).toEqual({ ok: false, error: 'type a scramble first' })
-    expect(runSolve({ mode: 'typed', text: '' }, ALL)).toEqual({ ok: false, error: 'type a scramble first' })
-    expect(runSolve({ mode: 'typed', text: '\n\t ' }, ALL)).toEqual({ ok: false, error: 'type a scramble first' })
+  test("whitespace-only or empty → empty-scramble message", () => {
+    expect(runSolve({ mode: 'typed', text: '   ' }, ALL)).toEqual({ ok: false, error: { id: 'practice.error.empty' } })
+    expect(runSolve({ mode: 'typed', text: '' }, ALL)).toEqual({ ok: false, error: { id: 'practice.error.empty' } })
+    expect(runSolve({ mode: 'typed', text: '\n\t ' }, ALL)).toEqual({ ok: false, error: { id: 'practice.error.empty' } })
   })
 
   test('case-insensitive: lowercase input is normalized before parsing', () => {
@@ -104,7 +106,8 @@ describe('invariant 1: impossible states (test seam: twisted mode current state 
     const bad = impossibleState()
     const v = engine3x3.validate(bad)
     expect(v.ok).toBe(false)
-    const reason = (v as { ok: false; reason: string }).reason
+    const reason = (v as { ok: false; reason: Msg }).reason
+    expect(reason.id).toBe('validate.cornerColors') // two different-colored stickers swapped: not a real corner
     expect(runSolve({ mode: 'twisted' }, ALL, bad)).toEqual({ ok: false, error: reason })
     expect(solveState(bad, ALL)).toEqual({ ok: false, error: reason })
   })
@@ -113,7 +116,7 @@ describe('invariant 1: impossible states (test seam: twisted mode current state 
     const s = SOLVED_3x3.split('')
     ;[s[7], s[19]] = [s[19], s[7]] // U-F edge flipped in place
     const r = solveState(s.join(''), ALL)
-    expect(r).toEqual({ ok: false, error: expect.stringMatching(/can't be solved by turning/) })
+    expect(r).toEqual({ ok: false, error: { id: 'validate.edgeFlip' } })
   })
 })
 
@@ -137,14 +140,14 @@ describe('partial learning (invariant 3)', () => {
   test('celebration wording follows the last stage actually solved', () => {
     const at = (learned: string[]) => {
       const r = runSolve({ mode: 'twisted' }, learned, scrambled)
-      if (!r.ok) throw new Error(r.error)
+      if (!r.ok) throw new Error(r.error.id)
       return celebration(r.solution, learned)
     }
-    expect(at(['cross'])).toBe('You can make the white cross — keep going!')
-    expect(at(['notation', 'cross', 'first-layer'])).toBe('You can solve the whole first layer — keep going!')
-    expect(at(['cross', 'first-layer', 'second-layer'])).toBe('You can solve the first two layers — keep going!')
-    expect(at(SOLVER_STAGE_IDS.slice(0, 4))).toBe('You can solve the first two layers and make the yellow cross — keep going!')
-    expect(at(SOLVER_STAGE_IDS.slice(0, 5))).toBe('You can solve the first two layers and turn the whole top yellow — keep going!')
+    expect(at(['cross'])).toEqual({ id: 'celebration.cross' })
+    expect(at(['notation', 'cross', 'first-layer'])).toEqual({ id: 'celebration.first-layer' })
+    expect(at(['cross', 'first-layer', 'second-layer'])).toEqual({ id: 'celebration.second-layer' })
+    expect(at(SOLVER_STAGE_IDS.slice(0, 4))).toEqual({ id: 'celebration.yellow-cross' })
+    expect(at(SOLVER_STAGE_IDS.slice(0, 5))).toEqual({ id: 'celebration.orient-corners' })
     expect(at(ALL)).toBeNull() // fully solved: no "keep going" banner
   })
 

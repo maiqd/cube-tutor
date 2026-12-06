@@ -5,6 +5,81 @@ export const vi: Record<MessageKey, string> = {
   'app.name': 'Cube Tutor',
   'locale.en': 'Tiếng Anh',
   'locale.vi': 'Tiếng Việt',
-  'common.next': 'Tiếp',
+  'common.next': 'Tiếp theo',
   'common.back': 'Quay lại',
+  'validate.stickerCount': 'Khối Rubik cần đúng 54 ô màu — có ô bị thiếu hoặc thừa.',
+  'validate.colorCount': 'Mỗi màu phải có đúng 9 ô — bạn kiểm tra xem có ô nào bị tô sai màu không nhé.',
+  'validate.centers': 'Các ô ở viên tâm (center) đang sai vị trí — trên khối Rubik thật, viên tâm không bao giờ di chuyển.',
+  'validate.cornerColors': 'Các màu ở viên góc (corner) này không ghép thành một khối Rubik thật — bạn kiểm tra lại các ô ở từng góc nhé.',
+  'validate.edgeColors': 'Các màu ở viên cạnh (edge) này không ghép thành một khối Rubik thật — bạn kiểm tra lại các ô ở từng cạnh nhé.',
+  'validate.cornerTwist': 'Có một viên góc bị xoay tại chỗ — khối này không thể giải bằng cách xoay các mặt.',
+  'validate.edgeFlip': 'Có một viên cạnh bị lật tại chỗ — khối này không thể giải bằng cách xoay các mặt.',
+  'validate.swap': 'Có hai viên bị đổi chỗ cho nhau — khối này không thể giải bằng cách xoay các mặt.',
+  'notation.invalid': 'Ký hiệu nước xoay không hợp lệ: "{token}"',
+  'practice.error.badToken': '"{token}" không phải là một nước xoay. Hãy dùng các chữ U, D, L, R, F hoặc B, có thể thêm \' (ngược chiều kim đồng hồ) hoặc 2 (xoay nửa vòng).',
+  'practice.error.empty': 'hãy nhập chuỗi xáo trộn trước',
+  'practice.error.twistFirst': 'hãy xoay khối trước',
+  'solver.goal.cross': 'Làm chữ thập trắng (white cross) ở mặt dưới',
+  'solver.goal.first-layer': 'Hoàn thành tầng trắng bằng cách đưa bốn viên góc trắng vào đúng chỗ',
+  'solver.goal.second-layer': 'Hoàn thành tầng giữa bằng cách đưa bốn viên cạnh không có màu vàng vào đúng chỗ',
+  'solver.goal.yellow-cross': 'Làm chữ thập vàng (yellow cross) ở mặt trên',
+  'solver.goal.orient-corners': 'Xoay đúng hướng các góc cuối để cả mặt trên thành màu vàng',
+  'solver.goal.permute-corners': 'Đưa các góc và cạnh ở tầng trên về đúng chỗ để hoàn thành khối',
+  'solver.note.cross':
+    'Đưa từng viên cạnh trắng xuống sao cho ô trắng hướng xuống dưới và ô còn lại cùng màu với viên tâm bên cạnh. ' +
+    'Làm từng viên một, đừng làm hỏng những viên bạn đã xếp xong.',
+  'solver.note.cross.done':
+    'Đưa từng viên cạnh trắng xuống sao cho ô trắng hướng xuống dưới và ô còn lại cùng màu với viên tâm bên cạnh. ' +
+    'Làm từng viên một, đừng làm hỏng những viên bạn đã xếp xong. Chữ thập đã xong rồi, nên không cần xoay gì cả.',
+  'solver.note.first-layer':
+    'Xoay tầng trên để mỗi viên góc trắng nằm ngay phía trên chỗ của nó (giữa hai viên tâm cùng màu), ' +
+    "rồi lặp lại right-hook (R U R' U') cho đến khi viên góc rơi vào chỗ với mặt trắng hướng xuống.",
+  'solver.note.first-layer.done':
+    'Xoay tầng trên để mỗi viên góc trắng nằm ngay phía trên chỗ của nó (giữa hai viên tâm cùng màu), ' +
+    "rồi lặp lại right-hook (R U R' U') cho đến khi viên góc rơi vào chỗ với mặt trắng hướng xuống. Tầng thứ nhất đã xong rồi, nên không cần xoay gì cả.",
+  'solver.note.second-layer':
+    'Xoay tầng trên cho đến khi một viên cạnh trùng màu với viên tâm bên dưới, rồi dùng right insert ' +
+    "(U R U' R' U' F' U F) nếu nó thuộc chỗ bên phải, hoặc left insert (U' L' U L U F U' F') " +
+    'nếu nó thuộc chỗ bên trái. Nếu một viên cạnh đang kẹt sai chỗ ở tầng giữa, hãy ' +
+    'dùng một insert để đẩy nó lên tầng trên trước, rồi đặt lại.',
+  'solver.note.second-layer.done':
+    'Xoay tầng trên cho đến khi một viên cạnh trùng màu với viên tâm bên dưới, rồi dùng right insert ' +
+    "(U R U' R' U' F' U F) nếu nó thuộc chỗ bên phải, hoặc left insert (U' L' U L U F U' F') " +
+    'nếu nó thuộc chỗ bên trái. Nếu một viên cạnh đang kẹt sai chỗ ở tầng giữa, hãy ' +
+    'dùng một insert để đẩy nó lên tầng trên trước, rồi đặt lại. Tầng giữa đã xong rồi, nên không cần xoay gì cả.',
+  'solver.note.yellow-cross':
+    "Nhìn các ô cạnh màu vàng ở mặt trên rồi dùng F R U R' U' F'. Nếu chỉ có một chấm vàng, bạn dùng thuật toán một lần để thành chữ L hoặc đường thẳng. " +
+    'Cầm khối sao cho chữ L có hai cạnh vàng chỉ về phía sau và bên trái, hoặc đường thẳng nằm ngang từ trái sang phải, rồi làm thuật toán lần nữa. ' +
+    'Đường thẳng thành chữ thập ngay; chữ L sẽ thành đường thẳng trước.',
+  'solver.note.yellow-cross.done':
+    "Nhìn các ô cạnh màu vàng ở mặt trên rồi dùng F R U R' U' F'. Nếu chỉ có một chấm vàng, bạn dùng thuật toán một lần để thành chữ L hoặc đường thẳng. " +
+    'Cầm khối sao cho chữ L có hai cạnh vàng chỉ về phía sau và bên trái, hoặc đường thẳng nằm ngang từ trái sang phải, rồi làm thuật toán lần nữa. ' +
+    'Đường thẳng thành chữ thập ngay; chữ L sẽ thành đường thẳng trước. Chữ thập vàng đã có sẵn, nên không cần xoay gì cả.',
+  'solver.note.orient-corners':
+    'Đếm xem có bao nhiêu viên góc ở tầng trên đã có mặt vàng hướng lên. Nếu có đúng một viên, chỉ cần một thuật toán nữa là xong: ' +
+    "cầm khối sao cho viên đó nằm ở góc trước bên trái rồi làm Sune (R U R' U R U2 R'), hoặc cho nó nằm ở góc trước bên phải rồi làm " +
+    "Sune đối xứng (L' U' L U' L' U2 L); một trong hai cách sẽ hoàn thành mặt trên. Nếu có không viên nào hoặc hai viên, hãy làm Sune hoặc " +
+    'Sune đối xứng trước để chỉ còn đúng một viên, rồi làm tiếp.',
+  'solver.note.orient-corners.done':
+    'Đếm xem có bao nhiêu viên góc ở tầng trên đã có mặt vàng hướng lên. Nếu có đúng một viên, chỉ cần một thuật toán nữa là xong: ' +
+    "cầm khối sao cho viên đó nằm ở góc trước bên trái rồi làm Sune (R U R' U R U2 R'), hoặc cho nó nằm ở góc trước bên phải rồi làm " +
+    "Sune đối xứng (L' U' L U' L' U2 L); một trong hai cách sẽ hoàn thành mặt trên. Nếu có không viên nào hoặc hai viên, hãy làm Sune hoặc " +
+    'Sune đối xứng trước để chỉ còn đúng một viên, rồi làm tiếp. Mặt trên đã vàng hết rồi, nên không cần xoay gì cả.',
+  'solver.note.permute-corners':
+    'Mặt trên đã vàng hết; giờ mỗi viên ở tầng trên cần về đúng chỗ giữa hai màu bên cạnh của nó. ' +
+    "Hoán đổi vòng ba viên góc bằng corner-cycle. Ở đây ta làm R' F R' B2 R F' R' B2 R2, vì " +
+    "cách U R U' L' U R' U' L cũng làm xoay các viên góc nó di chuyển và sẽ phá mất mặt trên màu vàng. " +
+    "Hoán đổi vòng các viên cạnh trước, phải và trái bằng Sune, U, Sune đối xứng, rồi U'. " +
+    'Lặp lại nếu cần, sau đó xoay tầng trên để mọi thứ thẳng hàng.',
+  'solver.note.permute-corners.done':
+    'Mặt trên đã vàng hết; giờ mỗi viên ở tầng trên cần về đúng chỗ giữa hai màu bên cạnh của nó. ' +
+    "Hoán đổi vòng ba viên góc bằng corner-cycle. Ở đây ta làm R' F R' B2 R F' R' B2 R2, vì " +
+    "cách U R U' L' U R' U' L cũng làm xoay các viên góc nó di chuyển và sẽ phá mất mặt trên màu vàng. " +
+    "Hoán đổi vòng các viên cạnh trước, phải và trái bằng Sune, U, Sune đối xứng, rồi U'. " +
+    'Lặp lại nếu cần, sau đó xoay tầng trên để mọi thứ thẳng hàng. Khối đã được giải rồi, nên không cần xoay gì cả.',
+  'celebration.cross': 'Bạn đã có thể làm chữ thập trắng — cố lên nào!',
+  'celebration.first-layer': 'Bạn đã có thể giải xong cả tầng thứ nhất — cố lên nào!',
+  'celebration.second-layer': 'Bạn đã có thể giải xong hai tầng đầu — cố lên nào!',
+  'celebration.yellow-cross': 'Bạn đã có thể giải xong hai tầng đầu và làm chữ thập vàng — cố lên nào!',
+  'celebration.orient-corners': 'Bạn đã có thể giải xong hai tầng đầu và làm cả mặt trên thành màu vàng — cố lên nào!',
 }

@@ -9,7 +9,7 @@ const scrambled = engine.applyMoves(engine.solved, parseNotation("R U R' U'"))
 
 function fake(id: string, notation: string): StageSolver & { moves: ReturnType<typeof parseNotation> } {
   const moves = parseNotation(notation)
-  return { id, moves, solve: () => ({ moves, goal: `goal-${id}` }) }
+  return { id, moves, solve: () => ({ moves, goal: { id: 'solver.goal.cross' } }) }
 }
 const a = fake('a', 'F R')
 const b = fake('b', 'U2 L')

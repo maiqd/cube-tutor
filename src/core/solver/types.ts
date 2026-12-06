@@ -1,9 +1,10 @@
 import type { CubeState, Move } from '../cube/types'
+import type { Msg } from '../messages'
 
 export interface SolutionStep {
   moves: Move[]
-  goal: string
-  note?: string
+  goal: Msg
+  note?: Msg
   algorithmRef?: string
 }
 
@@ -11,7 +12,7 @@ export interface Solution {
   solved: boolean
   steps: SolutionStep[]
   solvedStages: number
-  error?: string
+  error?: Msg
 }
 
 export interface StageSolver {

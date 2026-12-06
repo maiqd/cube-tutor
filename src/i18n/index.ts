@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { useStore } from 'zustand'
+import type { Msg } from '../core/messages'
 import { en } from './en'
 import { vi } from './vi'
 import { localeStore, type Locale } from './locale'
@@ -34,4 +35,9 @@ export function useLocale(): Locale {
 export function useT(): TFunction {
   const locale = useLocale()
   return useCallback((key, params) => translate(locale, key, params), [locale])
+}
+
+/** Render a core message (id plus params) as text with the given translator. */
+export function tm(t: TFunction, msg: Msg): string {
+  return t(msg.id, msg.params)
 }

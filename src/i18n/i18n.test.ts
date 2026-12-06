@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { memoryStorage, type ProgressStorage } from '../ui/state/progressStore'
 import { LOCALE_KEY, bindLocaleToDocument, createLocaleStore, detectLocale } from './locale'
-import { format } from './index'
+import { format, tm, translate, type TFunction } from './index'
+import { CORE_MESSAGE_IDS } from '../core/messages'
 import { en } from './en'
 import { vi } from './vi'
 
@@ -88,5 +89,25 @@ describe('bindLocaleToDocument', () => {
     unbind()
     store.getState().setLocale('en')
     expect(root.getAttribute('lang')).toBe('vi')
+  })
+})
+
+describe('core message ids', () => {
+  it('has a non-empty entry in both en and vi for every CoreMessageId', () => {
+    for (const id of CORE_MESSAGE_IDS) {
+      expect(en[id], `en ${id}`).toBeTruthy()
+      expect(vi[id], `vi ${id}`).toBeTruthy()
+    }
+  })
+
+  it('keeps the same {placeholders} in en and vi', () => {
+    const names = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
+    for (const id of CORE_MESSAGE_IDS) expect(names(vi[id]), id).toEqual(names(en[id]))
+  })
+
+  it('tm renders a Msg through a translator', () => {
+    const t: TFunction = (key, params) => translate('en', key, params)
+    expect(tm(t, { id: 'practice.error.badToken', params: { token: 'Q' } })).toContain('"Q" is not a move')
+    expect(tm(t, { id: 'practice.error.empty' })).toBe('type a scramble first')
   })
 })

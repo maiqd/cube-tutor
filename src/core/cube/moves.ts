@@ -2,9 +2,14 @@ import type { Face, Move, Turn } from './types'
 
 /** Thrown when a move-notation string contains an invalid token. */
 export class NotationError extends Error {
-  constructor(message: string) {
-    super(message)
+  readonly id = 'notation.invalid' as const
+  readonly params: { token: string }
+
+  /** `.message` stays English for logs; the UI uses `id` and `params`. */
+  constructor(token: string) {
+    super(`Invalid move notation: "${token}"`)
     this.name = 'NotationError'
+    this.params = { token }
   }
 }
 
@@ -20,7 +25,7 @@ export function parseNotation(input: string): Move[] {
   return input.split(/\s+/).filter(Boolean).map((token) => {
     const match = MOVE_TOKEN.exec(token)
     if (!match) {
-      throw new NotationError(`Invalid move notation: "${token}"`)
+      throw new NotationError(token)
     }
     return { face: match[1] as Face, turn: (match[2] ?? '') as Turn }
   })
