@@ -24,6 +24,7 @@ import { CubeScene } from '../scene/CubeScene'
 import { useReducedMotion } from '../scene/reducedMotion'
 import { createTwistController, type TwistController } from '../scene/twistController'
 import { progressStore, selectLearnedStageIds } from '../state/progressStore'
+import { ReplayTourButton } from '../tour/ReplayTourButton'
 
 declare global {
   interface Window {
@@ -172,9 +173,10 @@ export function Practice({ store = progressStore }: { store?: Store }) {
       <header>
         <h1>{t('practice.title')}</h1>
         <p className="ct-lesson-goal">{t('practice.goal')}</p>
+        <ReplayTourButton tour="practice" />
       </header>
 
-      <fieldset className="ct-picker">
+      <fieldset className="ct-picker" data-tour="practice-modes">
         <legend>{t('practice.setup')}</legend>
         {MODES.map((m) => (
           <label key={m.id}>
