@@ -10,6 +10,7 @@ import { Icon } from '../icons'
 import { PlayerBar } from '../PlayerBar'
 import { createPlayback, currentMoveIndex, type Playback } from '../practice/playback'
 import { useReducedMotion } from '../scene/reducedMotion'
+import { LessonPlayground } from '../lesson/LessonPlayground'
 import { describeMove } from '../lesson/moveCaption'
 import { checkTryIt } from '../lesson/tryIt'
 import { CubeScene } from '../scene/CubeScene'
@@ -135,7 +136,7 @@ function StageView({ stage, store }: { stage: Stage; store: Store }) {
           {lesson.algorithmRefs.length > 0 ? (
             <LessonDemo key={lesson.id} stage={stage} lesson={lesson} store={store} copy={copy} />
           ) : (
-            copy
+            <LessonPlayground lessonId={lesson.id} copy={copy} />
           )}
         </article>
       ) : (

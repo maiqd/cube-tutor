@@ -390,6 +390,16 @@ a.ct-tile:hover .ct-tile-name { text-decoration: underline; }
 .ct-lesson-copy h2 { font-weight: 900; font-size: 1.3rem; display: flex; flex-wrap: wrap; align-items: center; gap: var(--ct-space-sm); }
 .ct-lesson-copy p { margin: 0; max-width: 38rem; font-size: 1.02rem; }
 .ct-lesson-scene { position: relative; background: var(--ct-scene); height: min(50vh, 24rem); min-height: 20rem; }
+.ct-figure { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--ct-space-md); padding: var(--ct-space-md); border: var(--ct-bw) solid var(--ct-border); border-radius: var(--ct-radius); background: var(--ct-surface); }
+.ct-figure-diagram { flex: none; width: min(100%, 16rem); height: auto; }
+.ct-figure figcaption { flex: 1 1 14rem; max-width: 34rem; line-height: 1.5; }
+.ct-playground { display: flex; flex-direction: column; gap: var(--ct-space-sm); padding: var(--ct-space-md); border: var(--ct-bw) solid var(--ct-border); border-radius: var(--ct-radius); background: var(--ct-surface); }
+.ct-playground h3 { margin: 0; }
+.ct-palette { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--ct-space-sm); }
+.ct-palette-row { display: flex; gap: var(--ct-space-xs); }
+button.ct-move-btn { cursor: pointer; color: var(--ct-text); flex: 1; }
+button.ct-move-btn:hover { border-color: var(--ct-accent); }
+button.ct-move-btn:focus-visible { outline: 2px solid var(--ct-accent); outline-offset: 2px; }
 [data-theme='toybox'] .ct-lesson-scene::before { content: ''; position: absolute; inset: auto -10% -45% -10%; height: 70%; background: var(--ct-floor); border-top: var(--ct-bw) solid var(--ct-border); border-radius: 50%; }
 [data-theme='night'] .ct-lesson-scene { background: radial-gradient(ellipse 70% 80% at 50% 10%, color-mix(in srgb, var(--ct-text) 10%, transparent), transparent 70%), var(--ct-scene); }
 .ct-caption { position: absolute; z-index: 2; margin: 0; left: 0.75rem; right: 0.75rem; bottom: 0.75rem; display: flex; align-items: center; gap: 0.6rem; background: var(--ct-surface); border: var(--ct-bw) solid var(--ct-border); border-radius: 0.75rem; padding: 0.4rem 0.6rem; font-weight: 600; font-size: 0.92rem; }

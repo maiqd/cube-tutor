@@ -88,12 +88,49 @@ describe('stage and lesson content', () => {
     expect(screen.queryByText(/finish the previous stage first/i)).toBeNull()
   })
 
-  test('a lesson without a demo shows only the body: no scene, no Play, no Try-it', () => {
+  test('a lesson with no algorithm still has a cube to look at, but no Play or Try-it', () => {
     renderLesson('notation', [])
     expect(screen.getByText(/white center on the bottom/)).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /play/i })).toBeNull()
+    expect(screen.getByTestId('cube-scene')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^play/i })).toBeNull()
     expect(screen.queryByRole('button', { name: /try it/i })).toBeNull()
-    expect(screen.queryByTestId('cube-scene')).toBeNull()
+  })
+})
+
+describe('lessons without an algorithm have a visual', () => {
+  test('Holding the cube: a labelled flat map of the faces beside a free cube', () => {
+    renderLesson('notation', [])
+    const map = screen.getByRole('img', { name: /flat map of a solved cube/i })
+    expect([...map.querySelectorAll('text')].map((x) => x.textContent)).toEqual(['U', 'R', 'F', 'D', 'L', 'B'])
+    expect(controller().cube).toBe(SOLVED_3x3)
+  })
+
+  test('Reading moves: pressing a move turns the cube slowly and captions it; the example plays R U R\'', () => {
+    renderLesson('notation', [])
+    fireEvent.click(screen.getByRole('button', { name: /got it, next lesson/i }))
+    expect(screen.getByRole('heading', { level: 3, name: 'Try each move' })).toBeInTheDocument()
+    fireEvent.click(within(screen.getByRole('group', { name: 'top' })).getByRole('button', { name: "U'" }))
+    expect(controller().queue).toEqual(parseNotation("U'"))
+    expect(screen.getByText(/counter-clockwise|counterclockwise/i, { selector: '.ct-caption-long' })).toBeInTheDocument()
+    act(() => controller().tick(1e6))
+    expect(controller().cube).toBe(engine3x3.applyMoves(SOLVED_3x3, parseNotation("U'")))
+    fireEvent.click(screen.getByRole('button', { name: /watch R U R'/i }))
+    expect(controller().queue).toEqual(parseNotation("R U R'"))
+    // each move takes long enough to see: one tick of a normal 180 ms turn does not land it
+    act(() => controller().tick(200))
+    expect(controller().queue).toHaveLength(3)
+    fireEvent.click(screen.getByRole('button', { name: /reset the cube/i }))
+    expect(controller().cube).toBe(SOLVED_3x3)
+  })
+
+  test('Building the white cross: a jumbled practice cube, the goal picture, and a reset', () => {
+    renderLesson('cross')
+    expect(controller().cube).not.toBe(SOLVED_3x3)
+    expect(screen.getByRole('img', { name: /white cross on the bottom face/i })).toBeInTheDocument()
+    const jumbled = controller().cube
+    turn('R')
+    fireEvent.click(screen.getByRole('button', { name: /reset the cube/i }))
+    expect(controller().cube).toBe(jumbled)
   })
 })
 
