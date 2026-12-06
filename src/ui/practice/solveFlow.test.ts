@@ -120,6 +120,32 @@ describe('invariant 1: impossible states (test seam: twisted mode current state 
   })
 })
 
+describe('invariant 1: each validation reason reaches the learner through solveState', () => {
+  test('a corner twisted in place → validate.cornerTwist', () => {
+    const s = SOLVED_3x3.split('')
+    ;[s[8], s[9], s[20]] = [s[9], s[20], s[8]] // URF corner rotated: U, R, F stickers cycled
+    const bad = s.join('')
+    expect(engine3x3.validate(bad)).toMatchObject({ ok: false, reason: { id: 'validate.cornerTwist' } })
+    const r = solveState(bad, ALL)
+    expect(r.ok).toBe(false)
+    if (r.ok) return
+    expect(r.error.id).toBe('validate.cornerTwist')
+  })
+
+  test('two whole edge pieces swapped → validate.swap', () => {
+    const s = SOLVED_3x3.split('')
+    ;[s[7], s[5]] = [s[5], s[7]] // U-F and U-R edges swap places, keeping their orientation
+    ;[s[19], s[10]] = [s[10], s[19]]
+    const bad = s.join('')
+    expect(engine3x3.validate(bad)).toMatchObject({ ok: false, reason: { id: 'validate.swap' } })
+    const r = solveState(bad, ALL)
+    expect(r.ok).toBe(false)
+    if (r.ok) return
+    expect(r.error.id).toBe('validate.swap')
+    expect(solveState(bad, [])).toEqual(r) // even before anything is learned
+  })
+})
+
 describe('partial learning (invariant 3)', () => {
   test("learned ['cross'] → ok, solvedStages 1, exactly one step", () => {
     const r = runSolve({ mode: 'twisted' }, ['cross'], scrambled)
