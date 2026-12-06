@@ -22,7 +22,7 @@ export const beginnerVi: CurriculumText = {
     },
     "cross-build": {
       title: "Tạo chữ thập trắng",
-      body: "Hãy tìm 4 viên cạnh (edge) có màu trắng và đưa chúng xuống mặt đáy để tạo thành hình dấu cộng quanh tâm trắng — gọi là chữ thập trắng (white cross). Lưu ý quan trọng: màu còn lại trên mỗi viên cạnh cũng phải trùng với màu tâm của mặt bên tương ứng (ví dụ viên cạnh trắng – xanh lá phải nằm ngay giữa tâm trắng và tâm xanh lá). Ở bước này chưa cần dùng công thức (algorithm) nào cả: bạn hãy quan sát, suy luận và tự thử xoay. Cứ thoải mái thử nghiệm, mỗi lần xoay sẽ giúp bạn hiểu quy luật di chuyển của khối Rubik hơn!",
+      body: "Hãy tìm 4 viên cạnh (edge) có màu trắng và đưa chúng xuống mặt đáy để tạo thành hình dấu cộng quanh tâm trắng — gọi là chữ thập trắng (white cross). Lưu ý quan trọng: màu còn lại trên mỗi viên cạnh cũng phải trùng với màu tâm của mặt bên tương ứng (ví dụ viên cạnh trắng – xanh lá phải nằm ngay giữa tâm trắng và tâm xanh lá). Ở bước này chưa cần dùng công thức (algorithm) nào cả: bạn hãy quan sát, suy luận và tự thử xoay. Cứ thoải mái thử nghiệm, mỗi lần xoay sẽ giúp bạn hiểu quy luật di chuyển của khối Rubik hơn! Gợi ý — phương pháp \"hoa cúc\" (Daisy): trước tiên hãy đưa cả 4 viên cạnh trắng lên mặt trên (U) quanh tâm vàng (xoay U trước để chừa chỗ trống, rồi đưa viên cạnh lên 90° từ tầng giữa hoặc 180° từ tầng đáy; nếu mặt trắng hướng ra hông, xoay F, xoay U chừa chỗ, rồi xoay R hoặc L'). Sau đó xoay U để khớp màu bên của từng viên với tâm tương ứng và xoay mặt đó 180° (ví dụ F2) để đưa xuống đáy.",
     },
     "first-layer-right-hook": {
       title: "Công thức Right hook",

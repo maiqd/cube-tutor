@@ -1,7 +1,8 @@
-import { useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { engine3x3, SOLVED_3x3 } from '../../core/cube/cube3'
 import { formatMoves, parseNotation } from '../../core/cube/moves'
-import type { Face, Move } from '../../core/cube/types'
+import type { CubeState, Face, Move } from '../../core/cube/types'
+import { crossSolver, isCrossSolved } from '../../core/solver/cross'
 import { useT } from '../../i18n'
 import { Icon } from '../icons'
 import { stageDiagram } from '../path/stageDiagrams'
@@ -47,7 +48,9 @@ function Playground({ kind, copy }: { kind: Kind; copy: ReactNode }) {
   const t = useT()
   const [controller, setController] = useState<TwistController>(() => makeController(kind))
   const [last, setLast] = useState<Move | null>(null)
+  const [hintPlan, setHintPlan] = useState<{ cube: CubeState; moves: Move[] } | null>(null)
   const queue = useSyncExternalStore(controller.subscribe, () => controller.queue)
+  const cube = useSyncExternalStore(controller.subscribe, () => controller.cube)
 
   const play = (moves: Move[]) => {
     setLast(moves[0])
@@ -56,11 +59,24 @@ function Playground({ kind, copy }: { kind: Kind; copy: ReactNode }) {
   const reset = () => {
     setController(makeController(kind))
     setLast(null)
+    setHintPlan(null)
   }
 
-  const nowMove = kind === 'moves' ? (queue[0] ?? last) : null
+  const nowMove = kind === 'moves' || kind === 'cross' ? (queue[0] ?? last) : null
   const caption = nowMove ? describeMove(nowMove, t) : null
   const goal = stageDiagram('cross')
+  const crossSolved = kind === 'cross' && isCrossSolved(cube)
+  const crossMoves = useMemo(() => {
+    if (kind !== 'cross' || crossSolved) return []
+    if (hintPlan && hintPlan.cube === cube) return hintPlan.moves
+    return crossSolver.solve(cube)?.moves ?? []
+  }, [kind, crossSolved, hintPlan, cube])
+  const playCrossHint = () => {
+    if (crossMoves.length === 0) return
+    const [next, ...rest] = crossMoves
+    setHintPlan({ cube: engine3x3.applyMoves(cube, [next]), moves: rest })
+    play([next])
+  }
 
   return (
     <div className="ct-demo">
@@ -118,7 +134,23 @@ function Playground({ kind, copy }: { kind: Kind; copy: ReactNode }) {
       )}
 
       {kind !== 'moves' && <p className="ct-note">{t('lesson.visual.practiceHint')}</p>}
+      {kind === 'cross' && (
+        <p className="ct-note" role="status">
+          {crossSolved ? t('lesson.visual.crossSolved') : t('lesson.visual.crossHintCount', { n: crossMoves.length })}
+        </p>
+      )}
       <div className="ct-actions">
+        {kind === 'cross' && !crossSolved && (
+          <button
+            type="button"
+            className="ct-btn"
+            disabled={queue.length > 0 || crossMoves.length === 0}
+            onClick={playCrossHint}
+          >
+            <Icon name="play" />
+            {t('lesson.visual.crossHint')}
+          </button>
+        )}
         <button type="button" className="ct-btn ct-btn-secondary" onClick={reset}>
           {t('lesson.visual.reset')}
         </button>

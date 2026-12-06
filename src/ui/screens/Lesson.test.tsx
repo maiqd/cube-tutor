@@ -123,12 +123,20 @@ describe('lessons without an algorithm have a visual', () => {
     expect(controller().cube).toBe(SOLVED_3x3)
   })
 
-  test('Building the white cross: a jumbled practice cube, the goal picture, and a reset', () => {
+  test('Building the white cross: a jumbled practice cube, the goal picture, step hints to completion, and a reset', () => {
     renderLesson('cross')
     expect(controller().cube).not.toBe(SOLVED_3x3)
     expect(screen.getByRole('img', { name: /white cross on the bottom face/i })).toBeInTheDocument()
+    expect(screen.getByText(/moves left to the white cross/i)).toBeInTheDocument()
     const jumbled = controller().cube
-    turn('R')
+    for (let i = 0; i < 30; i++) {
+      const hint = screen.queryByRole('button', { name: /hint: next move/i })
+      if (!hint) break
+      fireEvent.click(hint)
+      drain()
+    }
+    expect(screen.getByText(/white cross complete/i)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /hint: next move/i })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /reset the cube/i }))
     expect(controller().cube).toBe(jumbled)
   })
