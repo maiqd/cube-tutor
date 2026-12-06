@@ -157,7 +157,7 @@ a.ct-node:hover { border-color: var(--ct-accent); }
 .ct-diagram .ct-sticker { stroke: var(--ct-border); stroke-width: 0.5; }
 .ct-diagram .ct-sticker-ghost { fill: var(--ct-border); opacity: 0.35; stroke: none; }
 .ct-diagram-letter { font: 700 8px var(--ct-font-display); fill: #111; paint-order: stroke; stroke: rgba(255, 255, 255, 0.75); stroke-width: 1.4px; }
-.ct-node-locked .ct-node-diagram { opacity: 0.45; filter: grayscale(0.7); }
+.ct-node-locked .ct-node-diagram { opacity: 0.8; filter: grayscale(0.35); }
 @media (max-width: 30rem) { .ct-node { flex-direction: column; align-items: flex-start; } .ct-node-diagram { width: 100%; max-width: 12rem; } }
 .ct-node-title { font-weight: 600; font-size: 1.1rem; }
 .ct-node-meta { display: flex; flex-wrap: wrap; gap: var(--ct-space-sm) var(--ct-space-md); justify-content: space-between; color: var(--ct-muted); font-size: 0.9rem; }
