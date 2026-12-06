@@ -21,6 +21,10 @@ npm run build      # production build to dist/
 - **Notation:** moves are faces `U D L R F B` (Up, Down, Left, Right, Front, Back). `'` is counter-clockwise (`R'`), `2` is a half turn (`R2`). You can type them, or drag the cube's faces. White is always on the bottom.
 - Progress is saved in localStorage; the app still works if storage is unavailable.
 
+## Languages
+
+The app is available in English and Vietnamese. On first visit you pick a language; the header switch changes it later, and the choice is remembered in localStorage (`cube-tutor/locale/v1`). Vietnamese wording follows [the glossary](docs/superpowers/specs/vi-glossary.md).
+
 ## Docs
 
 - Design: [docs/superpowers/specs/2026-12-05-cube-tutor-design.md](docs/superpowers/specs/2026-12-05-cube-tutor-design.md)
