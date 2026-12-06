@@ -3,7 +3,7 @@ import { formatMoves, parseNotation } from '../../core/cube/moves'
 import { beginnerSolver } from '../../core/solver/beginner'
 import type { CubeState, Move } from '../../core/cube/types'
 import { createTwistController, type TwistController } from '../scene/twistController'
-import { createPlayback, locateMove, SPEEDS } from './playback'
+import { createPlayback, currentMoveIndex, locateMove, SPEEDS } from './playback'
 
 const mv = (s: string) => parseNotation(s)
 // Step 2 is empty (an already-satisfied stage) and must simply be skipped.
@@ -86,7 +86,7 @@ describe('createPlayback', () => {
   test('starts idle, enqueues nothing, and exposes the inner cube through the view', () => {
     const inner = fakeController()
     const p = createPlayback(inner, STEPS)
-    expect(p.getSnapshot()).toEqual({ status: 'idle', speed: 1, done: 0, total: 5 })
+    expect(p.getSnapshot()).toEqual({ status: 'idle', speed: 1, done: 0, total: 5, busy: false })
     expect(inner.enqueued).toEqual([])
     expect(p.view.cube).toBe(inner.cube)
   })
@@ -235,6 +235,18 @@ describe('createPlayback', () => {
     expect(locateMove(STEPS, 2)).toEqual({ step: 2, move: 0 })
     expect(locateMove(STEPS, 4)).toEqual({ step: 3, move: 0 })
     expect(locateMove(STEPS, 5)).toBeNull()
+  })
+})
+
+describe('currentMoveIndex', () => {
+  const snap = (status: 'idle' | 'playing' | 'paused' | 'finished', done: number, busy: boolean) => ({ status, speed: 1, done, total: 5, busy })
+  test('in flight → that move; resting → the one that just landed; idle/finished → none', () => {
+    expect(currentMoveIndex(snap('playing', 2, true))).toBe(2)
+    expect(currentMoveIndex(snap('playing', 2, false))).toBe(1)
+    expect(currentMoveIndex(snap('paused', 3, false))).toBe(2)
+    expect(currentMoveIndex(snap('paused', 0, false))).toBe(-1)
+    expect(currentMoveIndex(snap('idle', 0, false))).toBe(-1)
+    expect(currentMoveIndex(snap('finished', 5, false))).toBe(-1)
   })
 })
 

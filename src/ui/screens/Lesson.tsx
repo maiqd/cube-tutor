@@ -7,6 +7,9 @@ import type { CubeState } from '../../core/cube/types'
 import { beginnerCurriculum } from '../../core/curriculum/beginner'
 import type { Algorithm, Lesson as LessonData, Stage } from '../../core/curriculum/types'
 import { Icon } from '../icons'
+import { PlayerBar } from '../PlayerBar'
+import { createPlayback, currentMoveIndex, type Playback } from '../practice/playback'
+import { useReducedMotion } from '../scene/reducedMotion'
 import { describeMove } from '../lesson/moveCaption'
 import { checkTryIt } from '../lesson/tryIt'
 import { CubeScene } from '../scene/CubeScene'
@@ -175,21 +178,37 @@ type Verdict =
   | { kind: 'retry' | 'no-moves'; at: CubeState }
   | null
 
+const PLAY_SPEED = 0.5 // learners need time to see each turn; the player bar can go slower or faster
+const PLAY_GAP_MS = 350
+
+const makePlayback = (alg: Algorithm, instant: boolean): Playback =>
+  createPlayback(createTwistController(), [alg.moves], { instant, speed: PLAY_SPEED, gapMs: PLAY_GAP_MS })
+
+const noSubscribe = () => () => {}
+const noSnapshot = () => null
+
 /**
- * The scene plus Play / Try-it. Keyed by lesson, so each lesson gets its own
- * controller. Controllers hold no timers or global listeners (CubeScene owns
- * those and unsubscribes on controller change/unmount), so replacing one is the
- * reset and an abandoned one is simply garbage — StrictMode double-inits are harmless.
+ * The scene plus the player bars / Try-it. Keyed by lesson, so each lesson gets its own
+ * controllers. Every algorithm has its own playback (its own cube, always starting from
+ * solved); the scene shows the one the learner touched last. Controllers hold no timers or
+ * global listeners (CubeScene owns those and unsubscribes on controller change/unmount), so
+ * replacing one is the reset and an abandoned one is simply garbage — StrictMode
+ * double-inits are harmless.
  */
 function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: LessonData; store: Store; copy: ReactNode }) {
   const t = useT()
   const text = useCurriculumText()
+  const reducedMotion = useReducedMotion()
   const algorithms = lesson.algorithmRefs.map((id) => findAlgorithm(stage, id)).filter((a): a is Algorithm => !!a)
   const challenge = lesson.challengeAlgorithmId ? findAlgorithm(stage, lesson.challengeAlgorithmId) : undefined
 
+  /** The learner's own cube, used by Try-it. */
   const [controller, setController] = useState<TwistController>(() => createTwistController())
   const [mode, setMode] = useState<'watch' | 'try'>('watch')
-  const [playingId, setPlayingId] = useState<string | null>(null)
+  const [playbacks, setPlaybacks] = useState<Record<string, Playback>>(() =>
+    Object.fromEntries(algorithms.map((a) => [a.id, makePlayback(a, reducedMotion)])),
+  )
+  const [shownId, setShownId] = useState<string | undefined>(algorithms[0]?.id)
   const [verdict, setVerdict] = useState<Verdict>(null)
 
   const cube = useSyncExternalStore(controller.subscribe, () => controller.cube)
@@ -197,9 +216,8 @@ function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: Less
   const phase = useSyncExternalStore(controller.subscribe, () => controller.phase)
   const drained = queue.length === 0 && phase === 'idle'
 
-  useEffect(() => {
-    if (drained && playingId !== null) setPlayingId(null)
-  }, [drained, playingId])
+  const shown = shownId ? playbacks[shownId] : undefined
+  const shownSnap = useSyncExternalStore(shown ? shown.subscribe : noSubscribe, shown ? shown.getSnapshot : noSnapshot)
 
   // Try-it evaluation runs only once the learner's moves have all landed. It
   // auto-succeeds (a prefix of a half-typed sequence can't match unless the rest
@@ -217,20 +235,26 @@ function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: Less
 
   if (algorithms.length === 0) return null
 
-  const fresh = () => createTwistController()
-
-  const play = (alg: Algorithm) => {
-    const c = fresh()
-    c.enqueue(alg.moves)
-    setController(c)
-    setPlayingId(alg.id)
+  /** Make `alg`'s player the one on screen; anything else that was playing is paused. */
+  const activate = (alg: Algorithm) => {
+    for (const [id, p] of Object.entries(playbacks)) if (id !== alg.id) p.pause()
+    setShownId(alg.id)
     setMode('watch')
     setVerdict(null)
   }
 
+  /** Fresh cube + playback for `alg` (the old one is dropped). */
+  const restart = (alg: Algorithm, autoplay: boolean) => {
+    const fresh = makePlayback(alg, reducedMotion)
+    if (autoplay) fresh.play()
+    setPlaybacks((prev) => ({ ...prev, [alg.id]: fresh }))
+    setController(createTwistController()) // an unstarted algorithm shows the learner's own cube
+    activate(alg)
+  }
+
   const startTry = () => {
-    setController(fresh())
-    setPlayingId(null)
+    for (const p of Object.values(playbacks)) p.pause()
+    setController(createTwistController())
     setMode('try')
     setVerdict(null)
   }
@@ -240,17 +264,21 @@ function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: Less
   }
 
   const stale = verdict && 'at' in verdict && verdict.at !== cube
-  const shown = stale ? null : verdict
+  const shownVerdict = stale ? null : verdict
 
-  const playing = algorithms.find((a) => a.id === playingId)
-  const stepOf = (alg: Algorithm) => (playingId === alg.id ? alg.moves.length - queue.length : -1)
-  const nowMove = playing ? playing.moves[stepOf(playing)] : undefined
+  // Until an algorithm is started the learner's own cube is on screen (free to twist);
+  // once it is, the scene shows that algorithm's playback instead (which ignores twists).
+  const engaged = mode === 'watch' && shown && shownSnap && shownSnap.status !== 'idle'
+  const sceneController = engaged ? shown.view : controller
+  const shownAlg = algorithms.find((a) => a.id === shownId)
+  const shownIndex = mode === 'watch' && shownSnap ? currentMoveIndex(shownSnap) : -1
+  const nowMove = shownAlg && shownIndex >= 0 ? shownAlg.moves[shownIndex] : undefined
   const caption = nowMove ? describeMove(nowMove, t) : null
 
   return (
     <div className="ct-demo">
       <div className="ct-lesson-scene">
-        <CubeScene controller={controller} />
+        <CubeScene controller={sceneController} />
         {nowMove && caption && (
           <p className="ct-caption">
             <b>{formatMoves([nowMove])}</b>
@@ -261,7 +289,8 @@ function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: Less
       </div>
       {copy}
       {algorithms.map((alg) => {
-        const step = stepOf(alg)
+        const step = alg.id === shownId ? shownIndex : -1
+        const landed = alg.id === shownId && mode === 'watch' && shownSnap?.status === 'finished'
         return (
           <section key={alg.id} className="ct-algorithm" aria-label={text.algorithms[alg.id].name}>
             <div className="ct-alg-head">
@@ -273,15 +302,19 @@ function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: Less
             <p>{text.algorithms[alg.id].description}</p>
             <ol className="ct-moves" aria-label={t('lesson.movesLabel', { name: text.algorithms[alg.id].name })}>
               {alg.moves.map((m, i) => (
-                <li key={i} className={`ct-move${i < step ? ' ct-move-past' : ''}`} aria-current={i === step ? 'step' : undefined}>
+                <li key={i} className={`ct-move${i < step || landed ? ' ct-move-past' : ''}`} aria-current={i === step ? 'step' : undefined}>
                   {formatMoves([m])}
                 </li>
               ))}
             </ol>
-            <div className="ct-actions">
-              <button type="button" className="ct-btn" disabled={!drained} onClick={() => play(alg)}>
-                <Icon name="play" />
-                {t('lesson.play')}
+            <PlayerBar
+              playback={playbacks[alg.id]}
+              reducedMotion={reducedMotion}
+              playLabel={t('lesson.play')}
+              onInteract={() => activate(alg)}
+              onReplay={() => restart(alg, true)}>
+              <button type="button" className="ct-btn ct-btn-secondary" onClick={() => restart(alg, false)}>
+                {t('practice.playback.restart')}
               </button>
               {challenge?.id === alg.id && mode === 'watch' && (
                 <button type="button" className="ct-btn ct-btn-secondary" onClick={startTry}>
@@ -289,7 +322,7 @@ function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: Less
                   {t('lesson.tryIt')}
                 </button>
               )}
-            </div>
+            </PlayerBar>
           </section>
         )
       })}
@@ -305,11 +338,11 @@ function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: Less
               {t('tryit.reset')}
             </button>
           </div>
-          <p className={`ct-feedback${shown ? ` ct-feedback-${shown.kind}` : ''}`} role="status" aria-live="polite">
-            {shown?.kind === 'checking' && t('tryit.checking')}
-            {shown?.kind === 'success' && t('tryit.success', { name: text.algorithms[challenge.id].name })}
-            {shown?.kind === 'retry' && t('tryit.retry')}
-            {shown?.kind === 'no-moves' && t('tryit.noMoves')}
+          <p className={`ct-feedback${shownVerdict ? ` ct-feedback-${shownVerdict.kind}` : ''}`} role="status" aria-live="polite">
+            {shownVerdict?.kind === 'checking' && t('tryit.checking')}
+            {shownVerdict?.kind === 'success' && t('tryit.success', { name: text.algorithms[challenge.id].name })}
+            {shownVerdict?.kind === 'retry' && t('tryit.retry')}
+            {shownVerdict?.kind === 'no-moves' && t('tryit.noMoves')}
           </p>
         </div>
       )}

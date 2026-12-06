@@ -10,7 +10,7 @@ import type { Msg } from '../../core/messages'
 import type { Solution, SolutionStep } from '../../core/solver/types'
 import { tm, useCurriculumText, useT, type MessageKey } from '../../i18n'
 import { PlayerBar } from '../PlayerBar'
-import { createPlayback, locateMove, type Playback } from '../practice/playback'
+import { createPlayback, currentMoveIndex, locateMove, type Playback } from '../practice/playback'
 import {
   celebration,
   learnedSolverStages,
@@ -335,7 +335,8 @@ function Walkthrough({ outcome, learned, reducedMotion, onRestart, onChangeCube 
   const groups = useMemo(() => groupByGoal(solution.steps, stageIds), [solution, stageIds])
   const banner = celebration(solution, learned)
   const next = stages.find((s) => !learned.includes(s.id))
-  const active = snap.status === 'playing' || snap.status === 'paused' ? locateMove(moves, snap.done) : null
+  const current = currentMoveIndex(snap)
+  const active = current >= 0 ? locateMove(moves, current) : null
 
   let statusText: string
   if (snap.status === 'finished') {

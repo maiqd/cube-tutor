@@ -145,40 +145,76 @@ describe('completion by reading', () => {
 })
 
 describe('Play', () => {
-  test('enqueues the algorithm on a fresh solved cube', () => {
+  /** Let the playback run to its end (each tick lands a move or burns through the gap). */
+  const finish = () => {
+    for (let i = 0; i < 60; i++) act(() => controller().tick(1000))
+  }
+  const HOOK = parseNotation("R U R' U'")
+
+  test('plays the algorithm on a fresh solved cube, one move at a time', () => {
     renderLesson('first-layer')
     turn('F') // learner messing around first
     fireEvent.click(screen.getByRole('button', { name: /^play/i }))
     expect(controller().cube).toBe(SOLVED_3x3)
-    expect(controller().queue).toEqual(parseNotation("R U R' U'"))
-    drain()
-    expect(controller().cube).toBe(engine3x3.applyMoves(SOLVED_3x3, parseNotation("R U R' U'")))
+    expect(controller().queue).toEqual(HOOK.slice(0, 1))
+    finish()
+    expect(controller().cube).toBe(engine3x3.applyMoves(SOLVED_3x3, HOOK))
   })
 
-  test('highlights the current move during playback, driven by the controller', () => {
+  test('highlights the current move and keeps it through the gap between moves', () => {
     renderLesson('first-layer')
     fireEvent.click(screen.getByRole('button', { name: /^play/i }))
     const current = () => moves('Right hook').findIndex((li) => li.getAttribute('aria-current') === 'step')
     expect(current()).toBe(0)
-    act(() => controller().tick(180))
+    act(() => controller().tick(360)) // move 0 lands at 0.5x; now resting in the gap
+    expect(current()).toBe(0)
+    act(() => controller().tick(1000)) // gap over: move 1 starts
     expect(current()).toBe(1)
-    act(() => controller().tick(180))
+    act(() => controller().tick(360))
+    act(() => controller().tick(1000))
     expect(current()).toBe(2)
-    drain()
+    finish()
     expect(current()).toBe(-1)
   })
 
-  test('double-pressing Play does not enqueue twice: it is disabled until playback ends', () => {
+  test('while playing, Play turns into Pause; once finished, Play replays from the start', () => {
     renderLesson('first-layer')
-    const play = screen.getByRole('button', { name: /^play/i })
-    fireEvent.click(play)
-    const c = controller()
-    expect(play).toBeDisabled()
-    fireEvent.click(play)
-    expect(controller()).toBe(c)
-    expect(controller().queue).toHaveLength(4)
-    drain()
-    expect(play).toBeEnabled()
+    fireEvent.click(screen.getByRole('button', { name: /^play/i }))
+    expect(screen.queryByRole('button', { name: /^play/i })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }))
+    expect(screen.getByRole('button', { name: /^play/i })).toBeEnabled()
+    fireEvent.click(screen.getByRole('button', { name: /^play/i }))
+    finish()
+    fireEvent.click(screen.getByRole('button', { name: /^play/i }))
+    expect(controller().cube).toBe(SOLVED_3x3)
+    finish()
+    expect(controller().cube).toBe(engine3x3.applyMoves(SOLVED_3x3, HOOK))
+  })
+
+  test('Next move plays exactly one move and pauses; Previous move undoes it', () => {
+    renderLesson('first-layer')
+    const previous = () => screen.getByRole('button', { name: 'Previous move' })
+    expect(previous()).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Next move' }))
+    finish()
+    expect(controller().cube).toBe(engine3x3.applyMoves(SOLVED_3x3, HOOK.slice(0, 1)))
+    fireEvent.click(screen.getByRole('button', { name: 'Next move' }))
+    finish()
+    expect(controller().cube).toBe(engine3x3.applyMoves(SOLVED_3x3, HOOK.slice(0, 2)))
+    expect(moves('Right hook')[1]).toHaveAttribute('aria-current', 'step') // what just happened
+    fireEvent.click(previous())
+    expect(controller().cube).toBe(engine3x3.applyMoves(SOLVED_3x3, HOOK.slice(0, 1)))
+  })
+
+  test('Start over returns to the solved cube; slow speeds are offered, default 0.5x', () => {
+    renderLesson('first-layer')
+    fireEvent.click(screen.getByRole('button', { name: /^play/i }))
+    finish()
+    fireEvent.click(screen.getByRole('button', { name: /start over/i }))
+    expect(controller().cube).toBe(SOLVED_3x3)
+    const speed = screen.getByRole('combobox', { name: 'Speed' })
+    expect(speed).toHaveValue('0.5')
+    expect(within(speed).getByRole('option', { name: '0.25x' })).toBeInTheDocument()
   })
 })
 
@@ -266,7 +302,8 @@ describe('Try it', () => {
     turn('R')
     fireEvent.click(screen.getByRole('button', { name: /^play/i }))
     expect(screen.queryByRole('button', { name: /check my answer/i })).toBeNull()
-    expect(controller().queue).toHaveLength(4)
+    expect(controller().cube).toBe(SOLVED_3x3)
+    expect(controller().queue).toHaveLength(1)
   })
 })
 

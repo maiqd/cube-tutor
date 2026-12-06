@@ -10,6 +10,18 @@ export interface PlaybackSnapshot {
   /** Moves that have landed on the cube. The move at index `done` is the one in flight / next. */
   readonly done: number
   readonly total: number
+  /** A move is currently in flight (handed to the controller, not yet landed). */
+  readonly busy: boolean
+}
+
+/**
+ * Index of the move to highlight/caption: the one in flight, otherwise the one that just
+ * landed (so a pause or a gap between moves still shows what just happened). -1 for none.
+ * Finished/idle playbacks have no current move.
+ */
+export function currentMoveIndex(snap: PlaybackSnapshot): number {
+  if (snap.status === 'idle' || snap.status === 'finished') return -1
+  return snap.busy ? snap.done : snap.done - 1
 }
 
 export interface Playback {
@@ -87,12 +99,13 @@ export function createPlayback(
   let sent = 0
   let gapLeft = 0
   const listeners = new Set<() => void>()
-  let snapshot: PlaybackSnapshot = { status, speed, done: 0, total }
+  let snapshot: PlaybackSnapshot = { status, speed, done: 0, total, busy: false }
 
   const emit = () => {
     const done = Math.max(0, sent - inner.queue.length)
-    if (snapshot.status === status && snapshot.speed === speed && snapshot.done === done) return
-    snapshot = { status, speed, done, total }
+    const busy = inner.queue.length > 0
+    if (snapshot.status === status && snapshot.speed === speed && snapshot.done === done && snapshot.busy === busy) return
+    snapshot = { status, speed, done, total, busy }
     listeners.forEach((l) => l())
   }
   inner.subscribe(emit)
