@@ -12,7 +12,7 @@ import { checkTryIt } from '../lesson/tryIt'
 import { CubeScene } from '../scene/CubeScene'
 import { createTwistController, type TwistController } from '../scene/twistController'
 import { progressStore, selectStageStatus, selectStageStatuses } from '../state/progressStore'
-import { useCurriculumText } from '../../i18n'
+import { useCurriculumText, useT } from '../../i18n'
 
 type Store = typeof progressStore
 
@@ -29,15 +29,16 @@ function paragraphs(body: string): string[] {
 
 /** Route `/learn/:stageId`. Unknown ids get a friendly not-found instead of a crash. */
 export function Lesson({ store = progressStore }: { store?: Store }) {
+  const t = useT()
   const { stageId } = useParams()
   const stage = stages.find((s) => s.id === stageId)
   if (!stage) {
     return (
       <section>
-        <h1>Stage not found</h1>
-        <p>We couldn't find that stage. It may have been renamed.</p>
+        <h1>{t('lesson.notFound.title')}</h1>
+        <p>{t('lesson.notFound.body')}</p>
         <p>
-          <Link to="/path">Back to your path</Link>
+          <Link to="/path">{t('lesson.notFound.back')}</Link>
         </p>
       </section>
     )
@@ -47,6 +48,7 @@ export function Lesson({ store = progressStore }: { store?: Store }) {
 }
 
 function StageView({ stage, store }: { stage: Stage; store: Store }) {
+  const t = useT()
   const text = useCurriculumText()
   const completedLessons = useStore(store, (s) => s.completedLessons)
   const status = useMemo(
@@ -73,7 +75,7 @@ function StageView({ stage, store }: { stage: Stage; store: Store }) {
     <div className="ct-lesson-copy">
       <h2>
         {text.lessons[lesson.id].title}
-        {completedLessons.includes(lesson.id) && <span className="ct-badge">completed</span>}
+        {completedLessons.includes(lesson.id) && <span className="ct-badge">{t('lesson.completed')}</span>}
       </h2>
       {paragraphs(text.lessons[lesson.id].body).map((p, i) => (
         <p key={i}>{p}</p>
@@ -84,7 +86,7 @@ function StageView({ stage, store }: { stage: Stage; store: Store }) {
   return (
     <section className="ct-lesson">
       <div className="ct-trail">
-        <ol aria-label="Stage progress">
+        <ol aria-label={t('lesson.trail.label')}>
           {stages.map((st, i) => {
             const here = st.id === stage.id
             const state = statuses[st.id]
@@ -96,7 +98,7 @@ function StageView({ stage, store }: { stage: Stage; store: Store }) {
                 ) : (
                   <>
                     <Icon name={cls === 'done' ? 'check' : 'lock'} />
-                    <span className="ct-sr-only">{`Stage ${i + 1}, ${cls === 'done' ? 'done' : 'locked'}`}</span>
+                    <span className="ct-sr-only">{t(cls === 'done' ? 'lesson.trail.done' : 'lesson.trail.locked', { n: i + 1 })}</span>
                   </>
                 )}
               </li>
@@ -110,19 +112,19 @@ function StageView({ stage, store }: { stage: Stage; store: Store }) {
       <header className="ct-lesson-head">
         {lesson && (
           <p className="ct-eyebrow">
-            {`Stage ${stageNumber} · Lesson ${index + 1} of ${count}`}
+            {t('lesson.eyebrow', { stage: stageNumber, n: index + 1, count })}
           </p>
         )}
         <h1>{text.stages[stage.id].title}</h1>
         <p className="ct-lesson-goal">
-          <span className="ct-goal-tag">Goal</span>
+          <span className="ct-goal-tag">{t('lesson.goal')}</span>
           <span>{text.stages[stage.id].goal}</span>
         </p>
       </header>
       {status === 'locked' && (
         // Deep links to a locked stage are allowed (no hard block): reading ahead is harmless.
         <p className="ct-notice" role="note">
-          This stage builds on the one before it. You can look around, but we suggest you finish the previous stage first.
+          {t('lesson.lockedNotice')}
         </p>
       )}
       {lesson ? (
@@ -134,16 +136,16 @@ function StageView({ stage, store }: { stage: Stage; store: Store }) {
           )}
         </article>
       ) : (
-        <p>There are no lessons in this stage yet.</p>
+        <p>{t('lesson.empty')}</p>
       )}
-      <nav className="ct-lesson-nav" aria-label="Lessons">
+      <nav className="ct-lesson-nav" aria-label={t('lesson.nav.label')}>
         <button type="button" className="ct-btn ct-btn-secondary" disabled={index === 0} onClick={() => setIndex((i) => i - 1)}>
           <Icon name="left" />
-          Previous lesson
+          {t('lesson.prev')}
         </button>
         {isLast ? (
           <Link className="ct-btn" to="/path" onClick={markRead}>
-            {readOnlyLesson ? 'Got it, back to your path' : 'Back to your path'}
+            {t(readOnlyLesson ? 'lesson.gotItBackToPath' : 'lesson.backToPath')}
             <Icon name="right" />
           </Link>
         ) : (
@@ -155,7 +157,9 @@ function StageView({ stage, store }: { stage: Stage; store: Store }) {
               setIndex((i) => i + 1)
             }}
           >
-            {(readOnlyLesson ? 'Got it, next lesson' : 'Next lesson') + (nextLesson ? `: ${text.lessons[nextLesson.id].title}` : '')}
+            {nextLesson
+              ? t(readOnlyLesson ? 'lesson.gotItNextTitled' : 'lesson.nextTitled', { title: text.lessons[nextLesson.id].title })
+              : t(readOnlyLesson ? 'lesson.gotItNext' : 'lesson.next')}
             <Icon name="right" />
           </button>
         )}
@@ -178,6 +182,7 @@ type Verdict =
  * reset and an abandoned one is simply garbage — StrictMode double-inits are harmless.
  */
 function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: LessonData; store: Store; copy: ReactNode }) {
+  const t = useT()
   const text = useCurriculumText()
   const algorithms = lesson.algorithmRefs.map((id) => findAlgorithm(stage, id)).filter((a): a is Algorithm => !!a)
   const challenge = lesson.challengeAlgorithmId ? findAlgorithm(stage, lesson.challengeAlgorithmId) : undefined
@@ -240,7 +245,7 @@ function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: Less
   const playing = algorithms.find((a) => a.id === playingId)
   const stepOf = (alg: Algorithm) => (playingId === alg.id ? alg.moves.length - queue.length : -1)
   const nowMove = playing ? playing.moves[stepOf(playing)] : undefined
-  const caption = nowMove ? describeMove(nowMove) : null
+  const caption = nowMove ? describeMove(nowMove, t) : null
 
   return (
     <div className="ct-demo">
@@ -261,10 +266,12 @@ function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: Less
           <section key={alg.id} className="ct-algorithm" aria-label={text.algorithms[alg.id].name}>
             <div className="ct-alg-head">
               <h3>{text.algorithms[alg.id].name}</h3>
-              <span>{step >= 0 ? `Move ${Math.min(step + 1, alg.moves.length)} of ${alg.moves.length}` : `${alg.moves.length} moves`}</span>
+              <span>{step >= 0
+                  ? t('lesson.moveOf', { n: Math.min(step + 1, alg.moves.length), total: alg.moves.length })
+                  : t('lesson.moveCount', { n: alg.moves.length })}</span>
             </div>
             <p>{text.algorithms[alg.id].description}</p>
-            <ol className="ct-moves" aria-label={`${text.algorithms[alg.id].name} moves`}>
+            <ol className="ct-moves" aria-label={t('lesson.movesLabel', { name: text.algorithms[alg.id].name })}>
               {alg.moves.map((m, i) => (
                 <li key={i} className={`ct-move${i < step ? ' ct-move-past' : ''}`} aria-current={i === step ? 'step' : undefined}>
                   {formatMoves([m])}
@@ -274,12 +281,12 @@ function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: Less
             <div className="ct-actions">
               <button type="button" className="ct-btn" disabled={!drained} onClick={() => play(alg)}>
                 <Icon name="play" />
-                Play
+                {t('lesson.play')}
               </button>
               {challenge?.id === alg.id && mode === 'watch' && (
                 <button type="button" className="ct-btn ct-btn-secondary" onClick={startTry}>
                   <Icon name="hand" />
-                  Try it yourself
+                  {t('lesson.tryIt')}
                 </button>
               )}
             </div>
@@ -288,25 +295,21 @@ function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: Less
       })}
       {challenge && mode === 'try' && (
         <div className="ct-tryit">
-          <h3>Your turn</h3>
-          <p>
-            Your cube is solved and ready. Perform {challenge.notation} yourself: type the letters (add ' for counter-clockwise
-            or 2 for a half turn) or drag a face. Any sequence that ends in the same position counts.
-          </p>
+          <h3>{t('tryit.title')}</h3>
+          <p>{t('tryit.intro', { notation: challenge.notation })}</p>
           <div className="ct-actions">
             <button type="button" className="ct-btn" onClick={check}>
-              Check my answer
+              {t('tryit.check')}
             </button>
             <button type="button" className="ct-btn ct-btn-secondary" onClick={startTry}>
-              Reset cube
+              {t('tryit.reset')}
             </button>
           </div>
           <p className={`ct-feedback${shown ? ` ct-feedback-${shown.kind}` : ''}`} role="status" aria-live="polite">
-            {shown?.kind === 'checking' && 'Checking your cube...'}
-            {shown?.kind === 'success' && `You did it! That is exactly what the ${text.algorithms[challenge.id].name} does. Lesson complete.`}
-            {shown?.kind === 'retry' &&
-              'Not quite. Compare your cube with the moves above, press Reset cube, and try again. Every attempt teaches you something.'}
-            {shown?.kind === 'no-moves' && 'Your cube is still solved. Make the moves first, then check.'}
+            {shown?.kind === 'checking' && t('tryit.checking')}
+            {shown?.kind === 'success' && t('tryit.success', { name: text.algorithms[challenge.id].name })}
+            {shown?.kind === 'retry' && t('tryit.retry')}
+            {shown?.kind === 'no-moves' && t('tryit.noMoves')}
           </p>
         </div>
       )}

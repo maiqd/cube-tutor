@@ -7,6 +7,7 @@ import type { Move } from '../../core/cube/types'
 import type { TwistController } from '../scene/twistController'
 import { createProgressStore } from '../state/progressStore'
 import { Lesson } from './Lesson'
+import { localeStore } from '../../i18n/locale'
 import { enText } from '../../test-utils/enText'
 
 // jsdom has no WebGL: a stub scene that hands the controller to the test so it can drive moves.
@@ -266,5 +267,40 @@ describe('Try it', () => {
     fireEvent.click(screen.getByRole('button', { name: /^play/i }))
     expect(screen.queryByRole('button', { name: /check my answer/i })).toBeNull()
     expect(controller().queue).toHaveLength(4)
+  })
+})
+
+describe('Vietnamese', () => {
+  beforeEach(() => localeStore.getState().setLocale('vi'))
+
+  test('read-only lesson buttons and navigation are Vietnamese', () => {
+    renderLesson('notation', [])
+    expect(screen.getByText('Chặng 1 · Bài 1/2')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Đã hiểu, bài tiếp theo: / })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Bài trước' })).toBeDisabled()
+    expect(screen.getByRole('navigation', { name: 'Các bài học' })).toBeInTheDocument()
+  })
+
+  test('Play, Try it and the Try-it panel are Vietnamese', () => {
+    renderLesson('second-layer')
+    expect(screen.getAllByRole('button', { name: 'Xem mẫu' }).length).toBeGreaterThan(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Tự thử' }))
+    expect(screen.getByRole('heading', { name: 'Đến lượt bạn' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Kiểm tra' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Đặt lại khối' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra' }))
+    expect(screen.getByRole('status')).toHaveTextContent('Khối của bạn vẫn đang ở trạng thái đã giải')
+  })
+
+  test('the move caption is Vietnamese while an algorithm plays', () => {
+    renderLesson('second-layer')
+    fireEvent.click(screen.getAllByRole('button', { name: 'Xem mẫu' })[0])
+    expect(document.querySelector('.ct-caption-long')!.textContent).toMatch(/^Xoay mặt .*\([A-Z] – \w+\)/)
+  })
+
+  test('unknown stage shows a Vietnamese not-found message', () => {
+    renderLesson('nope')
+    expect(screen.getByRole('heading', { name: 'Không tìm thấy chặng này' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Về lộ trình' })).toHaveAttribute('href', '/path')
   })
 })

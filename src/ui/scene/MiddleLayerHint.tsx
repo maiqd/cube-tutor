@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-
-export const MIDDLE_LAYER_HINT =
-  "The middle layer can't be turned here — this tutor uses face turns only (U D L R F B). Try turning an outer face."
+import { useT } from '../../i18n'
 
 /** Auto-dismiss delay for a pointer-triggered hint. */
 export const HINT_MS = 4000
@@ -50,13 +48,14 @@ interface HintProps {
  * when it is added; only the message and dismiss button come and go. Hover or focus pauses the timer.
  */
 export function MiddleLayerHint({ visible, onDismiss, onPause, onResume }: HintProps) {
+  const t = useT()
   return (
-    <div className="ct-hint-region" role="status" aria-live="polite" aria-label="Hint" data-testid="cube-hint">
+    <div className="ct-hint-region" role="status" aria-live="polite" aria-label={t('hint.label')} data-testid="cube-hint">
       {visible && (
         <div className="ct-hint" onMouseEnter={onPause} onMouseLeave={onResume} onFocus={onPause} onBlur={onResume}>
-          <p>{MIDDLE_LAYER_HINT}</p>
-          <button type="button" className="ct-hint-close" onClick={onDismiss} aria-label="Dismiss hint">
-            Got it
+          <p>{t('hint.middleLayer')}</p>
+          <button type="button" className="ct-hint-close" onClick={onDismiss} aria-label={t('hint.dismiss')}>
+            {t('hint.gotIt')}
           </button>
         </div>
       )}

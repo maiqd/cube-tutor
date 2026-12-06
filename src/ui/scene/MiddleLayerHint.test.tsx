@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { HINT_KEY_MS, HINT_MS, MiddleLayerHint, useTransientHint } from './MiddleLayerHint'
 import { isSliceKey } from './inputMap'
+import { localeStore } from '../../i18n/locale'
 
 function Harness() {
   const h = useTransientHint()
@@ -71,6 +72,27 @@ describe('MiddleLayerHint', () => {
     fireEvent.mouseLeave(box)
     advance(HINT_MS + 10)
     expect(region()).toBeEmptyDOMElement()
+  })
+})
+
+describe('MiddleLayerHint in Vietnamese', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    localeStore.getState().setLocale('vi')
+  })
+  afterEach(() => vi.useRealTimers())
+
+  test('the hint text and buttons are Vietnamese and the live region stays mounted', () => {
+    render(<Harness />)
+    const live = screen.getByRole('status', { name: 'Gợi ý' })
+    expect(live).toHaveAttribute('aria-live', 'polite')
+    expect(live).toBeEmptyDOMElement()
+    fireEvent.click(screen.getByText('trigger'))
+    expect(live).toHaveTextContent('Mình chưa xoay được tầng giữa')
+    expect(screen.getByRole('button', { name: 'Đóng gợi ý' })).toHaveTextContent('Đã hiểu')
+    advance(HINT_MS + 10)
+    expect(live).toBeEmptyDOMElement()
+    expect(live).toBeInTheDocument()
   })
 })
 
