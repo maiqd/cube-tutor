@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test'
 
-test.use({ storageState: { cookies: [], origins: [] } })
+// No locale (the chooser must show) but the walkthrough tours are pre-dismissed.
+test.use({
+  storageState: {
+    cookies: [],
+    origins: [{ origin: 'http://localhost:5173', localStorage: [{ name: 'cube-tutor/tour/v1', value: '{"home":true,"practice":true}' }] }],
+  },
+})
 
 const chooser = (page: import('@playwright/test').Page) => page.getByRole('dialog', { name: 'Choose your language / Chọn ngôn ngữ' })
 

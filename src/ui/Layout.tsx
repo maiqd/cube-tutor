@@ -9,6 +9,7 @@ import { themeStore, THEME_LABELS } from './state/themeStore'
 import { themeCss } from './theme'
 import { useT } from '../i18n'
 import { LanguageSwitch } from './LanguageSwitch'
+import { TourHost } from './tour/TourHost'
 
 export function Layout() {
   const t = useT()
@@ -46,9 +47,9 @@ export function Layout() {
           </Link>
           <nav className="ct-nav" aria-label={t('layout.nav.label')}>
             <NavLink to="/" end>{t('layout.nav.home')}</NavLink>
-            <NavLink to="/path">{t('layout.nav.path')}</NavLink>
-            <NavLink to="/practice">{t('layout.nav.practice')}</NavLink>
-            <NavLink to="/library">{t('layout.nav.library')}</NavLink>
+            <NavLink to="/path" data-tour="nav-path">{t('layout.nav.path')}</NavLink>
+            <NavLink to="/practice" data-tour="nav-practice">{t('layout.nav.practice')}</NavLink>
+            <NavLink to="/library" data-tour="nav-library">{t('layout.nav.library')}</NavLink>
           </nav>
           <div className="ct-tools">
             <button
@@ -65,6 +66,7 @@ export function Layout() {
             <LanguageSwitch />
           </div>
         </header>
+        <TourHost />
         <main id="main" ref={mainRef} tabIndex={-1} className="ct-main">
           {/* The fade-and-rise on a route change tells the learner a new screen has arrived. */}
           <motion.div

@@ -7,10 +7,10 @@ export default defineConfig({
   testIgnore: ['src/**'],
   use: {
     baseURL: 'http://localhost:5173/cube-tutor/',
-    // Pin English so the first-visit language chooser never shows; e2e/language.spec.ts overrides this.
+    // Pin English so the first-visit language chooser never shows, and pre-dismiss the walkthrough tours (e2e/tour.spec.ts overrides this); e2e/language.spec.ts overrides this.
     storageState: {
       cookies: [],
-      origins: [{ origin: 'http://localhost:5173', localStorage: [{ name: 'cube-tutor/locale/v1', value: 'en' }] }],
+      origins: [{ origin: 'http://localhost:5173', localStorage: [{ name: 'cube-tutor/locale/v1', value: 'en' }, { name: 'cube-tutor/tour/v1', value: '{"home":true,"practice":true}' }] }],
     },
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],

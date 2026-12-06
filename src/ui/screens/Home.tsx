@@ -10,6 +10,7 @@ import { useReducedMotion } from '../scene/reducedMotion'
 import { createTwistController } from '../scene/twistController'
 import { progressStore, selectStageStatuses } from '../state/progressStore'
 import { useCurriculumText, useT, type MessageKey } from '../../i18n'
+import { ReplayTourButton } from '../tour/ReplayTourButton'
 
 const COMING_SOON = ['2x2', '4x4', 'Pyraminx']
 
@@ -43,7 +44,7 @@ export function Home({ store = progressStore }: { store?: typeof progressStore }
 
   return (
     <div className="ct-home">
-      <div className="ct-hero-wrap">
+      <div className="ct-hero-wrap" data-tour="hero">
         <div className="ct-hero">
           <CubeScene controller={controller} autoRotate={!reducedMotion} />
         </div>
@@ -70,6 +71,7 @@ export function Home({ store = progressStore }: { store?: typeof progressStore }
             {t('home.practice')}
           </Link>
         </div>
+        <div className="ct-cta-row"><ReplayTourButton tour="home" /></div>
         <fieldset className="ct-picker">
           <legend className="ct-eyebrow">{t('home.pick')}</legend>
           {[...cubeTypes.keys()].map((id) => (

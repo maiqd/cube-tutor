@@ -7,6 +7,8 @@
 import type { ThemeName } from './state/themeStore'
 import { STICKER_COLORS } from './scene/cubeGeometry'
 
+import { tourCss } from './tour/tourCss'
+
 export interface ThemeTokens {
   bg: string
   surface: string
@@ -524,4 +526,5 @@ button.ct-move-btn:focus-visible { outline: 2px solid var(--ct-accent); outline-
 @keyframes ct-hint-in { from { opacity: 0; transform: translateY(-4px); } }
 @keyframes ct-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ct-accent) 45%, transparent); } 50% { box-shadow: 0 0 0 8px transparent; } }
 @keyframes ct-blink { 50% { opacity: 0.85; } }
+${tourCss}
 `

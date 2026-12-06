@@ -10,6 +10,7 @@ import { useReducedMotion } from './reducedMotion'
 import type { TwistController } from './twistController'
 import { twistSound } from '../sound'
 import { themeStore } from '../state/themeStore'
+import { tourStore } from '../state/tourStore'
 import { themes } from '../theme'
 
 declare global {
@@ -65,6 +66,11 @@ export function CubeScene({ controller, autoRotate = false }: Props) {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
       if (MODIFIER_KEYS.has(e.key) || isTextTarget(e.target)) return
+      // The walkthrough owns the keyboard while open (read-only tour): keys never become moves.
+      if (tourStore.getState().active !== null) {
+        send(buffer.flush())
+        return
+      }
       if (isSliceKey(e.key)) {
         send(buffer.flush())
         showHint(HINT_KEY_MS)
@@ -116,7 +122,7 @@ export function CubeScene({ controller, autoRotate = false }: Props) {
   const spin = autoRotate && !reduced
 
   return (
-    <div className="cube-scene" data-scene-ready={ready || undefined} data-auto-rotate={spin || undefined} data-scene-bg={bg}>
+    <div className="cube-scene" data-tour="cube" data-scene-ready={ready || undefined} data-auto-rotate={spin || undefined} data-scene-bg={bg}>
       {/* No scene background: the page, sun disc or spotlight behind the canvas shows through. */}
       <Canvas camera={{ position: [4.2, 3.6, 5.4], fov: 40 }} dpr={[1, 2]} gl={{ alpha: true }}>
         <ambientLight intensity={1.4} />

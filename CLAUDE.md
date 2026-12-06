@@ -48,6 +48,7 @@ Node 22 / npm 11. The plan defines no lint step; create-vite 9 ships an **oxlint
 - **Theme:** two themes (`toybox`, `night`) applied via a `data-theme` attribute; the choice is stored under localStorage key `cube-tutor/theme/v1` (same in-memory fallback rule as progress).
 - **Lesson completion:** a lesson with a Try-it challenge completes only on Try-it success; one without (`challengeAlgorithmId` unset) completes when the learner clicks its "Got it" next/finish action.
 - **localStorage key `cube-tutor/progress/v1`.** The app must work when storage is unavailable — in-memory fallback, no crash.
+- **Walkthrough tours.** Two first-run tours (`home`, `practice`) auto-start once per route (`src/ui/tour/`, state in `tourStore`, localStorage key `cube-tutor/tour/v1`, same in-memory fallback rule). They are read-only: while one is open the cube ignores the keyboard. Skip/Esc/finish all mark it seen; "Take the tour again" replays it. Steps point at elements via `data-tour="..."` attributes; text lives in `src/i18n/{en,vi}.ts` under `tour.*`. e2e pre-dismisses both tours in `playwright.config.ts` `storageState` (`e2e/tour.spec.ts` overrides this); unit tests do it in `src/test-setup.ts`.
 - **Vite `base: '/cube-tutor/'` plus hash routing.** Both are required for deep links to survive on GitHub Pages.
 - **Stage status is all-or-nothing.** A stage is `done` only when *every* lesson in it is complete; stage N stays `locked` until N-1 is `done`.
 

@@ -4,7 +4,7 @@ import { test, expect, type Page } from '@playwright/test'
 test.use({
   storageState: {
     cookies: [],
-    origins: [{ origin: 'http://localhost:5173', localStorage: [{ name: 'cube-tutor/locale/v1', value: 'vi' }] }],
+    origins: [{ origin: 'http://localhost:5173', localStorage: [{ name: 'cube-tutor/locale/v1', value: 'vi' }, { name: 'cube-tutor/tour/v1', value: '{"home":true,"practice":true}' }] }],
   },
 })
 
