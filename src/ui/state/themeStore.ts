@@ -9,6 +9,8 @@ export const THEME_NAMES: readonly ThemeName[] = ['toybox', 'night']
 
 export const THEME_LABELS: Record<ThemeName, string> = { toybox: 'Toy Box', night: 'Night Session' }
 
+export const THEME_COLORS: Record<ThemeName, string> = { toybox: '#fff4de', night: '#0f1014' }
+
 export interface ThemeState {
   theme: ThemeName
   setTheme(theme: ThemeName): void
@@ -62,10 +64,16 @@ export function createThemeStore(storage: ProgressStorage = defaultStorage(), da
 
 export const themeStore = createThemeStore()
 
-/** Mirrors the store onto <html data-theme>; returns an unsubscribe. */
-export function bindThemeToDocument(store: typeof themeStore = themeStore, root: HTMLElement = document.documentElement) {
-  root.dataset.theme = store.getState().theme
-  return store.subscribe((s) => {
-    root.dataset.theme = s.theme
-  })
+/** Mirrors the store onto <html data-theme> and <meta name="theme-color">; returns an unsubscribe. */
+export function bindThemeToDocument(
+  store: typeof themeStore = themeStore,
+  root: HTMLElement = document.documentElement,
+  themeColorMeta: HTMLMetaElement | null = root.ownerDocument?.querySelector<HTMLMetaElement>('meta[name="theme-color"]') ?? null,
+) {
+  const apply = (theme: ThemeName) => {
+    root.dataset.theme = theme
+    if (themeColorMeta) themeColorMeta.content = THEME_COLORS[theme]
+  }
+  apply(store.getState().theme)
+  return store.subscribe((s) => apply(s.theme))
 }
