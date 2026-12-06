@@ -5,7 +5,7 @@ import { useStore } from 'zustand'
 import type { CubeState, Move } from '../../core/cube/types'
 import { CubeMesh } from './CubeMesh'
 import { isSliceKey, MoveKeyBuffer } from './inputMap'
-import { MiddleLayerHint, useTransientHint } from './MiddleLayerHint'
+import { HINT_KEY_MS, MiddleLayerHint, useTransientHint } from './MiddleLayerHint'
 import { useReducedMotion } from './reducedMotion'
 import type { TwistController } from './twistController'
 import { twistSound } from '../sound'
@@ -67,7 +67,7 @@ export function CubeScene({ controller, autoRotate = false }: Props) {
       if (MODIFIER_KEYS.has(e.key) || isTextTarget(e.target)) return
       if (isSliceKey(e.key)) {
         send(buffer.flush())
-        showHint()
+        showHint(HINT_KEY_MS)
         return
       }
       send(buffer.push(e.key))
@@ -124,10 +124,10 @@ export function CubeScene({ controller, autoRotate = false }: Props) {
         <directionalLight position={[-6, -4, -5]} intensity={0.6} />
         <Ticker controller={controller} />
         <FirstFrame onReady={() => setReady(true)} />
-        <CubeMesh controller={controller} cube={cube} onMiddleDrag={showHint} />
+        <CubeMesh controller={controller} cube={cube} onMiddleDrag={() => showHint()} />
         <OrbitControls makeDefault enablePan={false} enableZoom={false} autoRotate={spin} autoRotateSpeed={1} />
       </Canvas>
-      <MiddleLayerHint visible={hint.visible} onDismiss={hint.dismiss} />
+      <MiddleLayerHint visible={hint.visible} onDismiss={hint.dismiss} onPause={hint.pause} onResume={hint.resume} />
     </div>
   )
 }

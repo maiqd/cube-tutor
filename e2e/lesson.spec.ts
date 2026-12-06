@@ -21,5 +21,5 @@ test('Try-it by keyboard: a trailing plain move still pending when Check is clic
   await expect(page.locator('.cube-scene[data-scene-ready]')).toBeAttached()
   for (const key of ['u', 'r', 'u', "'", 'r', "'", 'u', "'", 'f', "'", 'u', 'f']) await page.keyboard.press(key)
   await page.getByRole('button', { name: 'Check my answer' }).click()
-  await expect(page.getByRole('status')).toContainText(/you did it/i)
+  await expect(page.getByRole('status').filter({ hasText: /you did it/i })).toContainText(/you did it/i)
 })

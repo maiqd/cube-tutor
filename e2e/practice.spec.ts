@@ -66,7 +66,7 @@ test('partial progress: a celebration, and only the learned stages', async ({ pa
   await open(page)
   await page.getByRole('radio', { name: /^scramble/i }).check()
   await page.getByRole('button', { name: 'Solve it' }).click()
-  await expect(page.getByRole('status')).toContainText('You can solve the first two layers — keep going!')
+  await expect(page.getByRole('status').filter({ hasText: /keep going/ })).toContainText('You can solve the first two layers — keep going!')
   await expect(page.getByRole('region', { name: /walkthrough/i }).locator('.ct-step')).toHaveCount(3)
 })
 

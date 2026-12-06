@@ -138,31 +138,38 @@ test.describe('drag geometry (static camera)', () => {
 
   test('dragging from a middle band shows a polite hint and turns nothing; face and orbit drags do not', async ({ page }) => {
     const at = await projector(page)
-    const hint = page.getByRole('status').filter({ hasText: /middle layer can't be turned/i })
+    const hint = page.getByRole('status', { name: 'Hint' })
     // Centre sticker of F dragged up: the middle slice, so no face move maps to it.
     await drag(page, at(0, 0, 1.49), at(0, 0.9, 1.49))
-    await expect(hint).toBeVisible()
+    await expect(hint).toContainText(/middle layer can't be turned/i)
     await expect(hint).toHaveAttribute('aria-live', 'polite')
     expect(await getCube(page)).toBe(SOLVED)
     await page.getByRole('button', { name: /dismiss hint/i }).click()
-    await expect(hint).toHaveCount(0)
+    await expect(hint).toBeEmpty()
     // A valid face drag and a camera orbit (last: it moves the camera) show no hint.
     await drag(page, at(1, 0, 1.49), at(1, 0.9, 1.49))
     await expect.poll(() => getCube(page)).not.toBe(SOLVED)
     const box = (await page.locator('canvas').boundingBox())!
     await drag(page, { x: box.x + 20, y: box.y + 20 }, { x: box.x + 120, y: box.y + 30 })
     await page.waitForTimeout(300)
-    await expect(hint).toHaveCount(0)
+    await expect(hint).toBeEmpty()
   })
 
-  test('M, E and S keys show the same hint without a pointer, and auto-dismiss', async ({ page }) => {
-    const hint = page.getByRole('status').filter({ hasText: /middle layer can't be turned/i })
+  test('M, E and S keys show the hint; focus keeps it up, blur lets it auto-dismiss', async ({ page }) => {
+    test.setTimeout(45000)
+    const hint = page.getByRole('status', { name: 'Hint' })
     await page.keyboard.press('m')
-    await expect(hint).toBeVisible()
+    await expect(hint).toContainText(/middle layer can't be turned/i)
     expect(await getCube(page)).toBe(SOLVED)
-    await expect(hint).toHaveCount(0, { timeout: 7000 })
+    // Keyboard users reach the dismiss button; while it has focus the timer is paused (longer than the 8s key delay).
+    const close = page.getByRole('button', { name: /dismiss hint/i })
+    await close.focus()
+    await page.waitForTimeout(9000)
+    await expect(hint).toContainText(/middle layer can't be turned/i)
+    await close.blur()
+    await expect(hint).toBeEmpty({ timeout: 12000 })
     await page.keyboard.press('E')
-    await expect(hint).toBeVisible()
+    await expect(hint).toContainText(/middle layer can't be turned/i)
   })
 
   test('dragging the background orbits the view and does not turn the cube', async ({ page }) => {
