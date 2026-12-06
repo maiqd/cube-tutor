@@ -142,17 +142,46 @@ describe('TourCard', () => {
 })
 
 describe('TourCard placement', () => {
-  it('parks the card at the side when the target is too tall to sit it below', () => {
+  const rect = (top: number, height: number, width: number) => ({ x: 0, y: top, left: 0, top, width, height, right: width, bottom: top + height, toJSON: () => ({}) })
+  let spy: ReturnType<typeof vi.spyOn>
+  afterEach(() => {
+    spy?.mockRestore()
+    vi.unstubAllGlobals()
+    document.body.innerHTML = ''
+  })
+
+  function setup(vw: number, vh: number, targetTop: number, targetH: number) {
     const target = document.createElement('div')
     target.setAttribute('data-tour', 'cube')
-    target.getBoundingClientRect = () => ({ x: 0, y: 0, left: 0, top: 0, width: 1000, height: 700, right: 1000, bottom: 700, toJSON: () => ({}) })
+    target.getBoundingClientRect = () => rect(targetTop, targetH, vw - 36) as DOMRect
     document.body.append(target)
-    vi.stubGlobal('innerWidth', 1200)
-    vi.stubGlobal('innerHeight', 800)
+    const real = HTMLElement.prototype.getBoundingClientRect
+    spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this.getAttribute('role') === 'dialog') return rect(0, 434, 340) as DOMRect
+      if (this.classList?.contains('ct-tour-ill')) return rect(0, 173, 308) as DOMRect
+      return real.call(this)
+    })
+    vi.stubGlobal('innerWidth', vw)
+    vi.stubGlobal('innerHeight', vh)
     render(<TourCard />)
     begin('practice')
-    expect(screen.getByRole('dialog').className).toContain('ct-tour-card-side')
-    vi.unstubAllGlobals()
-    target.remove()
+    return screen.getByRole('dialog')
+  }
+
+  it('wide viewport: parks the full card at the side, clear of the centred cube', () => {
+    const d = setup(1280, 1150, 440, 380)
+    expect(d.style.right).toBe('24px')
+    expect(d.className).not.toContain('compact')
+  })
+
+  it('never leaves the card hanging below the viewport (uses the measured height)', () => {
+    const d = setup(1280, 1000, 600, 50)
+    // below would put top at 668 and the 434px card past 1000: it must not be anchored there.
+    expect(d.style.top === '' || Number.parseFloat(d.style.top) + 434 <= 1000).toBe(true)
+  })
+
+  it('medium width: goes compact (no illustration) instead of covering the cube', () => {
+    const d = setup(820, 900, 260, 380)
+    expect(d.className).toContain('ct-tour-card-compact')
   })
 })

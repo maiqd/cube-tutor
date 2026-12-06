@@ -1,13 +1,12 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useStore } from 'zustand'
 import { useT } from '../../i18n'
 import { tourStore } from '../state/tourStore'
+import { placeCard, type Placement } from './placement'
 import { TourIllustration } from './TourIllustration'
 import { TOUR_STEPS } from './tourSteps'
 
 const CARD_W = 340
-const CARD_H = 280
-const MARGIN = 12
 const PAD = 6
 /** Below this width the card docks to the bottom and no cut-out is drawn. */
 const WIDE = 720
@@ -34,6 +33,9 @@ export function TourCard() {
   const stepIndex = useStore(tourStore, (s) => s.stepIndex)
   const dialogRef = useRef<HTMLDivElement>(null)
   const [box, setBox] = useState<Box | null>(null)
+  const [placement, setPlacement] = useState<Placement | null>(null)
+  const illRef = useRef(0)
+  const compactRef = useRef(false)
   const open = active !== null
   const step = active ? TOUR_STEPS[active][stepIndex] : undefined
   const target = step?.target
@@ -56,20 +58,31 @@ export function TourCard() {
     return () => window.removeEventListener('resize', update)
   }, [open, target, stepIndex])
 
+  // Place the card from its *measured* size (full size even when currently compact).
+  useLayoutEffect(() => {
+    const el = dialogRef.current
+    if (!open || !box || !el) {
+      compactRef.current = false
+      setPlacement(null)
+      return
+    }
+    const ill = el.querySelector('.ct-tour-ill')
+    if (ill && !compactRef.current) illRef.current = ill.getBoundingClientRect().height + 8
+    const illH = step?.illustration ? illRef.current : 0
+    const h = el.getBoundingClientRect().height + (compactRef.current ? illH : 0)
+    const next = placeCard(box, window.innerWidth, window.innerHeight, { w: CARD_W, h, illH })
+    compactRef.current = next.compact
+    setPlacement((prev) => (prev && JSON.stringify(prev) === JSON.stringify(next) ? prev : next))
+  }, [open, box, stepIndex, step])
+
   if (!active || !step) return null
   const steps = TOUR_STEPS[active]
   const last = stepIndex === steps.length - 1
   const { next, back, close } = tourStore.getState()
 
-  let style: React.CSSProperties | undefined
-  if (box && box.top + box.height + MARGIN * 2 + CARD_H < window.innerHeight) {
-    style = {
-      top: box.top + box.height + PAD + MARGIN,
-      left: Math.max(MARGIN, Math.min(box.left, window.innerWidth - CARD_W - MARGIN)),
-    }
-  }
-  // A target too big to sit the card below (e.g. the cube scene): park it at the right edge, off the centre.
-  const mode = style ? 'anchored' : box ? 'side' : 'docked'
+  const style = placement?.style
+  const mode = placement ? 'free' : 'docked'
+  const compact = placement?.compact === true
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Escape') {
@@ -103,7 +116,7 @@ export function TourCard() {
       )}
       <div
         ref={dialogRef}
-        className={`ct-tour-card${mode === 'anchored' ? '' : ` ct-tour-card-${mode}`}`}
+        className={`ct-tour-card${mode === 'docked' ? ' ct-tour-card-docked' : ''}${compact ? ' ct-tour-card-compact' : ''}`}
         style={style}
         role="dialog"
         aria-modal="true"

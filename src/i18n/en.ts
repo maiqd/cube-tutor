@@ -261,9 +261,9 @@ export const en = {
   'tour.practice-orbit.title': 'Look around the cube',
   'tour.practice-orbit.body': 'Press and drag on the empty space around the cube to turn the whole cube and see it from any side. On a touch screen, drag with one finger.',
   'tour.practice-twist.title': 'Turn a layer',
-  'tour.practice-twist.body': 'Press on a face of the cube and drag across it to turn that face. The layer turns the way you drag.',
+  'tour.practice-twist.body': 'In Twist it mode, press on a face of the cube and drag across it to turn that face. The layer turns the way you drag.',
   'tour.practice-keys.title': 'Turn it with the keyboard',
-  'tour.practice-keys.body': "Type a face letter (R, L, U, D, F or B) to turn that face clockwise. Add ' for counter-clockwise or 2 for a half turn: R, U', F2. Middle slices (M, E, S) are not supported.",
+  'tour.practice-keys.body': "In Twist it mode, type a face letter (R, L, U, D, F or B) to turn that face clockwise. Add ' for counter-clockwise or 2 for a half turn: R, U', F2. Middle slices (M, E, S) are not supported.",
   'tour.practice-modes.title': 'Pick how to set up your cube',
   'tour.practice-modes.body': 'Scramble mixes a cube for you, Type moves builds one from notation, and Twist it lets you mix your own. Then press Solve it for a step-by-step walkthrough.',
 } as const satisfies Record<CoreMessageId, string> & Record<string, string>

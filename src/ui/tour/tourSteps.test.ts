@@ -46,4 +46,12 @@ describe('TOUR_STEPS', () => {
       if (key.startsWith('tour.')) expect(value, key).not.toMatch(/khối(?! Rubik| này)/)
     }
   })
+
+  it('twist and keys steps say they work in Twist it mode (other modes show the cube read-only)', () => {
+    for (const id of ['practice-twist', 'practice-keys'] as const) {
+      const step = TOUR_STEPS.practice.find((s) => s.id === id)!
+      expect(en[step.bodyKey], `en ${id}`).toContain('Twist it')
+      expect(vi[step.bodyKey], `vi ${id}`).toContain('Tự xoay')
+    }
+  })
 })

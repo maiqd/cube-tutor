@@ -255,9 +255,9 @@ export const vi: Record<MessageKey, string> = {
   'tour.practice-orbit.title': 'Nhìn quanh khối Rubik',
   'tour.practice-orbit.body': 'Nhấn và kéo trên vùng trống quanh khối Rubik để xoay cả khối Rubik và xem từ mọi phía. Trên màn hình cảm ứng, hãy kéo bằng một ngón tay.',
   'tour.practice-twist.title': 'Xoay một tầng',
-  'tour.practice-twist.body': 'Nhấn vào một mặt của khối Rubik rồi kéo ngang qua mặt đó để xoay mặt ấy. Tầng sẽ xoay theo hướng bạn kéo.',
+  'tour.practice-twist.body': 'Ở chế độ Tự xoay, nhấn vào một mặt của khối Rubik rồi kéo ngang qua mặt đó để xoay mặt ấy. Tầng sẽ xoay theo hướng bạn kéo.',
   'tour.practice-keys.title': 'Xoay bằng bàn phím',
-  'tour.practice-keys.body': "Gõ chữ cái của mặt (R, L, U, D, F hoặc B) để xoay mặt đó theo chiều kim đồng hồ. Thêm ' để xoay ngược chiều, hoặc 2 để xoay nửa vòng: R, U', F2. Các tầng giữa (M, E, S) chưa được hỗ trợ.",
+  'tour.practice-keys.body': "Ở chế độ Tự xoay, gõ chữ cái của mặt (R, L, U, D, F hoặc B) để xoay mặt đó theo chiều kim đồng hồ. Thêm ' để xoay ngược chiều, hoặc 2 để xoay nửa vòng: R, U', F2. Các tầng giữa (M, E, S) chưa được hỗ trợ.",
   'tour.practice-modes.title': 'Chọn cách tạo khối Rubik',
   'tour.practice-modes.body': 'Xáo ngẫu nhiên trộn sẵn cho bạn, Nhập ký hiệu tạo khối Rubik từ các bước xoay, còn Tự xoay để bạn tự trộn. Sau đó nhấn Giải khối này để xem hướng dẫn từng bước.',
 }

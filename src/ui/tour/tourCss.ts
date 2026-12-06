@@ -6,7 +6,8 @@ export const tourCss = `
 .ct-tour-card { position: fixed; width: min(340px, calc(100vw - 24px)); box-sizing: border-box; padding: var(--ct-space-lg); background: var(--ct-surface); color: var(--ct-text); border: var(--ct-bw) solid var(--ct-border); border-radius: var(--ct-radius); box-shadow: var(--ct-shadow); }
 .ct-tour-card:focus { outline: none; }
 .ct-tour-card:focus-visible { outline: 2px solid var(--ct-focus); outline-offset: 2px; }
-.ct-tour-card-side { right: 24px; top: 50%; transform: translateY(-50%); }
+.ct-tour-card-compact { width: min(280px, calc(100vw - 24px)); }
+.ct-tour-card-compact .ct-tour-ill { display: none; }
 .ct-tour-card-docked { left: 50%; bottom: 12px; transform: translateX(-50%); }
 @media (min-width: 720px) { .ct-tour-card-docked { bottom: auto; top: 50%; transform: translate(-50%, -50%); } }
 .ct-tour-card h2 { margin: 0 0 var(--ct-space-sm); font-family: var(--ct-font-display); font-size: 1.15rem; }
