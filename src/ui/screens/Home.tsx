@@ -9,22 +9,23 @@ import { CubeScene } from '../scene/CubeScene'
 import { useReducedMotion } from '../scene/reducedMotion'
 import { createTwistController } from '../scene/twistController'
 import { progressStore, selectStageStatuses } from '../state/progressStore'
-import { useCurriculumText } from '../../i18n'
+import { useCurriculumText, useT, type MessageKey } from '../../i18n'
 
 const COMING_SOON = ['2x2', '4x4', 'Pyraminx']
 
 const stages: Stage[] = [...beginnerCurriculum.stages].sort((a, b) => a.order - b.order)
 
 type Status = 'locked' | 'in-progress' | 'done'
-const STATE: Record<Status, { word: string; icon: IconName }> = {
-  done: { word: 'Done', icon: 'check' },
-  'in-progress': { word: "You're here", icon: 'pin' },
-  locked: { word: 'Locked', icon: 'lock' },
+const STATE: Record<Status, { word: MessageKey; icon: IconName }> = {
+  done: { word: 'status.done', icon: 'check' },
+  'in-progress': { word: 'status.here', icon: 'pin' },
+  locked: { word: 'status.locked', icon: 'lock' },
 }
 
 export function Home({ store = progressStore }: { store?: typeof progressStore }) {
   const reducedMotion = useReducedMotion()
   const text = useCurriculumText()
+  const t = useT()
   const [controller] = useState(() => createTwistController())
   const completedLessons = useStore(store, (s) => s.completedLessons)
   const [cubeType, setCubeType] = useState('3x3')
@@ -37,8 +38,8 @@ export function Home({ store = progressStore }: { store?: typeof progressStore }
   const doneCount = stages.filter((s) => statuses[s.id] === 'done').length
   const current = stages.find((s) => statuses[s.id] === 'in-progress')
   const currentSub = current
-    ? `Stage ${stages.indexOf(current) + 1} · ${text.stages[current.id].title}`
-    : `All ${stages.length} stages done`
+    ? t('home.stageLabel', { n: stages.indexOf(current) + 1, title: text.stages[current.id].title })
+    : t('home.allDone', { n: stages.length })
 
   return (
     <div className="ct-home">
@@ -49,28 +50,28 @@ export function Home({ store = progressStore }: { store?: typeof progressStore }
       </div>
 
       <div className="ct-home-copy">
-        <p className="ct-eyebrow ct-eyebrow-night">Beginner method · 3x3</p>
+        <p className="ct-eyebrow ct-eyebrow-night">{t('home.eyebrow')}</p>
         <h1>
           Cube <span className="ct-mark">Tutor</span>
         </h1>
-        <p className="ct-tagline">Learn to solve the cube, one small step at a time.</p>
+        <p className="ct-tagline">{t('home.tagline')}</p>
         <div className="ct-cta-row">
           <Link className="ct-cta" to="/path">
             {started ? (
               <>
-                <span>Continue</span>
+                <span>{t('home.continue')}</span>
                 <span className="ct-cta-sub">{currentSub}</span>
               </>
             ) : (
-              'Learn the 3x3'
+              t('home.start')
             )}
           </Link>
           <Link className="ct-btn ct-btn-secondary" to="/practice">
-            Practice
+            {t('home.practice')}
           </Link>
         </div>
         <fieldset className="ct-picker">
-          <legend className="ct-eyebrow">Pick your puzzle</legend>
+          <legend className="ct-eyebrow">{t('home.pick')}</legend>
           {[...cubeTypes.keys()].map((id) => (
             <label key={id} className="ct-chip">
               <input type="radio" name="cube-type" value={id} checked={cubeType === id} onChange={() => setCubeType(id)} />
@@ -82,7 +83,7 @@ export function Home({ store = progressStore }: { store?: typeof progressStore }
             <label key={id} className="ct-chip">
               <input type="radio" name="cube-type" value={id} disabled />
               <span>{id}</span>
-              <span className="ct-badge">soon</span>
+              <span className="ct-badge">{t('home.soon')}</span>
             </label>
           ))}
         </fieldset>
@@ -91,14 +92,14 @@ export function Home({ store = progressStore }: { store?: typeof progressStore }
       <section className="ct-card ct-path-card" aria-labelledby="home-path">
         <div className="ct-path-head">
           <h2 id="home-path">
-            <span className="ct-title-toybox">Your path</span>
-            <span className="ct-title-night">Your splits</span>
+            <span className="ct-title-toybox">{t('home.path.toybox')}</span>
+            <span className="ct-title-night">{t('home.path.night')}</span>
           </h2>
           <p>
-            {doneCount} of {stages.length} stages done
+            {t('home.progress', { done: doneCount, total: stages.length })}
           </p>
         </div>
-        <progress className="ct-meter" max={stages.length} value={doneCount} aria-label="Stages done" />
+        <progress className="ct-meter" max={stages.length} value={doneCount} aria-label={t('home.stagesDone')} />
         <ol className="ct-board">
           {stages.map((stage, i) => {
             const status = statuses[stage.id]
@@ -109,7 +110,7 @@ export function Home({ store = progressStore }: { store?: typeof progressStore }
                 <span className="ct-tile-name">{text.stages[stage.id].title}</span>
                 <span className="ct-tile-state">
                   <Icon name={icon} />
-                  {word}
+                  {t(word)}
                 </span>
               </>
             )

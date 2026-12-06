@@ -4,34 +4,36 @@ import { useStore } from 'zustand'
 import { beginnerCurriculum } from '../../core/curriculum/beginner'
 import type { Stage } from '../../core/curriculum/types'
 import { progressStore, selectStageStatus } from '../state/progressStore'
-import { useCurriculumText } from '../../i18n'
+import { useCurriculumText, useT, type MessageKey, type TFunction } from '../../i18n'
 
 type Status = 'locked' | 'in-progress' | 'done'
 
-const STATUS_LABEL: Record<Status, string> = { locked: 'Locked', 'in-progress': 'In progress', done: 'Done' }
+const STATUS_LABEL: Record<Status, MessageKey> = { locked: 'status.locked', 'in-progress': 'status.inProgress', done: 'status.done' }
 
 const stages: Stage[] = [...beginnerCurriculum.stages].sort((a, b) => a.order - b.order)
 
-function algorithmCount(n: number): string {
-  if (n === 0) return 'No algorithms to memorize'
-  return n === 1 ? '1 algorithm' : `${n} algorithms`
+function algorithmCount(t: TFunction, n: number): string {
+  if (n === 0) return t('path.algorithms.none')
+  return n === 1 ? t('path.algorithms.one') : t('path.algorithms.many', { n })
 }
 
 function NodeBody({ stage, status }: { stage: Stage; status: Status }) {
   const text = useCurriculumText()
+  const t = useT()
   return (
     <>
       <span className="ct-node-title">{text.stages[stage.id].title}</span>
       <span className="ct-node-goal">{text.stages[stage.id].goal}</span>
       <span className="ct-node-meta">
-        <span>{algorithmCount(stage.algorithms.length)}</span>
-        <span className={`ct-status ct-status-${status}`}>{STATUS_LABEL[status]}</span>
+        <span>{algorithmCount(t, stage.algorithms.length)}</span>
+        <span className={`ct-status ct-status-${status}`}>{t(STATUS_LABEL[status])}</span>
       </span>
     </>
   )
 }
 
 export function Path({ store = progressStore }: { store?: typeof progressStore }) {
+  const t = useT()
   // completedLessons is a stable reference between changes; derive statuses from it.
   const completedLessons = useStore(store, (s) => s.completedLessons)
   const statuses = useMemo(
@@ -41,7 +43,7 @@ export function Path({ store = progressStore }: { store?: typeof progressStore }
 
   return (
     <section>
-      <h1>Your learning path</h1>
+      <h1>{t('path.title')}</h1>
       <ol className="ct-path">
         {stages.map((stage, i) => {
           const status = statuses[i]

@@ -5,6 +5,7 @@ import type { TwistController } from '../scene/twistController'
 import { createProgressStore } from '../state/progressStore'
 import { Library } from './Library'
 import { enText } from '../../test-utils/enText'
+import { localeStore } from '../../i18n/locale'
 
 const scene = vi.hoisted(() => ({ controller: undefined as TwistController | undefined }))
 vi.mock('../scene/CubeScene', () => ({
@@ -138,5 +139,24 @@ describe('playing', () => {
     act(() => first.tick(1e6))
     expect(play('Right hook')).toBeEnabled()
     expect(items.some((i) => i.hasAttribute('aria-current'))).toBe(false)
+  })
+})
+
+describe('Vietnamese', () => {
+  beforeEach(() => localeStore.getState().setLocale('vi'))
+
+  test('heading, states, unlock hint and buttons are translated', () => {
+    setup(lessonIds('first-layer'))
+    expect(screen.getByRole('heading', { level: 1, name: 'Thư viện thuật toán' })).toBeInTheDocument()
+    const list = screen.getByRole('list', { name: 'Thuật toán' })
+    const vcards = Array.from(list.children) as HTMLElement[]
+    const first = vcards[0]
+    expect(within(first).getByText('Đã học')).toBeInTheDocument()
+    expect(within(first).getByRole('button', { name: /^Phát / })).toBeInTheDocument()
+    expect(within(first).getByRole('link', { name: /^Xem trong bài học: / })).toHaveTextContent('Xem trong bài học')
+    expect(within(first).getByRole('list', { name: /– các nước xoay$/ })).toBeInTheDocument()
+    const locked = vcards[1]
+    expect(within(locked).getByText('Đã khóa')).toBeInTheDocument()
+    expect(within(locked).getByText(/^Mở khóa ở chặng: /)).toBeInTheDocument()
   })
 })

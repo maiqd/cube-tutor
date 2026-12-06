@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { Home } from './Home'
 import { createProgressStore } from '../state/progressStore'
+import { localeStore } from '../../i18n/locale'
 
 const sceneProps = vi.hoisted(() => ({ last: undefined as { autoRotate?: boolean } | undefined }))
 vi.mock('../scene/CubeScene', () => ({
@@ -50,5 +51,25 @@ describe('autoRotate honours prefers-reduced-motion', () => {
     stub(false)
     renderHome()
     expect(sceneProps.last?.autoRotate).toBe(true)
+  })
+})
+
+describe('Vietnamese', () => {
+  beforeEach(() => localeStore.getState().setLocale('vi'))
+
+  test('CTA, practice link, picker and path card are translated', () => {
+    renderHome()
+    expect(screen.getByRole('link', { name: 'Học giải 3x3' })).toHaveAttribute('href', '/path')
+    expect(screen.getByRole('link', { name: 'Luyện tập' })).toHaveAttribute('href', '/practice')
+    expect(screen.getByText('Chọn loại khối')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /2x2.*sắp có/ })).toBeDisabled()
+    expect(screen.getByText('Đã xong 0/7 chặng')).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: 'Số chặng đã xong' })).toBeInTheDocument()
+    expect(screen.getByText('Bạn đang ở đây')).toBeInTheDocument()
+  })
+
+  test('Continue shows the stage label', () => {
+    renderHome(['notation-hold'])
+    expect(screen.getByRole('link', { name: /Tiếp tục/ })).toHaveTextContent(/Chặng 1 · /)
   })
 })

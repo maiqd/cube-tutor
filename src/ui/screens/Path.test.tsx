@@ -4,6 +4,7 @@ import { Path } from './Path'
 import { createProgressStore } from '../state/progressStore'
 import { beginnerCurriculum } from '../../core/curriculum/beginner'
 import { enText } from '../../test-utils/enText'
+import { localeStore } from '../../i18n/locale'
 
 const stages = [...beginnerCurriculum.stages].sort((a, b) => a.order - b.order)
 const lessonIds = (i: number) => stages[i].lessons.map((l) => l.id)
@@ -78,4 +79,19 @@ test('stored garbage lesson ids do not crash', () => {
   renderPath(['nope', '__proto__', ''])
   expect(items()).toHaveLength(7)
   expect(within(items()[0]).getByText('In progress')).toBeInTheDocument()
+})
+
+describe('Vietnamese', () => {
+  beforeEach(() => localeStore.getState().setLocale('vi'))
+
+  test('heading, statuses and algorithm counts are translated', () => {
+    renderPath(lessonIds(0))
+    expect(screen.getByRole('heading', { level: 1, name: 'Lộ trình học của bạn' })).toBeInTheDocument()
+    expect(within(items()[0]).getByText('Xong')).toBeInTheDocument()
+    expect(within(items()[1]).getByText('Đang học')).toBeInTheDocument()
+    expect(within(items()[2]).getByText('Đã khóa')).toBeInTheDocument()
+    expect(within(items()[0]).getByText('Không có thuật toán nào cần nhớ')).toBeInTheDocument()
+    expect(within(items()[2]).getByText('1 thuật toán')).toBeInTheDocument()
+    expect(within(items()[3]).getByText('2 thuật toán')).toBeInTheDocument()
+  })
 })

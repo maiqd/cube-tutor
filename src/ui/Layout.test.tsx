@@ -48,7 +48,7 @@ test('in Vietnamese the nav, skip link and tool buttons are translated', () => {
   expect(screen.getByRole('link', { name: 'Lộ trình' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Luyện tập' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Thư viện' })).toBeInTheDocument()
-  expect(screen.getByRole('navigation', { name: 'Chính' })).toBeInTheDocument()
+  expect(screen.getByRole('navigation', { name: 'Điều hướng chính' })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: /Toy Box/ })).toHaveAccessibleName(/Đổi giao diện/)
   expect(screen.getByRole('button', { name: 'Âm thanh' })).toHaveAttribute('aria-pressed', 'false')
   fireEvent.click(screen.getByRole('button', { name: /Toy Box/ }))
