@@ -106,9 +106,9 @@ test.describe('Vietnamese', () => {
   test.use({ storageState: withLocale('vi') })
   test('practice tour is in Vietnamese and keeps notation untranslated', async ({ page }) => {
     await page.goto('./#/practice')
-    await expect(dialog(page, 'Nhìn quanh khối Rubik')).toBeVisible()
-    await page.getByRole('button', { name: 'Tiếp' }).click()
-    await page.getByRole('button', { name: 'Tiếp' }).click()
+    await expect(dialog(page, 'Quan sát quanh khối Rubik')).toBeVisible()
+    await page.getByRole('button', { name: 'Tiếp theo' }).click()
+    await page.getByRole('button', { name: 'Tiếp theo' }).click()
     await expect(dialog(page, 'Xoay bằng bàn phím')).toContainText("R, U', F2")
   })
 })
