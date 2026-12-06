@@ -3,6 +3,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { Path } from './Path'
 import { createProgressStore } from '../state/progressStore'
 import { beginnerCurriculum } from '../../core/curriculum/beginner'
+import { enText } from '../../test-utils/enText'
 
 const stages = [...beginnerCurriculum.stages].sort((a, b) => a.order - b.order)
 const lessonIds = (i: number) => stages[i].lessons.map((l) => l.id)
@@ -30,8 +31,8 @@ test('renders a heading and 7 stage titles in order', () => {
   renderPath()
   expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
   expect(items()).toHaveLength(7)
-  items().forEach((li, i) => expect(within(li).getByText(stages[i].title)).toBeInTheDocument())
-  expect(within(items()[1]).getByText(stages[1].goal)).toBeInTheDocument()
+  items().forEach((li, i) => expect(within(li).getByText(enText.stages[stages[i].id].title)).toBeInTheDocument())
+  expect(within(items()[1]).getByText(enText.stages[stages[1].id].goal)).toBeInTheDocument()
 })
 
 test('stage 0 complete: stage 1 in progress (link), stage 2 locked', () => {
@@ -52,7 +53,7 @@ test('fresh start: stage 0 in progress, rest locked', () => {
 
 test('locked node is aria-disabled and does not navigate on click or key', () => {
   const router = renderPath()
-  const locked = screen.getByText(stages[2].title).closest('[aria-disabled]') as HTMLElement
+  const locked = screen.getByText(enText.stages[stages[2].id].title).closest('[aria-disabled]') as HTMLElement
   expect(locked).toHaveAttribute('aria-disabled', 'true')
   fireEvent.click(locked)
   fireEvent.keyDown(locked, { key: 'Enter' })

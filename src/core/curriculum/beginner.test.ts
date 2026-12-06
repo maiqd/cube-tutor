@@ -93,3 +93,26 @@ describe('registry', () => {
     expect(m?.curriculum).toBe(beginnerCurriculum)
   })
 })
+
+describe('curriculum text', () => {
+  it('beginner has English text', () => {
+    expect(methods.get('beginner')!.text).toHaveProperty('en')
+  })
+
+  for (const [methodId, method] of methods) {
+    for (const [locale, text] of Object.entries(method.text)) {
+      it(`${methodId}/${locale} covers exactly the structure ids with non-empty text`, () => {
+        const stages = method.curriculum.stages
+        const stageIds = stages.map((s) => s.id)
+        const lessonIds = stages.flatMap((s) => s.lessons.map((l) => l.id))
+        const algIds = stages.flatMap((s) => s.algorithms.map((a) => a.id))
+        expect(Object.keys(text.stages).sort()).toEqual([...stageIds].sort())
+        expect(Object.keys(text.lessons).sort()).toEqual([...lessonIds].sort())
+        expect(Object.keys(text.algorithms).sort()).toEqual([...algIds].sort())
+        for (const e of Object.values(text.stages)) expect([e.title, e.goal].every((v) => v.trim().length > 0)).toBe(true)
+        for (const e of Object.values(text.lessons)) expect([e.title, e.body].every((v) => v.trim().length > 0)).toBe(true)
+        for (const e of Object.values(text.algorithms)) expect([e.name, e.description].every((v) => v.trim().length > 0)).toBe(true)
+      })
+    }
+  }
+})

@@ -1,6 +1,8 @@
 import { useCallback } from 'react'
 import { useStore } from 'zustand'
+import type { CurriculumText } from '../core/curriculum/types'
 import type { Msg } from '../core/messages'
+import { methods } from '../core/registry'
 import { en } from './en'
 import { vi } from './vi'
 import { localeStore, type Locale } from './locale'
@@ -40,4 +42,11 @@ export function useT(): TFunction {
 /** Render a core message (id plus params) as text with the given translator. */
 export function tm(t: TFunction, msg: Msg): string {
   return t(msg.id, msg.params)
+}
+
+/** Curriculum text for the active locale, falling back to English when a method has none for it. */
+export function useCurriculumText(methodId = 'beginner'): CurriculumText {
+  const locale = useLocale()
+  const text = methods.get(methodId)!.text
+  return text[locale] ?? text.en
 }

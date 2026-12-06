@@ -7,6 +7,7 @@ import type { Algorithm, Stage } from '../../core/curriculum/types'
 import { CubeScene } from '../scene/CubeScene'
 import { createTwistController, type TwistController } from '../scene/twistController'
 import { progressStore, selectStageStatuses } from '../state/progressStore'
+import { useCurriculumText } from '../../i18n'
 
 type Store = typeof progressStore
 
@@ -21,6 +22,7 @@ const entries = stages.flatMap((stage) => stage.algorithms.map((alg) => ({ stage
  * have no Play button.
  */
 export function Library({ store = progressStore }: { store?: Store }) {
+  const text = useCurriculumText()
   const completedLessons = useStore(store, (s) => s.completedLessons)
   const statuses = useMemo(
     () => selectStageStatuses({ completedLessons, soundOn: false }, beginnerCurriculum),
@@ -57,17 +59,18 @@ export function Library({ store = progressStore }: { store?: Store }) {
       </div>
       <ul className="ct-cards" aria-label="Algorithms">
         {entries.map(({ stage, alg }) => {
+          const algText = text.algorithms[alg.id]
           const learned = statuses[stage.id] === 'done'
           const step = playingId === alg.id ? alg.moves.length - queue.length : -1
           return (
             <li key={alg.id} className={`ct-card ${learned ? 'ct-card-learned' : 'ct-card-locked'}`}>
-              <h2>{alg.name}</h2>
+              <h2>{algText.name}</h2>
               <p className="ct-card-state">
                 <span className={`ct-status ${learned ? 'ct-status-done' : ''}`}>{learned ? 'Learned' : 'Locked'}</span>
-                {!learned && <span>Unlock at stage: {stage.title}</span>}
+                {!learned && <span>Unlock at stage: {text.stages[stage.id].title}</span>}
               </p>
-              <p>{alg.description}</p>
-              <ol className="ct-moves" aria-label={`${alg.name} moves`}>
+              <p>{algText.description}</p>
+              <ol className="ct-moves" aria-label={`${algText.name} moves`}>
                 {alg.moves.map((m, i) => (
                   <li key={i} className="ct-move" aria-current={i === step ? 'step' : undefined}>
                     {formatMoves([m])}
@@ -76,10 +79,10 @@ export function Library({ store = progressStore }: { store?: Store }) {
               </ol>
               {learned && (
                 <div className="ct-actions">
-                  <button type="button" className="ct-btn" disabled={!drained} aria-label={`Play ${alg.name}`} onClick={() => play(alg)}>
+                  <button type="button" className="ct-btn" disabled={!drained} aria-label={`Play ${algText.name}`} onClick={() => play(alg)}>
                     Play
                   </button>
-                  <Link className="ct-btn ct-btn-secondary" to={`/learn/${stage.id}`} aria-label={`See it in a lesson: ${alg.name}`}>
+                  <Link className="ct-btn ct-btn-secondary" to={`/learn/${stage.id}`} aria-label={`See it in a lesson: ${algText.name}`}>
                     See it in a lesson
                   </Link>
                 </div>

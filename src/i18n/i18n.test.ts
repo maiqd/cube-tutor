@@ -111,3 +111,17 @@ describe('core message ids', () => {
     expect(tm(t, { id: 'practice.error.empty' })).toBe('type a scramble first')
   })
 })
+
+describe('useCurriculumText', () => {
+  it('returns English text, and falls back to it when the locale has none', async () => {
+    const { renderHook, act } = await import('@testing-library/react')
+    const { localeStore } = await import('./locale')
+    const { useCurriculumText } = await import('./index')
+    const { enText } = await import('../test-utils/enText')
+    const { result } = renderHook(() => useCurriculumText())
+    expect(result.current).toBe(enText)
+    act(() => localeStore.getState().setLocale('vi'))
+    expect(result.current).toBe(enText) // no vi text registered yet
+    act(() => localeStore.getState().setLocale('en'))
+  })
+})

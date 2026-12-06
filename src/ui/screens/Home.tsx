@@ -9,6 +9,7 @@ import { CubeScene } from '../scene/CubeScene'
 import { useReducedMotion } from '../scene/reducedMotion'
 import { createTwistController } from '../scene/twistController'
 import { progressStore, selectStageStatuses } from '../state/progressStore'
+import { useCurriculumText } from '../../i18n'
 
 const COMING_SOON = ['2x2', '4x4', 'Pyraminx']
 
@@ -23,6 +24,7 @@ const STATE: Record<Status, { word: string; icon: IconName }> = {
 
 export function Home({ store = progressStore }: { store?: typeof progressStore }) {
   const reducedMotion = useReducedMotion()
+  const text = useCurriculumText()
   const [controller] = useState(() => createTwistController())
   const completedLessons = useStore(store, (s) => s.completedLessons)
   const [cubeType, setCubeType] = useState('3x3')
@@ -35,7 +37,7 @@ export function Home({ store = progressStore }: { store?: typeof progressStore }
   const doneCount = stages.filter((s) => statuses[s.id] === 'done').length
   const current = stages.find((s) => statuses[s.id] === 'in-progress')
   const currentSub = current
-    ? `Stage ${stages.indexOf(current) + 1} · ${current.title}`
+    ? `Stage ${stages.indexOf(current) + 1} · ${text.stages[current.id].title}`
     : `All ${stages.length} stages done`
 
   return (
@@ -104,7 +106,7 @@ export function Home({ store = progressStore }: { store?: typeof progressStore }
             const body = (
               <>
                 <span className="ct-tile-num">{i + 1}</span>
-                <span className="ct-tile-name">{stage.title}</span>
+                <span className="ct-tile-name">{text.stages[stage.id].title}</span>
                 <span className="ct-tile-state">
                   <Icon name={icon} />
                   {word}

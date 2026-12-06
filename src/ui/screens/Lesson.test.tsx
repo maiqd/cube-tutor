@@ -7,6 +7,7 @@ import type { Move } from '../../core/cube/types'
 import type { TwistController } from '../scene/twistController'
 import { createProgressStore } from '../state/progressStore'
 import { Lesson } from './Lesson'
+import { enText } from '../../test-utils/enText'
 
 // jsdom has no WebGL: a stub scene that hands the controller to the test so it can drive moves.
 const scene = vi.hoisted(() => ({ controller: undefined as TwistController | undefined, mounts: 0 }))
@@ -57,9 +58,9 @@ describe('stage and lesson content', () => {
   test('renders stage title, goal, lesson title and body', () => {
     renderLesson('first-layer')
     const stage = stages[2]
-    expect(screen.getByRole('heading', { level: 1, name: stage.title })).toBeInTheDocument()
-    expect(screen.getByText(stage.goal)).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: stage.lessons[0].title })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: enText.stages[stage.id].title })).toBeInTheDocument()
+    expect(screen.getByText(enText.stages[stage.id].goal)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: enText.lessons[stage.lessons[0].id].title })).toBeInTheDocument()
     expect(screen.getByText(/Put a white corner on the top layer/)).toBeInTheDocument()
   })
 
@@ -78,7 +79,7 @@ describe('stage and lesson content', () => {
   test('a locked stage is viewable but shows a gentle notice', () => {
     renderLesson('first-layer', [])
     expect(screen.getByText(/finish the previous stage first/i)).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1, name: stages[2].title })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: enText.stages[stages[2].id].title })).toBeInTheDocument()
   })
 
   test('an unlocked stage has no locked notice', () => {
@@ -99,18 +100,18 @@ describe('prev/next navigation', () => {
   test('moves through the lessons of the stage; last lesson links back to the path', () => {
     renderLesson('second-layer')
     const [first, second] = stages[3].lessons
-    expect(screen.getByRole('heading', { level: 2, name: first.title })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: enText.lessons[first.id].title })).toBeInTheDocument()
     expect(screen.getByText(/lesson 1 of 2/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /previous lesson/i })).toBeDisabled()
 
     fireEvent.click(screen.getByRole('button', { name: /next lesson/i }))
-    expect(screen.getByRole('heading', { level: 2, name: second.title })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: enText.lessons[second.id].title })).toBeInTheDocument()
     expect(screen.getByText(/lesson 2 of 2/i)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /next lesson/i })).toBeNull()
     expect(screen.getByRole('link', { name: /back to your path/i })).toHaveAttribute('href', '/path')
 
     fireEvent.click(screen.getByRole('button', { name: /previous lesson/i }))
-    expect(screen.getByRole('heading', { level: 2, name: first.title })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: enText.lessons[first.id].title })).toBeInTheDocument()
   })
 
   test('changing lesson resets the cube to a fresh solved controller', () => {

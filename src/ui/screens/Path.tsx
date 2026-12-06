@@ -4,6 +4,7 @@ import { useStore } from 'zustand'
 import { beginnerCurriculum } from '../../core/curriculum/beginner'
 import type { Stage } from '../../core/curriculum/types'
 import { progressStore, selectStageStatus } from '../state/progressStore'
+import { useCurriculumText } from '../../i18n'
 
 type Status = 'locked' | 'in-progress' | 'done'
 
@@ -17,10 +18,11 @@ function algorithmCount(n: number): string {
 }
 
 function NodeBody({ stage, status }: { stage: Stage; status: Status }) {
+  const text = useCurriculumText()
   return (
     <>
-      <span className="ct-node-title">{stage.title}</span>
-      <span className="ct-node-goal">{stage.goal}</span>
+      <span className="ct-node-title">{text.stages[stage.id].title}</span>
+      <span className="ct-node-goal">{text.stages[stage.id].goal}</span>
       <span className="ct-node-meta">
         <span>{algorithmCount(stage.algorithms.length)}</span>
         <span className={`ct-status ct-status-${status}`}>{STATUS_LABEL[status]}</span>

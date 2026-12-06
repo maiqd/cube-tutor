@@ -12,6 +12,7 @@ import { checkTryIt } from '../lesson/tryIt'
 import { CubeScene } from '../scene/CubeScene'
 import { createTwistController, type TwistController } from '../scene/twistController'
 import { progressStore, selectStageStatus, selectStageStatuses } from '../state/progressStore'
+import { useCurriculumText } from '../../i18n'
 
 type Store = typeof progressStore
 
@@ -46,6 +47,7 @@ export function Lesson({ store = progressStore }: { store?: Store }) {
 }
 
 function StageView({ stage, store }: { stage: Stage; store: Store }) {
+  const text = useCurriculumText()
   const completedLessons = useStore(store, (s) => s.completedLessons)
   const status = useMemo(
     () => selectStageStatus({ completedLessons, soundOn: false }, beginnerCurriculum, stage.id),
@@ -70,10 +72,10 @@ function StageView({ stage, store }: { stage: Stage; store: Store }) {
   const copy = lesson && (
     <div className="ct-lesson-copy">
       <h2>
-        {lesson.title}
+        {text.lessons[lesson.id].title}
         {completedLessons.includes(lesson.id) && <span className="ct-badge">completed</span>}
       </h2>
-      {paragraphs(lesson.body).map((p, i) => (
+      {paragraphs(text.lessons[lesson.id].body).map((p, i) => (
         <p key={i}>{p}</p>
       ))}
     </div>
@@ -111,10 +113,10 @@ function StageView({ stage, store }: { stage: Stage; store: Store }) {
             {`Stage ${stageNumber} · Lesson ${index + 1} of ${count}`}
           </p>
         )}
-        <h1>{stage.title}</h1>
+        <h1>{text.stages[stage.id].title}</h1>
         <p className="ct-lesson-goal">
           <span className="ct-goal-tag">Goal</span>
-          <span>{stage.goal}</span>
+          <span>{text.stages[stage.id].goal}</span>
         </p>
       </header>
       {status === 'locked' && (
@@ -153,7 +155,7 @@ function StageView({ stage, store }: { stage: Stage; store: Store }) {
               setIndex((i) => i + 1)
             }}
           >
-            {(readOnlyLesson ? 'Got it, next lesson' : 'Next lesson') + (nextLesson ? `: ${nextLesson.title}` : '')}
+            {(readOnlyLesson ? 'Got it, next lesson' : 'Next lesson') + (nextLesson ? `: ${text.lessons[nextLesson.id].title}` : '')}
             <Icon name="right" />
           </button>
         )}
@@ -176,6 +178,7 @@ type Verdict =
  * reset and an abandoned one is simply garbage — StrictMode double-inits are harmless.
  */
 function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: LessonData; store: Store; copy: ReactNode }) {
+  const text = useCurriculumText()
   const algorithms = lesson.algorithmRefs.map((id) => findAlgorithm(stage, id)).filter((a): a is Algorithm => !!a)
   const challenge = lesson.challengeAlgorithmId ? findAlgorithm(stage, lesson.challengeAlgorithmId) : undefined
 
@@ -255,13 +258,13 @@ function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: Less
       {algorithms.map((alg) => {
         const step = stepOf(alg)
         return (
-          <section key={alg.id} className="ct-algorithm" aria-label={alg.name}>
+          <section key={alg.id} className="ct-algorithm" aria-label={text.algorithms[alg.id].name}>
             <div className="ct-alg-head">
-              <h3>{alg.name}</h3>
+              <h3>{text.algorithms[alg.id].name}</h3>
               <span>{step >= 0 ? `Move ${Math.min(step + 1, alg.moves.length)} of ${alg.moves.length}` : `${alg.moves.length} moves`}</span>
             </div>
-            <p>{alg.description}</p>
-            <ol className="ct-moves" aria-label={`${alg.name} moves`}>
+            <p>{text.algorithms[alg.id].description}</p>
+            <ol className="ct-moves" aria-label={`${text.algorithms[alg.id].name} moves`}>
               {alg.moves.map((m, i) => (
                 <li key={i} className={`ct-move${i < step ? ' ct-move-past' : ''}`} aria-current={i === step ? 'step' : undefined}>
                   {formatMoves([m])}
@@ -300,7 +303,7 @@ function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: Less
           </div>
           <p className={`ct-feedback${shown ? ` ct-feedback-${shown.kind}` : ''}`} role="status" aria-live="polite">
             {shown?.kind === 'checking' && 'Checking your cube...'}
-            {shown?.kind === 'success' && `You did it! That is exactly what the ${challenge.name} does. Lesson complete.`}
+            {shown?.kind === 'success' && `You did it! That is exactly what the ${text.algorithms[challenge.id].name} does. Lesson complete.`}
             {shown?.kind === 'retry' &&
               'Not quite. Compare your cube with the moves above, press Reset cube, and try again. Every attempt teaches you something.'}
             {shown?.kind === 'no-moves' && 'Your cube is still solved. Make the moves first, then check.'}

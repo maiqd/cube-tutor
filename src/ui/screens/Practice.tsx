@@ -8,7 +8,7 @@ import { beginnerCurriculum } from '../../core/curriculum/beginner'
 import type { Stage } from '../../core/curriculum/types'
 import type { Msg } from '../../core/messages'
 import type { Solution, SolutionStep } from '../../core/solver/types'
-import { tm, useT } from '../../i18n'
+import { tm, useCurriculumText, useT } from '../../i18n'
 import { createPlayback, locateMove, SPEEDS, type Playback } from '../practice/playback'
 import {
   celebration,
@@ -81,6 +81,7 @@ function readOnly(c: TwistController): TwistController {
 
 export function Practice({ store = progressStore }: { store?: Store }) {
   const t = useT()
+  const curText = useCurriculumText()
   const completedLessons = useStore(store, (s) => s.completedLessons)
   const learned = useMemo(
     () => selectLearnedStageIds({ completedLessons, soundOn: false }, beginnerCurriculum),
@@ -283,7 +284,7 @@ export function Practice({ store = progressStore }: { store?: Store }) {
           <p>The stages you have learned can't start on this cube yet: each stage builds on the one before it.</p>
           {outcome.next && (
             <p>
-              <Link to={`/learn/${outcome.next.id}`}>Next up: {outcome.next.title}</Link>
+              <Link to={`/learn/${outcome.next.id}`}>Next up: {curText.stages[outcome.next.id].title}</Link>
             </p>
           )}
         </div>
@@ -328,6 +329,7 @@ function groupByGoal(steps: SolutionStep[], stageIds: string[]): Group[] {
 
 function Walkthrough({ outcome, learned, reducedMotion, onRestart, onChangeCube }: WalkthroughProps) {
   const t = useT()
+  const curText = useCurriculumText()
   const { solution, stageIds, playback } = outcome
   const snap = useSyncExternalStore(playback.subscribe, playback.getSnapshot)
   const moves = useMemo(() => solution.steps.map((s) => s.moves), [solution])
@@ -351,7 +353,7 @@ function Walkthrough({ outcome, learned, reducedMotion, onRestart, onChangeCube 
       {banner && (
         <p className="ct-celebrate" role="status">
           {tm(t, banner)}{' '}
-          {next && <Link to={`/learn/${next.id}`}>Next up: {next.title}</Link>}
+          {next && <Link to={`/learn/${next.id}`}>Next up: {curText.stages[next.id].title}</Link>}
         </p>
       )}
 
