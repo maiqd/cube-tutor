@@ -1,4 +1,4 @@
-import { createThemeStore, bindThemeToDocument, THEME_KEY } from './themeStore'
+import { createThemeStore, bindThemeToDocument, THEME_COLORS, THEME_KEY } from './themeStore'
 import { memoryStorage, type ProgressStorage } from './progressStore'
 
 const light = () => false
@@ -59,5 +59,29 @@ describe('themeStore', () => {
     off()
     store.getState().setTheme('toybox')
     expect(root.dataset.theme).toBe('night')
+  })
+
+  it('bindThemeToDocument syncs <meta name="theme-color"> on mount and toggle', () => {
+    const store = createThemeStore(memoryStorage(), light)
+    const root = document.createElement('html')
+    const meta = document.createElement('meta')
+    meta.name = 'theme-color'
+    const off = bindThemeToDocument(store, root, meta)
+    expect(meta.content).toBe(THEME_COLORS.toybox)
+    store.getState().setTheme('night')
+    expect(meta.content).toBe(THEME_COLORS.night)
+    off()
+    store.getState().setTheme('toybox')
+    expect(meta.content).toBe(THEME_COLORS.night)
+  })
+
+  it('bindThemeToDocument does not throw when no theme-color meta exists', () => {
+    const store = createThemeStore(memoryStorage(), dark)
+    const root = document.createElement('html')
+    const off = bindThemeToDocument(store, root, null)
+    expect(root.dataset.theme).toBe('night')
+    store.getState().setTheme('toybox')
+    expect(root.dataset.theme).toBe('toybox')
+    off()
   })
 })

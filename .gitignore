@@ -25,6 +25,7 @@ dist-ssr
 
 # Superpowers SDD scratch (ledger, briefs, review packages)
 .superpowers/
+.worktrees/
 
 # Playwright artifacts
 test-results/

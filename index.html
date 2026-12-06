@@ -5,6 +5,10 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fff4de" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Cube Tutor" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>Cube Tutor</title>
     <script>
       // Set the theme before first paint (no flash). Mirrors themeStore: a saved choice wins,
@@ -16,6 +20,8 @@
           t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'toybox';
         }
         document.documentElement.setAttribute('data-theme', t);
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', t === 'night' ? '#0f1014' : '#fff4de');
       })();
     </script>
     <style>
