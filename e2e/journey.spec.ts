@@ -52,3 +52,27 @@ test('journey: home → path → lesson → Play → Try-it by keyboard → Prac
   await expect.poll(() => page.evaluate(() => window.__cubeTutor!.cube)).toBe(SOLVED)
   await expect(page.locator('.ct-playback-status')).toContainText(/solved/i)
 })
+
+test('fresh learner (empty storage): reading lessons unlocks the next stages', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./#/path')
+  const items = page.getByRole('listitem')
+  await expect(items).toHaveCount(7)
+  await expect(items.nth(1)).toContainText('Locked')
+  await expect(items.nth(1).getByRole('link')).toHaveCount(0)
+
+  // Stage 0: two read-only lessons.
+  await items.nth(0).getByRole('link').click()
+  await page.getByRole('button', { name: /got it, next lesson/i }).click()
+  await page.getByRole('link', { name: /got it, back to your path/i }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Your learning path' })).toBeVisible()
+  await expect(items.nth(1)).not.toContainText('Locked')
+  await expect(items.nth(1).getByRole('link')).toHaveAttribute('href', '#/learn/cross')
+  await expect(items.nth(2)).toContainText('Locked')
+
+  // Stage 1 (cross): a single read-only lesson unlocks first-layer.
+  await items.nth(1).getByRole('link').click()
+  await page.getByRole('link', { name: /got it, back to your path/i }).click()
+  await expect(items.nth(2)).not.toContainText('Locked')
+  await expect(items.nth(2).getByRole('link')).toHaveAttribute('href', '#/learn/first-layer')
+})

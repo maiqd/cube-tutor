@@ -123,6 +123,25 @@ describe('prev/next navigation', () => {
   })
 })
 
+describe('completion by reading', () => {
+  test('a lesson without a challenge completes via the explicit Got-it action', () => {
+    const { store, completeLesson } = renderLesson('notation', [])
+    expect(store.getState().completedLessons).toEqual([])
+    fireEvent.click(screen.getByRole('button', { name: /got it, next lesson/i }))
+    expect(completeLesson).toHaveBeenCalledWith('notation-hold')
+    expect(store.getState().completedLessons).toContain('notation-hold')
+    fireEvent.click(screen.getByRole('link', { name: /back to your path/i }))
+    expect(store.getState().completedLessons).toContain('notation-moves')
+  })
+
+  test('a lesson with a challenge is not completed by Next', () => {
+    const { store, completeLesson } = renderLesson('second-layer')
+    fireEvent.click(screen.getByRole('button', { name: /^next lesson/i }))
+    expect(completeLesson).not.toHaveBeenCalled()
+    expect(store.getState().completedLessons).not.toContain('second-layer-right')
+  })
+})
+
 describe('Play', () => {
   test('enqueues the algorithm on a fresh solved cube', () => {
     renderLesson('first-layer')

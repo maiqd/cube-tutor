@@ -23,10 +23,10 @@ afterEach(() => {
 
 test('theme toggle shows the current theme in text and switches it', () => {
   renderLayout()
-  const btn = screen.getByRole('button', { name: 'Theme: Toy Box' })
+  const btn = screen.getByRole('button', { name: 'Switch theme (currently Toy Box)' })
   fireEvent.click(btn)
   expect(themeStore.getState().theme).toBe('night')
-  expect(screen.getByRole('button', { name: 'Theme: Night Session' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Switch theme (currently Night Session)' })).toBeInTheDocument()
 })
 
 test('sound toggle is a labelled pressed-state button wired to the store', () => {

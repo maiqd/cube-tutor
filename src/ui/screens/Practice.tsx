@@ -141,7 +141,7 @@ export function Practice({ store = progressStore }: { store?: Store }) {
       if (!parsed.ok) return // Solve it is disabled; the inline error explains why
       result = runSolve({ mode: 'typed', text }, learned)
     } else {
-      result = runSolve({ mode: 'twisted' }, learned, twistCube.cube)
+      result = runSolve({ mode: 'twisted' }, learned, engine3x3.applyMoves(twistCube.cube, [...twistCube.queue]))
     }
 
     if (!result.ok) setOutcome({ kind: 'error', message: result.error })

@@ -280,6 +280,16 @@ describe('other input modes', () => {
     expect(controller().cube).toBe(twisted)
   })
 
+  test('twisted mode: a queued, not-yet-landed move is included in the solve', () => {
+    renderPractice()
+    chooseMode(/twist it/i)
+    act(() => controller().enqueue(parseNotation("R U F'"))) // no tick: nothing has landed
+    expect(controller().cube).toBe(SOLVED_3x3)
+    fireEvent.click(solveButton())
+    expect(walkthrough()).not.toBeNull()
+    expect(controller().cube).toBe(engine3x3.applyMoves(SOLVED_3x3, parseNotation("R U F'")))
+  })
+
   test('impossible state (dev seam) → friendly message and no steps (invariant 1)', () => {
     renderPractice()
     const s = SOLVED_3x3.split('')

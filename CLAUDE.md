@@ -4,16 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-This repo is **docs-only** — there is no source code yet. Two documents are the whole project:
+The v1 app is **implemented and runnable** (Vite + React + three.js, plan Tasks 1-17 done; Task 18 is the owner's publish gate). Key documents:
 
 - `docs/superpowers/specs/2026-12-05-cube-tutor-design.md` — the design: intent, goals / non-goals / anti-goals, product design, and the architecture decisions already made *with their reasoning*. Read this before changing anything structural; it records why each option was rejected.
-- `docs/superpowers/plans/2026-12-05-cube-tutor.md` — the v1 implementation plan: 18 tasks, each listing files, the interfaces produced/consumed, and TDD steps.
+- `docs/superpowers/plans/2026-12-05-cube-tutor.md` — the v1 implementation plan: 18 tasks, each listing files, the interfaces produced/consumed, and TDD steps. Tasks track progress with `- [ ]` checkboxes; commit at the end of every task using the commit message the task specifies. New specs/plans go in those same `docs/superpowers/` subdirectories.
+- `docs/mockups/` — the visual-direction mockups the owner reacted to.
 
-The plan is the work queue. To execute it, use the `superpowers:subagent-driven-development` (recommended) or `superpowers:executing-plans` skill — the plan requires it. Tasks track progress with `- [ ]` checkboxes: check them off as you go, and commit at the end of every task using the commit message the task specifies. New specs/plans go in those same `docs/superpowers/` subdirectories.
+Remaining work is driven by the plan (use `superpowers:subagent-driven-development` or `superpowers:executing-plans`).
 
 ## Commands
 
-Nothing is runnable until Task 1 scaffolds the Vite app. Once it exists:
+The app is scaffolded; these all work:
 
 | Command | Purpose |
 |---|---|
@@ -39,6 +40,9 @@ Node 22 / npm 11. The plan defines no lint step; create-vite 9 ships an **oxlint
 
 - **White on the bottom.** The solved cube has D white and U yellow. Solver stages and lessons both assume this; the cube is never flipped.
 - **HTM notation, uppercase faces only.** `parseNotation` accepts `U D L R F B` with optional `'` or `2`. Input layers normalize case *before* calling it. Invalid tokens throw `NotationError`.
+- **Solved colors:** U yellow, D white, F green, B blue, R orange, L red.
+- **Theme:** two themes (`toybox`, `night`) applied via a `data-theme` attribute; the choice is stored under localStorage key `cube-tutor/theme/v1` (same in-memory fallback rule as progress).
+- **Lesson completion:** a lesson with a Try-it challenge completes only on Try-it success; one without (`challengeAlgorithmId` unset) completes when the learner clicks its "Got it" next/finish action.
 - **localStorage key `cube-tutor/progress/v1`.** The app must work when storage is unavailable — in-memory fallback, no crash.
 - **Vite `base: '/cube-tutor/'` plus hash routing.** Both are required for deep links to survive on GitHub Pages.
 - **Stage status is all-or-nothing.** A stage is `done` only when *every* lesson in it is complete; stage N stays `locked` until N-1 is `done`.

@@ -621,7 +621,7 @@ stage ids deep-equal ['notation','cross','first-layer','second-layer','yellow-cr
 - Consumes: everything from Tasks 1–16.
 - Produces: the polished app — the owner-chosen visual direction applied through `theme.ts`; framer-motion screen transitions; phone-first responsive layout; full keyboard navigation with focus management; `prefers-reduced-motion` honored globally (controller + framer-motion); a subtle synthesized twist sound (Web Audio, no assets) gated by the store's `soundOn` and mutable in the UI.
 
-- [ ] **Step 1: Mockups for the owner** — produce 2–3 visual directions as standalone HTML mockups (home + lesson screens) in `docs/mockups/`, then **pause and present them to the owner**; implement the direction they pick. (Spec: "the owner will react to mockups before implementation locks in.")
+- [x] **Step 1: Mockups for the owner** — produce 2–3 visual directions as standalone HTML mockups (home + lesson screens) in `docs/mockups/`, then **pause and present them to the owner**; implement the direction they pick. (Spec: "the owner will react to mockups before implementation locks in.")
 
 - [x] **Step 2: Apply the chosen direction** through `theme.ts` + framer-motion transitions; screens keep their logic untouched.
 

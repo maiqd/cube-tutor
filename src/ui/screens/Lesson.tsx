@@ -53,6 +53,11 @@ function StageView({ stage, store }: { stage: Stage; store: Store }) {
   const lesson: LessonData | undefined = stage.lessons[index]
   const count = stage.lessons.length
   const isLast = index >= count - 1
+  // A lesson with no Try-it challenge is complete once the learner has read it and moves on.
+  const markRead = () => {
+    if (lesson && !lesson.challengeAlgorithmId) store.getState().completeLesson(lesson.id)
+  }
+  const readOnlyLesson = !!lesson && !lesson.challengeAlgorithmId
 
   return (
     <section className="ct-lesson">
@@ -86,12 +91,19 @@ function StageView({ stage, store }: { stage: Stage; store: Store }) {
           Previous lesson
         </button>
         {isLast ? (
-          <Link className="ct-btn" to="/path">
-            Back to your path
+          <Link className="ct-btn" to="/path" onClick={markRead}>
+            {readOnlyLesson ? 'Got it, back to your path' : 'Back to your path'}
           </Link>
         ) : (
-          <button type="button" className="ct-btn" onClick={() => setIndex((i) => i + 1)}>
-            Next lesson
+          <button
+            type="button"
+            className="ct-btn"
+            onClick={() => {
+              markRead()
+              setIndex((i) => i + 1)
+            }}
+          >
+            {readOnlyLesson ? 'Got it, next lesson' : 'Next lesson'}
           </button>
         )}
       </nav>

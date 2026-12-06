@@ -41,7 +41,11 @@ export function Layout() {
             <NavLink to="/library">Library</NavLink>
           </nav>
           <div className="ct-tools">
-            <button type="button" className="ct-toggle" onClick={() => themeStore.getState().toggleTheme()}>
+            <button
+              type="button"
+              className="ct-toggle"
+              aria-label={`Switch theme (currently ${THEME_LABELS[theme]})`}
+              onClick={() => themeStore.getState().toggleTheme()}>
               Theme: {THEME_LABELS[theme]}
             </button>
             <button type="button" className="ct-toggle" aria-pressed={soundOn} onClick={() => progressStore.getState().toggleSound()}>
