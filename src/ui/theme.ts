@@ -517,6 +517,11 @@ button.ct-move-btn:focus-visible { outline: 2px solid var(--ct-accent); outline-
   .ct-trail li { height: 1.4rem; }
   .ct-tile-state { font-size: 0.75rem; }
   [data-theme='night'] .ct-home-copy { padding-inline: 0; }
+  /* Keep the cube pinned in view while the learner scrolls to buttons below it. */
+  .ct-lesson-scene { position: sticky; top: var(--ct-space-sm); z-index: 5; height: 38vh; min-height: 13rem; max-height: 18rem; display: flex; flex-direction: column; }
+  .ct-lesson-scene .cube-scene { flex: 1 1 0; min-height: 0; height: auto; }
+  /* Caption sits below the cube instead of covering it. */
+  [data-theme='toybox'] .ct-lesson-scene .ct-caption { position: static; flex: none; margin: 0 0.5rem 0.5rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .ct-hint { animation: ct-hint-in 0.2s ease-out; }
