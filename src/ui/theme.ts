@@ -390,6 +390,9 @@ a.ct-tile:hover .ct-tile-name { text-decoration: underline; }
 .ct-lesson-copy h2 { font-weight: 900; font-size: 1.3rem; display: flex; flex-wrap: wrap; align-items: center; gap: var(--ct-space-sm); }
 .ct-lesson-copy p { margin: 0; max-width: 38rem; font-size: 1.02rem; }
 .ct-lesson-scene { position: relative; background: var(--ct-scene); height: min(50vh, 24rem); min-height: 20rem; }
+.ct-reset { margin-top: var(--ct-space-lg, 1.5rem); display: flex; }
+.ct-reset-confirm { display: flex; flex-direction: column; gap: var(--ct-space-sm); padding: var(--ct-space-md); border: var(--ct-bw) dashed var(--ct-border); border-radius: var(--ct-radius); background: var(--ct-surface); }
+.ct-reset-confirm p { margin: 0; }
 .ct-figure { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--ct-space-md); padding: var(--ct-space-md); border: var(--ct-bw) solid var(--ct-border); border-radius: var(--ct-radius); background: var(--ct-surface); }
 .ct-figure-diagram { flex: none; width: min(100%, 16rem); height: auto; }
 .ct-figure figcaption { flex: 1 1 14rem; max-width: 34rem; line-height: 1.5; }

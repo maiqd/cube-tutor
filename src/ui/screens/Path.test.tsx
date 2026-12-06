@@ -106,3 +106,27 @@ test('every stage card carries a decorative sticker diagram, locked ones too', (
   // the diagram must not leak into the link's accessible name
   expect(screen.getByRole('link', { name: new RegExp(`^${enText.stages[stages[0].id].title}`) })).toBeInTheDocument()
 })
+
+test('Reset path asks first, then clears completed lessons; hidden when there is no progress', () => {
+  renderPath()
+  expect(screen.queryByRole('button', { name: 'Reset path' })).toBeNull()
+})
+
+test('Reset path: cancel keeps progress, confirm unlocks nothing and clears it', () => {
+  const store = createProgressStore({
+    getItem: () => JSON.stringify({ completedLessons: lessonIds(0), soundOn: true }),
+    setItem() {},
+    removeItem() {},
+  })
+  const router = createMemoryRouter([{ path: '/path', element: <Path store={store} /> }], { initialEntries: ['/path'] })
+  render(<RouterProvider router={router} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Reset path' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Keep my progress' }))
+  expect(store.getState().completedLessons).toEqual(lessonIds(0))
+  fireEvent.click(screen.getByRole('button', { name: 'Reset path' }))
+  expect(screen.getByRole('alertdialog')).toHaveTextContent(/clears all your completed lessons/i)
+  fireEvent.click(screen.getByRole('button', { name: 'Yes, reset my path' }))
+  expect(store.getState().completedLessons).toEqual([])
+  expect(store.getState().soundOn).toBe(true) // only the path is reset
+  expect(screen.queryByRole('button', { name: 'Reset path' })).toBeNull()
+})

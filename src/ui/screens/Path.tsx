@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore } from 'zustand'
 import { beginnerCurriculum } from '../../core/curriculum/beginner'
@@ -47,6 +47,8 @@ export function Path({ store = progressStore }: { store?: typeof progressStore }
     [completedLessons],
   )
 
+  const [confirming, setConfirming] = useState(false)
+
   return (
     <section>
       <h1>{t('path.title')}</h1>
@@ -69,6 +71,33 @@ export function Path({ store = progressStore }: { store?: typeof progressStore }
           )
         })}
       </ol>
+      {completedLessons.length > 0 && (
+        <div className="ct-reset">
+          {confirming ? (
+            <div role="alertdialog" aria-label={t('path.resetButton')} className="ct-reset-confirm">
+              <p>{t('path.resetConfirm')}</p>
+              <div className="ct-actions">
+                <button
+                  type="button"
+                  className="ct-btn"
+                  onClick={() => {
+                    store.getState().resetProgress()
+                    setConfirming(false)
+                  }}>
+                  {t('path.resetYes')}
+                </button>
+                <button type="button" className="ct-btn ct-btn-secondary" autoFocus onClick={() => setConfirming(false)}>
+                  {t('path.resetNo')}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button type="button" className="ct-btn ct-btn-secondary" onClick={() => setConfirming(true)}>
+              {t('path.resetButton')}
+            </button>
+          )}
+        </div>
+      )}
     </section>
   )
 }
