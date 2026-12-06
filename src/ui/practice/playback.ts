@@ -1,3 +1,4 @@
+import { engine3x3 } from '../../core/cube/cube3'
 import type { Move } from '../../core/cube/types'
 import type { TwistController } from '../scene/twistController'
 
@@ -22,6 +23,10 @@ export interface Playback {
   pause(): void
   /** Enqueue the rest of the current solution step (a whole step from a step boundary), then pause. */
   step(): void
+  /** Advance exactly one move, then pause. */
+  stepMove(): void
+  /** Undo one move (instantly) and pause. No-op at the start. */
+  stepBack(): void
   /** Playback speed multiplier; non-positive / non-finite values are ignored. */
   setSpeed(speed: number): void
   subscribe(listener: () => void): () => void
@@ -29,7 +34,7 @@ export interface Playback {
   getSnapshot(): PlaybackSnapshot
 }
 
-export const SPEEDS = [0.5, 1, 2] as const
+export const SPEEDS = [0.25, 0.5, 1, 2] as const
 
 /** Map a flat move index to its (step, move-within-step); empty steps are skipped. Null past the end. */
 export function locateMove(steps: readonly (readonly Move[])[], index: number): { step: number; move: number } | null {
@@ -55,7 +60,16 @@ export function locateMove(steps: readonly (readonly Move[])[], index: number): 
 export function createPlayback(
   inner: TwistController,
   steps: readonly (readonly Move[])[],
-  opts: { instant?: boolean } = {},
+  opts: {
+    instant?: boolean
+    /** Starting speed multiplier (default 1). */
+    speed?: number
+    /**
+     * Rest between moves while playing, in ms at 1× (stretches at slower speeds), so the
+     * learner can read what just happened. Ignored when `instant`. Default 0.
+     */
+    gapMs?: number
+  } = {},
 ): Playback {
   const flat: Move[] = steps.flatMap((s) => [...s])
   const total = flat.length
@@ -67,8 +81,11 @@ export function createPlayback(
   }
 
   let status: PlaybackStatus = total === 0 ? 'finished' : 'idle'
-  let speed = 1
+  const gapMs = instant ? 0 : Math.max(0, opts.gapMs ?? 0)
+  const start = inner.cube
+  let speed = opts.speed && Number.isFinite(opts.speed) && opts.speed > 0 ? opts.speed : 1
   let sent = 0
+  let gapLeft = 0
   const listeners = new Set<() => void>()
   let snapshot: PlaybackSnapshot = { status, speed, done: 0, total }
 
@@ -86,9 +103,18 @@ export function createPlayback(
     sent = upTo
   }
 
-  /** Hand the controller more moves if playing; detect the end. */
-  const feed = () => {
-    if (status === 'playing' && inner.queue.length === 0 && sent < total) send(instant ? total : sent + 1)
+  /** Hand the controller more moves if playing; detect the end. `idleDt` is scaled time spent idle. */
+  const feed = (idleDt = 0) => {
+    if (status === 'playing' && inner.queue.length === 0 && sent < total) {
+      if (instant) send(total)
+      else {
+        if (gapLeft > 0) gapLeft -= idleDt
+        if (gapLeft <= 0) {
+          send(sent + 1)
+          gapLeft = gapMs
+        }
+      }
+    }
     if (sent === total && inner.queue.length === 0 && status !== 'idle') status = 'finished'
     emit()
   }
@@ -97,9 +123,13 @@ export function createPlayback(
     enqueue() {
       // Learner input is ignored during a walkthrough.
     },
+    jump() {
+      // Learner input is ignored during a walkthrough.
+    },
     tick(dtMs) {
+      const wasIdle = inner.queue.length === 0
       inner.tick(dtMs * speed)
-      feed()
+      feed(wasIdle ? dtMs * speed : 0)
     },
     subscribe: (l) => inner.subscribe(l),
     get cube() {
@@ -134,6 +164,24 @@ export function createPlayback(
     step() {
       if (status === 'finished' || sent >= total) return
       send(ends.find((e) => e > sent) ?? total)
+      status = 'paused'
+      emit()
+    },
+    stepMove() {
+      if (status === 'finished' || sent >= total) return
+      send(sent + 1)
+      gapLeft = 0
+      status = 'paused'
+      emit()
+    },
+    stepBack() {
+      const done = Math.max(0, sent - inner.queue.length)
+      // A move still in flight is cancelled rather than undone: back goes to what had landed.
+      const target = inner.queue.length > 0 ? done : done - 1
+      if (target < 0 || (target === done && done === 0 && inner.queue.length === 0)) return
+      inner.jump(engine3x3.applyMoves(start, flat.slice(0, target)))
+      sent = target
+      gapLeft = 0
       status = 'paused'
       emit()
     },

@@ -60,6 +60,7 @@ function readOnly(c: TwistController): TwistController {
   return {
     enqueue() {},
     tick: (dt) => c.tick(dt),
+    jump() {},
     subscribe: (l) => c.subscribe(l),
     get cube() {
       return c.cube
