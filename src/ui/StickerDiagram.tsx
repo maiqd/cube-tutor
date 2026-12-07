@@ -29,14 +29,17 @@ const HEIGHT = 3 * FACE_SIZE - FACE_GAP
 export function StickerDiagram({
   state,
   showFaceLetters = false,
+  highlight,
   label,
   className,
 }: {
   state: string
   showFaceLetters?: boolean
+  highlight?: readonly number[]
   label?: string
   className?: string
 }) {
+  const highlighted = highlight && highlight.length > 0 ? new Set(highlight) : null
   return (
     <svg
       className={`ct-diagram${className ? ` ${className}` : ''}`}
@@ -52,13 +55,21 @@ export function StickerDiagram({
         return (
           <g key={face} data-face={face}>
             {Array.from({ length: 9 }, (_, i) => {
-              const ch = state[f * 9 + i]
+              const idx = f * 9 + i
+              const ch = state[idx]
               const ghost = ch === GHOST || !(ch in STICKER_COLORS)
+              const isHighlighted = !!highlighted?.has(idx)
+              const cls = ghost
+                ? 'ct-sticker ct-sticker-ghost'
+                : isHighlighted
+                  ? 'ct-sticker ct-sticker-highlight'
+                  : 'ct-sticker'
               return (
                 <rect
                   key={i}
-                  className={ghost ? 'ct-sticker ct-sticker-ghost' : 'ct-sticker'}
+                  className={cls}
                   data-sticker={ghost ? 'ghost' : ch}
+                  data-highlight={isHighlighted ? 'true' : undefined}
                   x={x0 + (i % 3) * CELL + GAP / 2}
                   y={y0 + Math.floor(i / 3) * CELL + GAP / 2}
                   width={CELL - GAP}

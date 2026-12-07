@@ -158,6 +158,7 @@ a.ct-node:hover { border-color: var(--ct-accent); }
 .ct-node-diagram { flex: none; width: 9.5rem; height: auto; }
 .ct-diagram .ct-sticker { stroke: var(--ct-border); stroke-width: 0.5; }
 .ct-diagram .ct-sticker-ghost { fill: var(--ct-border); opacity: 0.35; stroke: none; }
+.ct-diagram .ct-sticker-highlight { stroke: var(--ct-text); stroke-width: 1.6; paint-order: stroke; }
 .ct-diagram-letter { font: 700 8px var(--ct-font-display); fill: #111; paint-order: stroke; stroke: rgba(255, 255, 255, 0.75); stroke-width: 1.4px; }
 .ct-node-locked .ct-node-diagram { opacity: 0.8; filter: grayscale(0.35); }
 @media (max-width: 30rem) { .ct-node { flex-direction: column; align-items: flex-start; } .ct-node-diagram { width: 100%; max-width: 12rem; } }
