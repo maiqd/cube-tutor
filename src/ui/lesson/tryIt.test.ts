@@ -3,6 +3,7 @@ import { parseNotation } from '../../core/cube/moves'
 import { beginnerCurriculum } from '../../core/curriculum/beginner'
 import type { Algorithm } from '../../core/curriculum/types'
 import { checkTryIt, expectedStateAfter, setupStateFor } from './tryIt'
+import { goalStateFor } from './lessonVisuals'
 import { stageDiagram } from '../path/stageDiagrams'
 
 const allAlgorithms = beginnerCurriculum.stages.flatMap((s) => s.algorithms)
@@ -55,4 +56,14 @@ test('setupStateFor respects a stage-masked goal state so Play lands on the expe
   expect(setup).not.toBe(goal)
   expect(engine3x3.applyMoves(setup, yellowCross.moves)).toBe(goal)
   expect(checkTryIt(goal, yellowCross, setup)).toBe(true)
+})
+
+test('checkTryIt matches visible stickers so invisible turns on greyed-out layers never fail a solved stage', () => {
+  const goal = goalStateFor('first-layer-right-hook')
+  const setup = setupStateFor(rightHook, goal)
+  // Both R U R' and R U R' U look 100% identical to R U R' U' when the top layer is greyed out.
+  expect(checkTryIt(engine3x3.applyMoves(setup, parseNotation("R U R'")), rightHook, setup)).toBe(true)
+  expect(checkTryIt(engine3x3.applyMoves(setup, parseNotation("R U R' U")), rightHook, setup)).toBe(true)
+  // A genuinely incomplete sequence still fails.
+  expect(checkTryIt(engine3x3.applyMoves(setup, parseNotation('R U')), rightHook, setup)).toBe(false)
 })

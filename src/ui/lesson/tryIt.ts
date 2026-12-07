@@ -17,11 +17,17 @@ export function expectedStateAfter(algorithm: Algorithm, from: CubeState): CubeS
   return engine3x3.applyMoves(from, algorithm.moves)
 }
 
+/** Collapse lowercase (greyed-out/masked) stickers to '_' so invisible turns on grey layers don't differ. */
+function visibleState(state: CubeState): CubeState {
+  return state.replace(/[a-z]/g, '_')
+}
+
 /**
  * True when `learnerState` — the cube after the learner's turns, starting from
- * `from` (defaults to SOLVED_3x3) — equals what the algorithm produces.
- * State equality, not move equality: any equivalent sequence passes.
+ * `from` (defaults to SOLVED_3x3) — visually matches what the algorithm produces.
+ * Visible-state equality, not move equality: any equivalent sequence passes, and
+ * invisible turns on greyed-out upper layers never fail a solved stage.
  */
 export function checkTryIt(learnerState: CubeState, algorithm: Algorithm, from: CubeState = SOLVED_3x3): boolean {
-  return learnerState === expectedStateAfter(algorithm, from)
+  return visibleState(learnerState) === visibleState(expectedStateAfter(algorithm, from))
 }
