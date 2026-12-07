@@ -31,7 +31,7 @@ export const vi: Record<MessageKey, string> = {
   'practice.error.twistFirst': 'hãy xoay khối Rubik trước',
   'practice.error.paintFirst': 'hãy tô màu đủ các ô trước',
   'practice.mode.painted': 'Tô màu',
-  'practice.painted.intro': 'Tô khối Rubik thật của bạn lên hình khai triển. Cầm khối với mặt vàng ở trên và mặt xanh lá hướng về phía bạn, rồi chọn màu và bấm vào từng ô. Sáu viên tâm là cố định.',
+  'practice.painted.intro': 'Tô màu khối Rubik thật của bạn lên sơ đồ phẳng. Cầm khối Rubik với mặt vàng ở trên và mặt xanh lá hướng về phía bạn, rồi chọn màu và bấm vào từng ô. Sáu viên tâm luôn cố định.',
   'practice.painted.palette': 'Màu để tô',
   'practice.painted.count': '{color} {n}/9',
   'practice.painted.left': 'Còn {n} ô chưa tô.',

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { colorCounts, emptyPaint, isCenter, paintSticker, toCubeState, unpainted, type Paint } from '../../core/cube/paint'
 import type { Sticker } from '../../core/cube/types'
 import { validate } from '../../core/cube/validate'
@@ -25,6 +25,18 @@ const faceLabel = (id: FaceId): MessageKey => `practice.painted.face.${id}`
 export function StickerPainter({ paint, onChange }: { paint: Paint; onChange(next: Paint): void }) {
   const t = useT()
   const [selected, setSelected] = useState<Sticker>('W')
+  const soonId = useId()
+  const swatches = useRef<Record<string, HTMLButtonElement | null>>({})
+
+  /** ARIA radio-group keyboard pattern: arrows move the selection (wrapping) and focus. */
+  const onPaletteKey = (e: KeyboardEvent) => {
+    const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
+    if (step === 0) return
+    e.preventDefault()
+    const next = PALETTE[(PALETTE.indexOf(selected) + step + PALETTE.length) % PALETTE.length]
+    setSelected(next)
+    swatches.current[next]?.focus()
+  }
   const counts = colorCounts(paint)
   const left = unpainted(paint)
   const state = toCubeState(paint)
@@ -45,19 +57,25 @@ export function StickerPainter({ paint, onChange }: { paint: Paint; onChange(nex
 
       <div className="ct-painter-tabs">
         <span className="ct-painter-tab ct-painter-tab-active">{t('practice.mode.painted')}</span>
-        <button type="button" className="ct-btn ct-btn-secondary" disabled aria-disabled="true">
+        <button type="button" className="ct-btn ct-btn-secondary" disabled aria-describedby={soonId}>
           {t('practice.painted.camera')}
         </button>
-        <span className="ct-badge">{t('practice.painted.comingSoon')}</span>
+        <span id={soonId} className="ct-badge">
+          {t('practice.painted.comingSoon')}
+        </span>
       </div>
 
-      <div role="radiogroup" aria-label={t('practice.painted.palette')} className="ct-palette">
+      <div role="radiogroup" aria-label={t('practice.painted.palette')} className="ct-painter-palette" onKeyDown={onPaletteKey}>
         {PALETTE.map((c) => (
           <button
             key={c}
+            ref={(el) => {
+              swatches.current[c] = el
+            }}
             type="button"
             role="radio"
             aria-checked={selected === c}
+            tabIndex={selected === c ? 0 : -1}
             className={`ct-swatch${selected === c ? ' ct-swatch-on' : ''}`}
             onClick={() => setSelected(c)}
           >

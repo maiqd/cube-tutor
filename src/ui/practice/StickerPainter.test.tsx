@@ -51,8 +51,24 @@ describe('StickerPainter', () => {
     setup()
     const camera = screen.getByRole('button', { name: /scan with camera/i })
     expect(camera).toBeDisabled()
-    expect(camera).toHaveAttribute('aria-disabled', 'true')
+    expect(camera).toHaveAccessibleDescription('Coming soon')
     expect(screen.getByText('Coming soon')).toBeInTheDocument()
+  })
+
+  test('the palette is a roving-tabindex radio group with arrow-key navigation', () => {
+    setup()
+    const radios = screen.getAllByRole('radio')
+    expect(radios.filter((r) => r.tabIndex === 0)).toHaveLength(1)
+    const white = screen.getByRole('radio', { name: /white/i })
+    expect(white).toBeChecked()
+    fireEvent.keyDown(white, { key: 'ArrowRight' })
+    const yellow = screen.getByRole('radio', { name: /yellow/i })
+    expect(yellow).toBeChecked()
+    expect(yellow.tabIndex).toBe(0)
+    expect(white.tabIndex).toBe(-1)
+    fireEvent.keyDown(yellow, { key: 'ArrowLeft' })
+    fireEvent.keyDown(white, { key: 'ArrowLeft' })
+    expect(screen.getByRole('radio', { name: /blue/i })).toBeChecked() // wraps around
   })
 
   test('Clear resets to centers only', () => {

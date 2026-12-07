@@ -199,7 +199,7 @@ a.ct-node:hover { border-color: var(--ct-accent); }
 .ct-painter-tabs { display: flex; flex-wrap: wrap; gap: var(--ct-space-sm); align-items: center; }
 .ct-painter-tab-active { font-weight: 700; padding: var(--ct-space-sm) var(--ct-space-md); border-bottom: 3px solid var(--ct-accent); }
 .ct-painter-tabs button:disabled { opacity: 0.55; cursor: not-allowed; }
-.ct-palette { display: flex; flex-wrap: wrap; gap: var(--ct-space-sm); }
+.ct-painter-palette { display: flex; flex-wrap: wrap; gap: var(--ct-space-sm); }
 .ct-swatch { display: inline-flex; align-items: center; gap: var(--ct-space-sm); font: inherit; min-height: 2.75rem; padding: var(--ct-space-xs) var(--ct-space-md); border: var(--ct-bw) solid var(--ct-border); border-radius: var(--ct-radius); background: var(--ct-surface); color: var(--ct-text); cursor: pointer; }
 .ct-swatch-on { border-color: var(--ct-accent); border-width: calc(var(--ct-bw) + 2px); font-weight: 700; }
 .ct-swatch-chip { width: 1.25rem; height: 1.25rem; border-radius: 4px; border: 1px solid var(--ct-border); }
