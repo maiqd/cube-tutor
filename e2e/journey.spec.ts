@@ -29,9 +29,10 @@ test('journey: home → path → lesson → Play → Try-it by keyboard → Prac
   await expect(page.getByRole('heading', { level: 1, name: 'First-layer corners' })).toBeVisible()
   await expect(page.locator('.cube-scene[data-scene-ready]')).toBeAttached()
 
-  // Play the algorithm: the scene leaves the solved state
-  await page.getByRole('button', { name: 'Play' }).click()
+  // Starts in the algorithm's setup state, and Play solves it to SOLVED
   await expect.poll(() => page.evaluate(() => window.__cubeTutor!.cube)).not.toBe(SOLVED)
+  await page.getByRole('button', { name: 'Play' }).click()
+  await expect.poll(() => page.evaluate(() => window.__cubeTutor!.cube)).toBe(SOLVED)
 
   // Try it yourself, performing R U R' U' on the keyboard
   await page.getByRole('button', { name: 'Try it yourself' }).click()

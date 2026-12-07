@@ -13,3 +13,12 @@ describe('Vietnamese fonts', () => {
     expect(themeCss).toContain("--ct-font-display: 'Avenir Next Condensed', 'DIN Condensed'")
   })
 })
+
+describe('visual guide layout', () => {
+  test('visual grid fits 2 columns inside the lesson demo column and caps solo cards', () => {
+    const match = themeCss.match(/\.ct-visual-grid\s*\{[^}]*minmax\(min\(100%,\s*([\d.]+)rem\),\s*1fr\)/)
+    expect(match).not.toBeNull()
+    expect(Number(match![1])).toBeLessThanOrEqual(12)
+    expect(themeCss).toMatch(/\.ct-visual-card:only-child\s*\{[^}]*max-width:/)
+  })
+})

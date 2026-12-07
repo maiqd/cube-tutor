@@ -415,8 +415,9 @@ a.ct-tile:hover .ct-tile-name { text-decoration: underline; }
 .ct-figure figcaption { flex: 1 1 14rem; max-width: 34rem; line-height: 1.5; }
 .ct-visual-guide { display: flex; flex-direction: column; gap: var(--ct-space-sm); }
 .ct-visual-guide-heading { margin: 0; font-family: var(--ct-font-display); font-size: 1.05rem; }
-.ct-visual-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--ct-space-md); }
+.ct-visual-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr)); gap: var(--ct-space-md); }
 .ct-visual-card { margin: 0; display: flex; flex-direction: column; gap: var(--ct-space-sm); padding: var(--ct-space-md); border: var(--ct-bw) solid var(--ct-border); border-radius: var(--ct-radius); background: var(--ct-surface); }
+.ct-visual-card:only-child { max-width: 24rem; }
 .ct-visual-card-goal { border-color: var(--ct-accent); }
 .ct-visual-card-head { display: flex; flex-direction: column; gap: 0.25rem; }
 .ct-visual-card-head h4 { margin: 0; font-family: var(--ct-font-display); font-size: 1rem; line-height: 1.25; }
