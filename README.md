@@ -200,7 +200,7 @@ Because `CubeEngine`, `SolveStrategy`, and `CurriculumModule` are decoupled thro
   - **2-Look OLL & 2-Look PLL** (the bridge from 7 beginner algorithms to 16 last-layer algorithms)
   - **Full CFOP** case library with recognition trainers
 - **"Teacher vs. Optimal" Comparison Mode:** Add a Kociemba two-phase solver behind `SolveStrategy` in Practice so learners can compare their ~85-move human layer-by-layer solve side-by-side against a ~20-move computer solve.
-- **Interactive Sticker Painter & Camera Input:** Paint stickers directly onto an unfolded net (or scan faces with `getUserMedia`) to load a real scrambled cube from your desk without typing a scramble, backed by the existing parity/twist/flip validator.
+- **Camera Input (next):** The **Paint it** Practice mode already lets you paint a real cube onto an unfolded net and solve it with the stages you've learned, validated by the parity/twist/flip checker. Scanning faces with `getUserMedia` to fill the same net is shown as "Coming soon".
 - **Spaced-Repetition Drill & Inspection Timer:** Track per-algorithm recall speed (`Try it` accuracy + move fluency) and surface quick 60-second daily refreshers offline.
 
 ---

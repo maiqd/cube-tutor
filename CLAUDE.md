@@ -58,7 +58,7 @@ Node 22 / npm 11. The plan defines no lint step; create-vite 9 ships an **oxlint
 
 The plan pins these five behaviors with specific tasks; a change that breaks one is a regression even if tests elsewhere pass:
 
-1. An impossible cube state (e.g. two stickers swapped) in Practice → a friendly "this cube can't be solved by turning" message, never a crash or a garbage walkthrough.
+1. An impossible cube state (e.g. two stickers swapped) in Practice → a friendly "this cube can't be solved by turning" message, never a crash or a garbage walkthrough. (The "Paint it" mode builds on this: `core/cube/paint.ts` models the painted net, Solve stays disabled until it is complete and `validate()` passes, and the camera tab is a locked "Coming soon" placeholder. Design: `docs/superpowers/specs/2026-12-07-sticker-painter-design.md`.)
 2. A typo'd or empty scramble → an inline parse error or disabled Solve button, never a crash.
 3. A partially-learned user hitting "Solve it" → a partial solution covering exactly the learned stages plus a celebration, never a full spoiler and never an error.
 4. A refresh or deep link on a hash route → the right screen loads, never a 404.
