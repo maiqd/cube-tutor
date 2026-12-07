@@ -319,9 +319,9 @@ describe('Try it', () => {
   test('auto-checks on success once the learner input drains (no button needed)', () => {
     const { store } = renderLesson('first-layer')
     start()
-    turn("R U R'")
+    turn('R U')
     expect(store.getState().completedLessons).not.toContain('first-layer-right-hook')
-    turn("U'")
+    turn("R' U'")
     expect(store.getState().completedLessons).toContain('first-layer-right-hook')
     expect(screen.getByRole('status')).toHaveTextContent(/you did it/i)
   })
@@ -337,7 +337,7 @@ describe('Try it', () => {
   test('a wrong sequence shows a retry hint and a Reset button; Reset restores setup state', () => {
     const { completeLesson } = renderLesson('first-layer')
     start()
-    turn("R U R' U")
+    turn('R U R')
     expect(screen.queryByText(/not quite/i)).toBeNull() // never auto-fails mid-attempt
     check()
     expect(completeLesson).not.toHaveBeenCalled()
@@ -360,8 +360,8 @@ describe('Try it', () => {
   test('checking while moves are still animating waits for them to land', () => {
     const { completeLesson } = renderLesson('first-layer')
     start()
-    turn("R U R'")
-    act(() => controller().enqueue([{ face: 'U', turn: "'" } as Move]))
+    turn('R U')
+    act(() => controller().enqueue([{ face: 'R', turn: "'" } as Move]))
     check()
     expect(completeLesson).not.toHaveBeenCalled()
     expect(screen.getByRole('status')).toHaveTextContent(/checking/i)
