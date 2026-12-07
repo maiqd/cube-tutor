@@ -5,7 +5,12 @@ import { msg, type Msg } from '../../core/messages'
 import { BEGINNER_STAGES, beginnerSolver } from '../../core/solver/beginner'
 import type { Solution } from '../../core/solver/types'
 
-export type PracticeInput = { mode: 'scramble' } | { mode: 'typed'; text: string } | { mode: 'twisted' }
+export type PracticeInput =
+  | { mode: 'scramble' }
+  | { mode: 'typed'; text: string }
+  | { mode: 'twisted' }
+  /** `state` is the painted cube, or null while the net is incomplete. */
+  | { mode: 'painted'; state: CubeState | null }
 
 /** `state` is the cube the solution starts from (the playback's starting point). */
 export type SolveResult = { ok: true; solution: Solution; state: CubeState } | { ok: false; error: Msg }
@@ -76,6 +81,9 @@ export function runSolve(input: PracticeInput, learnedStageIds: string[], curren
     case 'twisted':
       if (current === undefined) return { ok: false, error: msg('practice.error.twistFirst') }
       return solveState(current, learnedStageIds)
+    case 'painted':
+      if (input.state === null) return { ok: false, error: msg('practice.error.paintFirst') }
+      return solveState(input.state, learnedStageIds)
   }
 }
 

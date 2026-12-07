@@ -3,13 +3,16 @@ import { Link } from 'react-router-dom'
 import { useStore } from 'zustand'
 import { engine3x3, SOLVED_3x3 } from '../../core/cube/cube3'
 import { formatMoves } from '../../core/cube/moves'
+import { emptyPaint, toCubeState, type Paint } from '../../core/cube/paint'
 import type { CubeState, Move } from '../../core/cube/types'
+import { validate } from '../../core/cube/validate'
 import { beginnerCurriculum } from '../../core/curriculum/beginner'
 import type { Stage } from '../../core/curriculum/types'
 import type { Msg } from '../../core/messages'
 import type { Solution, SolutionStep } from '../../core/solver/types'
 import { tm, useCurriculumText, useT, type MessageKey } from '../../i18n'
 import { PlayerBar } from '../PlayerBar'
+import { StickerPainter } from '../practice/StickerPainter'
 import { createPlayback, currentMoveIndex, locateMove, type Playback } from '../practice/playback'
 import {
   celebration,
@@ -39,7 +42,7 @@ declare global {
 }
 
 type Store = typeof progressStore
-type Mode = 'scramble' | 'typed' | 'twisted'
+type Mode = 'scramble' | 'typed' | 'twisted' | 'painted'
 
 type Outcome =
   | { kind: 'error'; message: Msg }
@@ -53,6 +56,7 @@ const MODES: { id: Mode; label: MessageKey }[] = [
   { id: 'scramble', label: 'practice.mode.scramble' },
   { id: 'typed', label: 'practice.mode.typed' },
   { id: 'twisted', label: 'practice.mode.twisted' },
+  { id: 'painted', label: 'practice.mode.painted' },
 ]
 
 const stages: Stage[] = [...beginnerCurriculum.stages].sort((a, b) => a.order - b.order)
@@ -98,8 +102,16 @@ export function Practice({ store = progressStore }: { store?: Store }) {
   const [scramble, setScramble] = useState<CubeState | null>(null)
   /** Twist-it mode: the learner's own cube (kept across mode switches). */
   const [twistCube, setTwistCube] = useState<TwistController>(() => createTwistController())
+  /** Paint-it mode: the learner's painted net (kept across mode switches). */
+  const [paint, setPaint] = useState<Paint>(() => emptyPaint())
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const typedId = useId()
+
+  /** The painted cube, only once every sticker is painted and the cube is a real, solvable one. */
+  const paintedState = useMemo(() => {
+    const s = toCubeState(paint)
+    return s !== null && validate(s).ok ? s : null
+  }, [paint])
 
   const parsed = useMemo(() => parseTyped(text), [text])
 
@@ -109,8 +121,9 @@ export function Practice({ store = progressStore }: { store?: Store }) {
     let initial: CubeState = SOLVED_3x3
     if (mode === 'scramble' && scramble) initial = scramble
     if (mode === 'typed' && parsed.ok) initial = engine3x3.applyMoves(SOLVED_3x3, parsed.moves)
+    if (mode === 'painted' && paintedState) initial = paintedState
     return readOnly(createTwistController({ initial }))
-  }, [mode, twistCube, scramble, parsed])
+  }, [mode, twistCube, scramble, parsed, paintedState])
 
   useEffect(() => {
     if (!import.meta.env.DEV) return
@@ -147,6 +160,9 @@ export function Practice({ store = progressStore }: { store?: Store }) {
     } else if (mode === 'typed') {
       if (!parsed.ok) return // Solve it is disabled; the inline error explains why
       result = runSolve({ mode: 'typed', text }, learned)
+    } else if (mode === 'painted') {
+      if (!paintedState) return // Solve it is disabled; the painter explains what is missing
+      result = runSolve({ mode: 'painted', state: paintedState }, learned)
     } else {
       result = runSolve({ mode: 'twisted' }, learned, engine3x3.applyMoves(twistCube.cube, [...twistCube.queue]))
     }
@@ -167,6 +183,7 @@ export function Practice({ store = progressStore }: { store?: Store }) {
   const walkthrough = outcome?.kind === 'walkthrough' ? outcome : null
   const sceneController = walkthrough ? walkthrough.playback.view : display
   const typedInvalid = mode === 'typed' && !parsed.ok
+  const solveDisabled = typedInvalid || (mode === 'painted' && !paintedState)
 
   return (
     <section className="ct-practice">
@@ -231,6 +248,15 @@ export function Practice({ store = progressStore }: { store?: Store }) {
             </p>
           </div>
         )}
+        {mode === 'painted' && (
+          <StickerPainter
+            paint={paint}
+            onChange={(next) => {
+              setPaint(next)
+              setOutcome(null)
+            }}
+          />
+        )}
         {mode === 'twisted' && (
           <>
             <p>{t('practice.twisted.intro')}</p>
@@ -255,7 +281,7 @@ export function Practice({ store = progressStore }: { store?: Store }) {
       </div>
 
       <div className="ct-actions">
-        <button type="button" className="ct-btn" disabled={typedInvalid} onClick={solve}>
+        <button type="button" className="ct-btn" disabled={solveDisabled} onClick={solve}>
           {t('practice.solve')}
         </button>
       </div>

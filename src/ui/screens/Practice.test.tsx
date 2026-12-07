@@ -424,3 +424,61 @@ describe('switching language while a solution is on screen', () => {
     expect(note.textContent).toBe(translateNote())
   })
 })
+
+describe('paint it mode', () => {
+  const FACE_NAMES = ['Top', 'Right', 'Front', 'Bottom', 'Left', 'Back']
+  const COLOR_NAMES: Record<string, string> = { Y: 'Yellow', O: 'Orange', G: 'Green', W: 'White', R: 'Red', B: 'Blue' }
+  /** Paint every non-center sticker of `state` by clicking, as a learner would. */
+  function paintCube(state: string) {
+    for (let i = 0; i < 54; i++) {
+      if (i % 9 === 4) continue
+      const k = i % 9
+      fireEvent.click(screen.getByRole('radio', { name: COLOR_NAMES[state[i]] }))
+      fireEvent.click(
+        screen.getByRole('button', { name: new RegExp(`^${FACE_NAMES[Math.floor(i / 9)]}, row ${Math.floor(k / 3) + 1}, column ${(k % 3) + 1}:`) }),
+      )
+    }
+  }
+
+  test('is offered as a fourth mode and shows the painter', () => {
+    renderPractice()
+    chooseMode(/paint it/i)
+    expect(screen.getByRole('button', { name: /scan with camera/i })).toBeDisabled()
+  })
+
+  test('Solve it is disabled until the net is complete and valid', () => {
+    renderPractice()
+    chooseMode(/paint it/i)
+    expect(solveButton()).toBeDisabled()
+  })
+
+  test('a painted scramble can be solved with the learned stages', () => {
+    renderPractice()
+    chooseMode(/paint it/i)
+    paintCube(scrambled)
+    expect(solveButton()).toBeEnabled()
+    expect(controller().cube).toBe(scrambled)
+    fireEvent.click(solveButton())
+    expect(walkthrough()).not.toBeNull()
+  })
+
+  test('a complete but impossible paint keeps Solve it disabled and the preview solved', () => {
+    renderPractice()
+    chooseMode(/paint it/i)
+    const s = SOLVED_3x3.split('')
+    ;[s[9], s[19]] = [s[19], s[9]]
+    paintCube(s.join(''))
+    expect(solveButton()).toBeDisabled()
+    expect(controller().cube).toBe(SOLVED_3x3)
+  })
+
+  test('the painted net survives switching modes', () => {
+    renderPractice()
+    chooseMode(/paint it/i)
+    fireEvent.click(screen.getByRole('radio', { name: 'Red' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Top, row 1, column 1:/ }))
+    chooseMode(/scramble/i)
+    chooseMode(/paint it/i)
+    expect(screen.getByRole('button', { name: /^Top, row 1, column 1: Red/ })).toBeInTheDocument()
+  })
+})

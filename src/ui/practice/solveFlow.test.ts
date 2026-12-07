@@ -181,3 +181,23 @@ describe('partial learning (invariant 3)', () => {
     expect(celebration({ solved: false, steps: [], solvedStages: 0 }, ['first-layer'])).toBeNull()
   })
 })
+
+describe('runSolve: painted mode', () => {
+  test('a painted scramble solves', () => {
+    const r = runSolve({ mode: 'painted', state: scrambled }, ALL)
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
+    expect(r.solution.solved).toBe(true)
+    expect(finalState(r.state, r.solution.steps)).toBe(SOLVED_3x3)
+  })
+
+  test('no complete state yet → paintFirst error', () => {
+    const r = runSolve({ mode: 'painted', state: null }, ALL)
+    expect(r.ok).toBe(false)
+    if (!r.ok) expect(r.error.id).toBe('practice.error.paintFirst')
+  })
+
+  test('an impossible painted state is refused', () => {
+    expect(runSolve({ mode: 'painted', state: impossibleState() }, ALL).ok).toBe(false)
+  })
+})

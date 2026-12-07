@@ -21,6 +21,7 @@ export const CORE_MESSAGE_IDS = [
   'practice.error.badToken',
   'practice.error.empty',
   'practice.error.twistFirst',
+  'practice.error.paintFirst',
   'solver.goal.cross',
   'solver.goal.first-layer',
   'solver.goal.second-layer',
