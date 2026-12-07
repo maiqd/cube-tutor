@@ -141,6 +141,35 @@ describe('lessons without an algorithm have a visual', () => {
     fireEvent.click(screen.getByRole('button', { name: /reset the cube/i }))
     expect(controller().cube).toBe(jumbled)
   })
+
+  test('Building the white cross: Daisy suggestion is collapsed by default and opens to show 3 visual steps', () => {
+    renderLesson('cross')
+    expect(screen.queryByText(/Suggestion — the Daisy method/i)).toBeNull()
+    const summary = screen.getByText(/try the daisy method/i)
+    const details = summary.closest('details')!
+    expect(details).not.toHaveAttribute('open')
+    fireEvent.click(summary)
+    expect(within(details).getAllByRole('img')).toHaveLength(3)
+  })
+})
+
+describe('visual guides on algorithm and final lessons', () => {
+  test.each([
+    ['first-layer', 2],
+    ['second-layer', 2],
+    ['yellow-cross', 4],
+    ['orient-corners', 2],
+    ['permute-corners', 2],
+  ] as const)('%s renders its step and expected-result diagrams', (stageId, expectedImgs) => {
+    renderLesson(stageId)
+    expect(screen.getAllByRole('img')).toHaveLength(expectedImgs)
+  })
+
+  test('permute-corners-edges renders the solved cube expected-result diagram', () => {
+    renderLesson('permute-corners')
+    fireEvent.click(screen.getByRole('button', { name: /next lesson/i }))
+    expect(screen.getByRole('img', { name: /fully solved 3x3 cube/i })).toBeInTheDocument()
+  })
 })
 
 describe('prev/next navigation', () => {

@@ -9,6 +9,8 @@ import { stageDiagram } from '../path/stageDiagrams'
 import { CubeScene } from '../scene/CubeScene'
 import { createTwistController, type TwistController } from '../scene/twistController'
 import { StickerDiagram } from '../StickerDiagram'
+import { LessonVisualGuide } from './LessonVisualGuide'
+import { DAISY_STEPS, lessonVisuals } from './lessonVisuals'
 import { describeMove } from './moveCaption'
 
 type Kind = 'hold' | 'moves' | 'cross'
@@ -40,7 +42,15 @@ function makeController(kind: Kind): TwistController {
  */
 export function LessonPlayground({ lessonId, copy }: { lessonId: string; copy: ReactNode }) {
   const kind = PLAYGROUNDS[lessonId]
-  if (!kind) return <>{copy}</>
+  if (!kind) {
+    const cards = lessonVisuals(lessonId)
+    return (
+      <>
+        {copy}
+        <LessonVisualGuide cards={cards} />
+      </>
+    )
+  }
   return <Playground key={lessonId} kind={kind} copy={copy} />
 }
 
@@ -104,6 +114,13 @@ function Playground({ kind, copy }: { kind: Kind; copy: ReactNode }) {
           <StickerDiagram state={goal.state} label={t('lesson.visual.crossGoalLabel')} className="ct-figure-diagram" />
           <figcaption>{t('lesson.visual.crossGoal')}</figcaption>
         </figure>
+      )}
+
+      {kind === 'cross' && (
+        <details className="ct-hint-disclosure">
+          <summary>{t('lesson.visual.daisySummary')}</summary>
+          <LessonVisualGuide cards={DAISY_STEPS} />
+        </details>
       )}
 
       {kind === 'moves' && (

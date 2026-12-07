@@ -11,6 +11,8 @@ import { PlayerBar } from '../PlayerBar'
 import { createPlayback, currentMoveIndex, type Playback } from '../practice/playback'
 import { useReducedMotion } from '../scene/reducedMotion'
 import { LessonPlayground } from '../lesson/LessonPlayground'
+import { LessonVisualGuide } from '../lesson/LessonVisualGuide'
+import { lessonVisuals } from '../lesson/lessonVisuals'
 import { describeMove } from '../lesson/moveCaption'
 import { checkTryIt, setupStateFor } from '../lesson/tryIt'
 import { CubeScene } from '../scene/CubeScene'
@@ -295,6 +297,7 @@ function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: Less
         )}
       </div>
       {copy}
+      <LessonVisualGuide cards={lessonVisuals(lesson.id)} />
       {algorithms.map((alg) => {
         const step = alg.id === shownId ? shownIndex : -1
         const landed = alg.id === shownId && mode === 'watch' && shownSnap?.status === 'finished'

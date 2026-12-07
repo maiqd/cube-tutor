@@ -24,10 +24,10 @@ const WHOLE = [0, 1, 2, 3, 4, 5, 6, 7, 8]
 const CROSS = [1, 3, 4, 5, 7]
 const BOTTOM_ROW = [6, 7, 8]
 const BOTTOM_TWO_ROWS = [3, 4, 5, 6, 7, 8]
-const SIDES: readonly FaceName[] = ['R', 'F', 'L', 'B']
+const SIDES = ['R', 'F', 'L', 'B'] as const
 
 const idx = (face: FaceName, i: number) => FACE_OFFSET[face] + i
-const sides = (idxs: number[]) => Object.fromEntries(SIDES.map((f) => [f, idxs])) as Record<FaceName, number[]>
+const sides = (idxs: number[]) => Object.fromEntries(SIDES.map((f) => [f, idxs])) as Record<(typeof SIDES)[number], number[]>
 
 /** Keep only the listed facelet indices from a real cube state; ghost the rest. */
 function mask(state: CubeState, cells: Partial<Record<FaceName, number[]>>): string {
