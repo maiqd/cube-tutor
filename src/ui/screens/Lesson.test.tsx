@@ -7,6 +7,7 @@ import type { Move } from '../../core/cube/types'
 import type { TwistController } from '../scene/twistController'
 import { createProgressStore } from '../state/progressStore'
 import { setupStateFor } from '../lesson/tryIt'
+import { goalStateFor } from '../lesson/lessonVisuals'
 import { Lesson } from './Lesson'
 import { localeStore } from '../../i18n/locale'
 import { enText } from '../../test-utils/enText'
@@ -197,7 +198,7 @@ describe('prev/next navigation', () => {
     turn('R')
     fireEvent.click(screen.getByRole('button', { name: /next lesson/i }))
     expect(controller()).not.toBe(before)
-    expect(controller().cube).toBe(setupStateFor(secondLeft))
+    expect(controller().cube).toBe(setupStateFor(secondLeft, goalStateFor('second-layer-left')))
   })
 })
 
@@ -227,16 +228,18 @@ describe('Play', () => {
   }
   const HOOK_ALG = stages[2].algorithms[0]
   const HOOK = HOOK_ALG.moves
-  const HOOK_SETUP = setupStateFor(HOOK_ALG)
+  const HOOK_GOAL = goalStateFor('first-layer-right-hook')
+  const HOOK_SETUP = setupStateFor(HOOK_ALG, HOOK_GOAL)
 
-  test('plays the algorithm from its setup state to solved, one move at a time', () => {
+  test('plays the algorithm from its setup state to the stage expected result, one move at a time', () => {
     renderLesson('first-layer')
     turn('F') // learner messing around first
     fireEvent.click(screen.getByRole('button', { name: /^play/i }))
     expect(controller().cube).toBe(HOOK_SETUP)
     expect(controller().queue).toEqual(HOOK.slice(0, 1))
     finish()
-    expect(controller().cube).toBe(SOLVED_3x3)
+    expect(controller().cube).toBe(HOOK_GOAL)
+    expect(controller().cube).not.toBe(SOLVED_3x3)
   })
 
   test('highlights the current move and keeps it through the gap between moves', () => {
@@ -266,7 +269,7 @@ describe('Play', () => {
     fireEvent.click(screen.getByRole('button', { name: /^play/i }))
     expect(controller().cube).toBe(HOOK_SETUP)
     finish()
-    expect(controller().cube).toBe(SOLVED_3x3)
+    expect(controller().cube).toBe(HOOK_GOAL)
   })
 
   test('Next move plays exactly one move and pauses; Previous move undoes it', () => {
@@ -297,7 +300,8 @@ describe('Play', () => {
 })
 
 describe('Try it', () => {
-  const HOOK_SETUP = setupStateFor(stages[2].algorithms[0])
+  const HOOK_GOAL = goalStateFor('first-layer-right-hook')
+  const HOOK_SETUP = setupStateFor(stages[2].algorithms[0], HOOK_GOAL)
   const start = () => fireEvent.click(screen.getByRole('button', { name: /try it/i }))
   const check = () => fireEvent.click(screen.getByRole('button', { name: /check my answer/i }))
 

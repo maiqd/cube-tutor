@@ -4,12 +4,12 @@ import type { CubeState } from '../../core/cube/types'
 import type { Algorithm } from '../../core/curriculum/types'
 
 /**
- * The setup state from which performing `algorithm` lands on `SOLVED_3x3`.
- * Used by lesson demos and Try-it so watching or practicing an algorithm
- * visibly solves the target piece/pattern into place.
+ * The setup state from which performing `algorithm` lands on `goal` (defaults to `SOLVED_3x3`).
+ * Passing a stage-masked `goal` (with not-yet-solved stickers greyed out) keeps the 3D demo
+ * and Try-it cube aligned 1-for-1 with the lesson's Expected Result diagram.
  */
-export function setupStateFor(algorithm: Algorithm): CubeState {
-  return engine3x3.applyMoves(SOLVED_3x3, invertMoves(algorithm.moves))
+export function setupStateFor(algorithm: Algorithm, goal: CubeState = SOLVED_3x3): CubeState {
+  return engine3x3.applyMoves(goal, invertMoves(algorithm.moves))
 }
 
 /** The cube state the algorithm produces when performed from `from`. */

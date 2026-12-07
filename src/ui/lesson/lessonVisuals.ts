@@ -296,3 +296,15 @@ const LESSON_VISUALS: Record<string, readonly VisualCard[]> = {
 export function lessonVisuals(lessonId: string): readonly VisualCard[] {
   return LESSON_VISUALS[lessonId] ?? []
 }
+
+/**
+ * The 3D expected-result state for a lesson: relevant stickers use uppercase colors,
+ * while not-yet-solved stickers use lowercase colors so they render greyed out in
+ * CubeMesh (matching the 2D Expected Result diagram) while still tracking exact
+ * piece positions during moves and Try-it checks.
+ */
+export function goalStateFor(lessonId: string): CubeState {
+  const diagram = LESSON_VISUALS[lessonId]?.find((c) => c.kind === 'goal')?.state
+  if (!diagram) return SOLVED_3x3
+  return [...diagram].map((ch, i) => (ch === GHOST ? SOLVED_3x3[i].toLowerCase() : ch)).join('')
+}

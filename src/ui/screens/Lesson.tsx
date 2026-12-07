@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useStore } from 'zustand'
-import { SOLVED_3x3 } from '../../core/cube/cube3'
 import { formatMoves } from '../../core/cube/moves'
 import type { CubeState } from '../../core/cube/types'
 import { beginnerCurriculum } from '../../core/curriculum/beginner'
@@ -12,7 +11,7 @@ import { createPlayback, currentMoveIndex, type Playback } from '../practice/pla
 import { useReducedMotion } from '../scene/reducedMotion'
 import { LessonPlayground } from '../lesson/LessonPlayground'
 import { LessonVisualGuide } from '../lesson/LessonVisualGuide'
-import { lessonVisuals } from '../lesson/lessonVisuals'
+import { goalStateFor, lessonVisuals } from '../lesson/lessonVisuals'
 import { describeMove } from '../lesson/moveCaption'
 import { checkTryIt, setupStateFor } from '../lesson/tryIt'
 import { CubeScene } from '../scene/CubeScene'
@@ -184,8 +183,8 @@ type Verdict =
 const PLAY_SPEED = 0.5 // learners need time to see each turn; the player bar can go slower or faster
 const PLAY_GAP_MS = 350
 
-const makePlayback = (alg: Algorithm, instant: boolean): Playback =>
-  createPlayback(createTwistController({ initial: setupStateFor(alg) }), [alg.moves], {
+const makePlayback = (alg: Algorithm, goal: CubeState, instant: boolean): Playback =>
+  createPlayback(createTwistController({ initial: setupStateFor(alg, goal) }), [alg.moves], {
     instant,
     speed: PLAY_SPEED,
     gapMs: PLAY_GAP_MS,
@@ -210,12 +209,13 @@ function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: Less
   const challenge = lesson.challengeAlgorithmId ? findAlgorithm(stage, lesson.challengeAlgorithmId) : undefined
 
   /** The learner's own cube, used before playback starts and during Try-it. */
-  const initialCube = algorithms[0] ? setupStateFor(algorithms[0]) : SOLVED_3x3
-  const tryInitial = challenge ? setupStateFor(challenge) : SOLVED_3x3
+  const goal = goalStateFor(lesson.id)
+  const initialCube = algorithms[0] ? setupStateFor(algorithms[0], goal) : goal
+  const tryInitial = challenge ? setupStateFor(challenge, goal) : goal
   const [controller, setController] = useState<TwistController>(() => createTwistController({ initial: initialCube }))
   const [mode, setMode] = useState<'watch' | 'try'>('watch')
   const [playbacks, setPlaybacks] = useState<Record<string, Playback>>(() =>
-    Object.fromEntries(algorithms.map((a) => [a.id, makePlayback(a, reducedMotion)])),
+    Object.fromEntries(algorithms.map((a) => [a.id, makePlayback(a, goal, reducedMotion)])),
   )
   const [shownId, setShownId] = useState<string | undefined>(algorithms[0]?.id)
   const [verdict, setVerdict] = useState<Verdict>(null)
@@ -254,10 +254,10 @@ function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: Less
 
   /** Fresh cube + playback for `alg` (the old one is dropped). */
   const restart = (alg: Algorithm, autoplay: boolean) => {
-    const fresh = makePlayback(alg, reducedMotion)
+    const fresh = makePlayback(alg, goal, reducedMotion)
     if (autoplay) fresh.play()
     setPlaybacks((prev) => ({ ...prev, [alg.id]: fresh }))
-    setController(createTwistController({ initial: setupStateFor(alg) })) // an unstarted algorithm shows the learner's own cube
+    setController(createTwistController({ initial: setupStateFor(alg, goal) })) // an unstarted algorithm shows the learner's own cube
     activate(alg)
   }
 
