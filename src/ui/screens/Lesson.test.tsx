@@ -6,6 +6,8 @@ import { beginnerCurriculum } from '../../core/curriculum/beginner'
 import type { Move } from '../../core/cube/types'
 import type { TwistController } from '../scene/twistController'
 import { createProgressStore } from '../state/progressStore'
+import { setupStateFor } from '../lesson/tryIt'
+import { goalStateFor } from '../lesson/lessonVisuals'
 import { Lesson } from './Lesson'
 import { localeStore } from '../../i18n/locale'
 import { enText } from '../../test-utils/enText'
@@ -140,6 +142,35 @@ describe('lessons without an algorithm have a visual', () => {
     fireEvent.click(screen.getByRole('button', { name: /reset the cube/i }))
     expect(controller().cube).toBe(jumbled)
   })
+
+  test('Building the white cross: Daisy suggestion is collapsed by default and opens to show 3 visual steps', () => {
+    renderLesson('cross')
+    expect(screen.queryByText(/Suggestion — the Daisy method/i)).toBeNull()
+    const summary = screen.getByText(/try the daisy method/i)
+    const details = summary.closest('details')!
+    expect(details).not.toHaveAttribute('open')
+    fireEvent.click(summary)
+    expect(within(details).getAllByRole('img')).toHaveLength(3)
+  })
+})
+
+describe('visual guides on algorithm and final lessons', () => {
+  test.each([
+    ['first-layer', 2],
+    ['second-layer', 2],
+    ['yellow-cross', 4],
+    ['orient-corners', 2],
+    ['permute-corners', 2],
+  ] as const)('%s renders its step and expected-result diagrams', (stageId, expectedImgs) => {
+    renderLesson(stageId)
+    expect(screen.getAllByRole('img')).toHaveLength(expectedImgs)
+  })
+
+  test('permute-corners-edges renders the solved cube expected-result diagram', () => {
+    renderLesson('permute-corners')
+    fireEvent.click(screen.getByRole('button', { name: /next lesson/i }))
+    expect(screen.getByRole('img', { name: /fully solved 3x3 cube/i })).toBeInTheDocument()
+  })
 })
 
 describe('prev/next navigation', () => {
@@ -160,13 +191,14 @@ describe('prev/next navigation', () => {
     expect(screen.getByRole('heading', { level: 2, name: enText.lessons[first.id].title })).toBeInTheDocument()
   })
 
-  test('changing lesson resets the cube to a fresh solved controller', () => {
+  test('changing lesson resets the cube to the new lesson setup state', () => {
     renderLesson('second-layer')
+    const secondLeft = stages[3].algorithms.find((a) => a.id === 'second-layer-left')!
     const before = controller()
     turn('R')
     fireEvent.click(screen.getByRole('button', { name: /next lesson/i }))
     expect(controller()).not.toBe(before)
-    expect(controller().cube).toBe(SOLVED_3x3)
+    expect(controller().cube).toBe(setupStateFor(secondLeft, goalStateFor('second-layer-left')))
   })
 })
 
@@ -194,16 +226,20 @@ describe('Play', () => {
   const finish = () => {
     for (let i = 0; i < 60; i++) act(() => controller().tick(1000))
   }
-  const HOOK = parseNotation("R U R' U'")
+  const HOOK_ALG = stages[2].algorithms[0]
+  const HOOK = HOOK_ALG.moves
+  const HOOK_GOAL = goalStateFor('first-layer-right-hook')
+  const HOOK_SETUP = setupStateFor(HOOK_ALG, HOOK_GOAL)
 
-  test('plays the algorithm on a fresh solved cube, one move at a time', () => {
+  test('plays the algorithm from its setup state to the stage expected result, one move at a time', () => {
     renderLesson('first-layer')
     turn('F') // learner messing around first
     fireEvent.click(screen.getByRole('button', { name: /^play/i }))
-    expect(controller().cube).toBe(SOLVED_3x3)
+    expect(controller().cube).toBe(HOOK_SETUP)
     expect(controller().queue).toEqual(HOOK.slice(0, 1))
     finish()
-    expect(controller().cube).toBe(engine3x3.applyMoves(SOLVED_3x3, HOOK))
+    expect(controller().cube).toBe(HOOK_GOAL)
+    expect(controller().cube).not.toBe(SOLVED_3x3)
   })
 
   test('highlights the current move and keeps it through the gap between moves', () => {
@@ -231,9 +267,9 @@ describe('Play', () => {
     fireEvent.click(screen.getByRole('button', { name: /^play/i }))
     finish()
     fireEvent.click(screen.getByRole('button', { name: /^play/i }))
-    expect(controller().cube).toBe(SOLVED_3x3)
+    expect(controller().cube).toBe(HOOK_SETUP)
     finish()
-    expect(controller().cube).toBe(engine3x3.applyMoves(SOLVED_3x3, HOOK))
+    expect(controller().cube).toBe(HOOK_GOAL)
   })
 
   test('Next move plays exactly one move and pauses; Previous move undoes it', () => {
@@ -242,21 +278,21 @@ describe('Play', () => {
     expect(previous()).toBeDisabled()
     fireEvent.click(screen.getByRole('button', { name: 'Next move' }))
     finish()
-    expect(controller().cube).toBe(engine3x3.applyMoves(SOLVED_3x3, HOOK.slice(0, 1)))
+    expect(controller().cube).toBe(engine3x3.applyMoves(HOOK_SETUP, HOOK.slice(0, 1)))
     fireEvent.click(screen.getByRole('button', { name: 'Next move' }))
     finish()
-    expect(controller().cube).toBe(engine3x3.applyMoves(SOLVED_3x3, HOOK.slice(0, 2)))
+    expect(controller().cube).toBe(engine3x3.applyMoves(HOOK_SETUP, HOOK.slice(0, 2)))
     expect(moves('Right hook')[1]).toHaveAttribute('aria-current', 'step') // what just happened
     fireEvent.click(previous())
-    expect(controller().cube).toBe(engine3x3.applyMoves(SOLVED_3x3, HOOK.slice(0, 1)))
+    expect(controller().cube).toBe(engine3x3.applyMoves(HOOK_SETUP, HOOK.slice(0, 1)))
   })
 
-  test('Start over returns to the solved cube; slow speeds are offered, default 0.5x', () => {
+  test('Start over returns to the setup state; slow speeds are offered, default 0.5x', () => {
     renderLesson('first-layer')
     fireEvent.click(screen.getByRole('button', { name: /^play/i }))
     finish()
     fireEvent.click(screen.getByRole('button', { name: /start over/i }))
-    expect(controller().cube).toBe(SOLVED_3x3)
+    expect(controller().cube).toBe(HOOK_SETUP)
     const speed = screen.getByRole('combobox', { name: 'Speed' })
     expect(speed).toHaveValue('0.5')
     expect(within(speed).getByRole('option', { name: '0.25x' })).toBeInTheDocument()
@@ -264,14 +300,16 @@ describe('Play', () => {
 })
 
 describe('Try it', () => {
+  const HOOK_GOAL = goalStateFor('first-layer-right-hook')
+  const HOOK_SETUP = setupStateFor(stages[2].algorithms[0], HOOK_GOAL)
   const start = () => fireEvent.click(screen.getByRole('button', { name: /try it/i }))
   const check = () => fireEvent.click(screen.getByRole('button', { name: /check my answer/i }))
 
-  test('resets to solved and success on the exact sequence completes the lesson', () => {
+  test('resets to setup state and success on the exact sequence completes the lesson', () => {
     const { completeLesson } = renderLesson('first-layer')
     turn('F')
     start()
-    expect(controller().cube).toBe(SOLVED_3x3)
+    expect(controller().cube).toBe(HOOK_SETUP)
     turn("R U R' U'")
     check()
     expect(completeLesson).toHaveBeenCalledWith('first-layer-right-hook')
@@ -296,7 +334,7 @@ describe('Try it', () => {
     expect(store.getState().completedLessons).toContain('first-layer-right-hook')
   })
 
-  test('a wrong sequence shows a retry hint and a Reset button; Reset restores solved', () => {
+  test('a wrong sequence shows a retry hint and a Reset button; Reset restores setup state', () => {
     const { completeLesson } = renderLesson('first-layer')
     start()
     turn("R U R' U")
@@ -305,7 +343,7 @@ describe('Try it', () => {
     expect(completeLesson).not.toHaveBeenCalled()
     expect(screen.getByRole('status')).toHaveTextContent(/not quite/i)
     fireEvent.click(screen.getByRole('button', { name: /reset/i }))
-    expect(controller().cube).toBe(SOLVED_3x3)
+    expect(controller().cube).toBe(HOOK_SETUP)
     expect(screen.queryByText(/not quite/i)).toBeNull()
   })
 
@@ -341,13 +379,13 @@ describe('Try it', () => {
     expect(screen.getByRole('status')).toHaveTextContent(/you did it/i)
   })
 
-  test('Play leaves Try-it mode and demonstrates on a fresh cube', () => {
+  test('Play leaves Try-it mode and demonstrates from the setup state', () => {
     renderLesson('first-layer')
     start()
     turn('R')
     fireEvent.click(screen.getByRole('button', { name: /^play/i }))
     expect(screen.queryByRole('button', { name: /check my answer/i })).toBeNull()
-    expect(controller().cube).toBe(SOLVED_3x3)
+    expect(controller().cube).toBe(HOOK_SETUP)
     expect(controller().queue).toHaveLength(1)
   })
 })

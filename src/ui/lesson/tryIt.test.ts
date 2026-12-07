@@ -2,7 +2,8 @@ import { engine3x3, SOLVED_3x3 } from '../../core/cube/cube3'
 import { parseNotation } from '../../core/cube/moves'
 import { beginnerCurriculum } from '../../core/curriculum/beginner'
 import type { Algorithm } from '../../core/curriculum/types'
-import { checkTryIt, expectedStateAfter } from './tryIt'
+import { checkTryIt, expectedStateAfter, setupStateFor } from './tryIt'
+import { stageDiagram } from '../path/stageDiagrams'
 
 const allAlgorithms = beginnerCurriculum.stages.flatMap((s) => s.algorithms)
 const rightHook = allAlgorithms.find((a) => a.id === 'right-hook')!
@@ -37,4 +38,21 @@ test('checkTryIt fails for a wrong sequence', () => {
 test('checkTryIt handles an identity algorithm', () => {
   const identity: Algorithm = { id: 'id', notation: "R R'", moves: parseNotation("R R'") }
   expect(checkTryIt(SOLVED_3x3, identity)).toBe(true)
+})
+
+test.each(allAlgorithms.map((a) => [a.id, a] as const))('setupStateFor(%s) is solved by applying the algorithm', (_id, algo) => {
+  const setup = setupStateFor(algo)
+  expect(setup).not.toBe(SOLVED_3x3)
+  expect(engine3x3.applyMoves(setup, algo.moves)).toBe(SOLVED_3x3)
+  expect(checkTryIt(SOLVED_3x3, algo, setup)).toBe(true)
+  expect(checkTryIt(setup, algo, setup)).toBe(false)
+})
+
+test('setupStateFor respects a stage-masked goal state so Play lands on the expected stage result', () => {
+  const yellowCross = allAlgorithms.find((a) => a.id === 'yellow-cross')!
+  const goal = stageDiagram('yellow-cross')!.state
+  const setup = setupStateFor(yellowCross, goal)
+  expect(setup).not.toBe(goal)
+  expect(engine3x3.applyMoves(setup, yellowCross.moves)).toBe(goal)
+  expect(checkTryIt(goal, yellowCross, setup)).toBe(true)
 })

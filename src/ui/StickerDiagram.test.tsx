@@ -23,6 +23,15 @@ describe('StickerDiagram', () => {
     expect(getByRole('img', { name: 'Empty cube' })).toBeInTheDocument()
     expect([...container.querySelectorAll('text')].map((t) => t.textContent)).toEqual(['U', 'R', 'F', 'D', 'L', 'B'])
   })
+
+  test('highlight marks the listed facelet indices with a highlight class and attribute', () => {
+    const { container } = render(<StickerDiagram state={SOLVED_3x3} highlight={[1, 19, 28]} />)
+    const highlighted = container.querySelectorAll('rect.ct-sticker-highlight[data-highlight="true"]')
+    expect(highlighted).toHaveLength(3)
+    expect(container.querySelectorAll('[data-face="U"] rect[data-highlight="true"]')).toHaveLength(1)
+    expect(container.querySelectorAll('[data-face="F"] rect[data-highlight="true"]')).toHaveLength(1)
+    expect(container.querySelectorAll('[data-face="D"] rect[data-highlight="true"]')).toHaveLength(1)
+  })
 })
 
 describe('stage diagrams', () => {

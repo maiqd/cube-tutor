@@ -11,6 +11,7 @@ import { themeStore } from '../state/themeStore'
 import { themes } from '../theme'
 
 const BODY_SIZE = 0.96
+const GHOST_STICKER_COLOR = '#4a4f5c'
 /** Sticker sits 0.01 outside the body face: no z-fighting at normal camera distances. */
 const STICKER_OFFSET = BODY_SIZE / 2 + 0.01
 
@@ -70,7 +71,7 @@ export function CubeMesh({ controller, cube, onMiddleDrag }: Props) {
   useFrame(() => {
     const state = controller.cube
     if (painted.current !== state) {
-      for (let i = 0; i < 54; i++) materials.current[i]?.color.set(STICKER_COLORS[state[i]] ?? '#888888')
+      for (let i = 0; i < 54; i++) materials.current[i]?.color.set(STICKER_COLORS[state[i]] ?? GHOST_STICKER_COLOR)
       painted.current = state
     }
     const move: Readonly<Move> | null = controller.current
@@ -156,7 +157,7 @@ export function CubeMesh({ controller, cube, onMiddleDrag }: Props) {
               ref={(m: Mesh | null) => void (materials.current[s.index] = (m?.material as MeshStandardMaterial) ?? null)}
             >
               <primitive object={stickerGeometry} attach="geometry" />
-              <meshStandardMaterial color={STICKER_COLORS[cube[s.index]] ?? '#888888'} roughness={0.4} />
+              <meshStandardMaterial color={STICKER_COLORS[cube[s.index]] ?? GHOST_STICKER_COLOR} roughness={0.4} />
             </mesh>
           ))}
         </group>
