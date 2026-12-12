@@ -198,6 +198,7 @@ a.ct-node:hover { border-color: var(--ct-accent); }
 .ct-field-error { font-weight: 600; border-left: 4px solid var(--ct-focus); padding-left: var(--ct-space-sm); }
 .ct-painter { display: flex; flex-direction: column; gap: var(--ct-space-md); }
 .ct-painter-tabs { display: flex; flex-wrap: wrap; gap: var(--ct-space-sm); align-items: center; }
+.ct-painter-tab { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 .ct-painter-tab-active { font-weight: 700; padding: var(--ct-space-sm) var(--ct-space-md); border-bottom: 3px solid var(--ct-accent); }
 .ct-painter-tabs button:disabled { opacity: 0.55; cursor: not-allowed; }
 .ct-painter-palette { display: flex; flex-wrap: wrap; gap: var(--ct-space-sm); }
