@@ -1,3 +1,4 @@
+import { paintSticker, type Paint } from './paint'
 import type { Face, Sticker } from './types'
 
 export type Rgb = readonly [number, number, number]
@@ -39,6 +40,17 @@ export const SCAN_FACES: readonly { readonly face: Face; readonly center: Sticke
 const STICKERS: readonly Sticker[] = ['W', 'Y', 'O', 'R', 'G', 'B']
 const EMPTY_STICKERS: readonly (Sticker | null)[] = [null, null, null, null, null, null, null, null]
 const FACE_SAMPLE_INDEX: readonly number[] = [0, 1, 2, 3, 5, 6, 7, 8]
+
+const FACE_START: Record<Face, number> = { U: 0, R: 9, F: 18, D: 27, L: 36, B: 45 }
+
+export function applyFaceScan(paint: Paint, face: Face, stickers: readonly (Sticker | null)[]): Paint {
+  if (stickers.length !== 8) return paint
+  return FACE_SAMPLE_INDEX.reduce((next, offset, i) => {
+    const color = stickers[i]
+    if (color === null) return next
+    return paintSticker(next, FACE_START[face] + offset, color)
+  }, paint)
+}
 
 const XN = 0.95047
 const YN = 1

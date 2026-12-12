@@ -84,3 +84,23 @@ describe('classifyFace', () => {
     expect(classifyFace([], 'Y', []).centerOk).toBe(false)
   })
 })
+
+import { emptyPaint, paintSticker } from './paint'
+import { applyFaceScan } from './scan'
+
+describe('applyFaceScan', () => {
+  test('writes only assigned stickers and leaves the center alone', () => {
+    const painted = paintSticker(emptyPaint(), 0, 'G')
+    const next = applyFaceScan(painted, 'U', ['R', null, 'O', null, null, null, null, null])
+    expect(next[0]).toBe('R')
+    expect(next[1]).toBeNull()
+    expect(next[2]).toBe('O')
+    expect(next[4]).toBe('Y')
+    expect(painted[0]).toBe('G')
+  })
+
+  test('a sticker list that is not length 8 leaves the paint unchanged', () => {
+    const paint = emptyPaint()
+    expect(applyFaceScan(paint, 'F', ['R'])).toBe(paint)
+  })
+})
