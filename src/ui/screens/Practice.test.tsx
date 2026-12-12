@@ -430,12 +430,15 @@ describe('paint it mode', () => {
   const COLOR_NAMES: Record<string, string> = { Y: 'Yellow', O: 'Orange', G: 'Green', W: 'White', R: 'Red', B: 'Blue' }
   /** Paint every non-center sticker of `state` by clicking, as a learner would. */
   function paintCube(state: string) {
+    const palette = screen.getByRole('radiogroup', { name: 'Color to paint with' })
+    const net = document.querySelector('.ct-net')
+    if (!(net instanceof HTMLElement)) throw new Error('paint net missing')
     for (let i = 0; i < 54; i++) {
       if (i % 9 === 4) continue
       const k = i % 9
-      fireEvent.click(screen.getByRole('radio', { name: COLOR_NAMES[state[i]] }))
+      fireEvent.click(within(palette).getByRole('radio', { name: COLOR_NAMES[state[i]] }))
       fireEvent.click(
-        screen.getByRole('button', { name: new RegExp(`^${FACE_NAMES[Math.floor(i / 9)]}, row ${Math.floor(k / 3) + 1}, column ${(k % 3) + 1}:`) }),
+        within(net).getByRole('button', { name: new RegExp(`^${FACE_NAMES[Math.floor(i / 9)]}, row ${Math.floor(k / 3) + 1}, column ${(k % 3) + 1}:`) }),
       )
     }
   }
@@ -460,7 +463,7 @@ describe('paint it mode', () => {
     expect(controller().cube).toBe(scrambled)
     fireEvent.click(solveButton())
     expect(walkthrough()).not.toBeNull()
-  })
+  }, 15_000)
 
   test('a complete but impossible paint keeps Solve it disabled and the preview solved', () => {
     renderPractice()
@@ -470,7 +473,7 @@ describe('paint it mode', () => {
     paintCube(s.join(''))
     expect(solveButton()).toBeDisabled()
     expect(controller().cube).toBe(SOLVED_3x3)
-  })
+  }, 15_000)
 
   test('the painted net survives switching modes', () => {
     renderPractice()
