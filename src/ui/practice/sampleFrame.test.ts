@@ -18,9 +18,9 @@ function buffer(width: number, height: number, fill: (x: number, y: number) => [
 describe('sampleFrame', () => {
   test('nine solid cells return those colors and ignore a one-pixel rim', () => {
     const colors: [number, number, number][] = [
-      [255, 255, 255], [255, 213, 0], [255, 88, 0],
+      [240, 240, 240], [249, 213, 0], [249, 88, 0],
       [196, 30, 58], [0, 155, 72], [0, 70, 173],
-      [255, 255, 255], [0, 155, 72], [255, 88, 0],
+      [240, 240, 240], [0, 155, 72], [249, 88, 0],
     ]
     const frame = buffer(90, 90, (x, y) => {
       const col = Math.floor(x / 30)

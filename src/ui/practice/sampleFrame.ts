@@ -48,12 +48,7 @@ export function sampleFrame(buffer: PixelBuffer, elementW: number, elementH: num
           g += pg
           b += pb
           count += 1
-          if (
-            (pr >= 250 && pr < 255) ||
-            (pg >= 250 && pg < 255) ||
-            (pb >= 250 && pb < 255)
-          )
-            blown += 1
+          if (pr >= 250 || pg >= 250 || pb >= 250) blown += 1
         }
       }
       if (count === 0) {
