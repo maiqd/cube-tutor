@@ -60,8 +60,34 @@ test('Paint it: an impossible cube shows the validator message and cannot be sol
   await expect(page.getByRole('button', { name: 'Solve it' })).toBeDisabled()
 })
 
-test('Paint it: camera scanning is locked as coming soon', async ({ page }) => {
+test('Paint it: a scanned yellow face fills the top stickers', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const canvas = document.createElement('canvas')
+      canvas.width = 640
+      canvas.height = 480
+      const ctx = canvas.getContext('2d')
+      const draw = () => {
+        if (!ctx) return
+        ctx.fillStyle = 'rgb(235, 200, 0)'
+        ctx.fillRect(0, 0, 640, 480)
+        requestAnimationFrame(draw)
+      }
+      draw()
+      return canvas.captureStream(10)
+    }
+  })
   await openPainter(page)
-  await expect(page.getByRole('button', { name: 'Scan with camera' })).toBeDisabled()
-  await expect(page.getByText('Coming soon')).toBeVisible()
+  await page.getByRole('button', { name: 'Scan with camera' }).click()
+  await expect(page.getByRole('button', { name: 'Take photo' })).toBeEnabled()
+  await expect(async () => {
+    const retake = page.getByRole('button', { name: 'Retake' })
+    if (await retake.isEnabled()) await retake.click()
+    await page.getByRole('button', { name: 'Take photo' }).click({ timeout: 1000 })
+    await expect(page.getByRole('button', { name: 'Accept' })).toBeEnabled({ timeout: 1000 })
+  }).toPass({ timeout: 20000 })
+  await page.getByRole('button', { name: 'Accept' }).click()
+  await page.getByRole('button', { name: 'Paint it', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Top, row 1, column 1: Yellow' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Top, row 2, column 2: Yellow' })).toBeDisabled()
 })
