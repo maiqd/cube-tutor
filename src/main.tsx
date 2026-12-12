@@ -15,12 +15,12 @@ import App from './App.tsx'
 import { installSoundUnlock } from './ui/sound'
 import { bindThemeToDocument } from './ui/state/themeStore'
 import { bindLocaleToDocument } from './i18n/locale'
-import { registerServiceWorker } from './ui/pwa'
+import { bootServiceWorker } from './ui/pwa'
 
 bindThemeToDocument()
 bindLocaleToDocument()
 installSoundUnlock()
-if (import.meta.env.PROD) registerServiceWorker()
+bootServiceWorker(import.meta.env.PROD, () => import('virtual:pwa-register'))
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

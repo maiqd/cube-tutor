@@ -1,33 +1,52 @@
-export interface ServiceWorkerContainerLike {
-  register(scriptURL: string, options?: RegistrationOptions): Promise<unknown>
-}
+import { updatePromptStore } from './state/updatePromptStore'
+
+export type PwaRegister = (options?: {
+  onNeedRefresh?: () => void
+  onOfflineReady?: () => void
+  onRegisterError?: (error: unknown) => void
+}) => (reloadPage?: boolean) => Promise<void>
 
 export interface RegisterServiceWorkerOptions {
-  baseUrl?: string
-  nav?: { serviceWorker?: ServiceWorkerContainerLike }
-  win?: Pick<Window, 'addEventListener'>
+  nav?: { serviceWorker?: unknown }
+  register?: PwaRegister
 }
 
 /**
- * Registers the Workbox service worker on window load, guarding against missing
- * APIs and SecurityError rejections when storage/cookies are restricted.
+ * Registers the Workbox prompt updater when service workers are available,
+ * guarding against missing APIs and SecurityError under restricted storage.
  */
 export function registerServiceWorker({
-  baseUrl = import.meta.env.BASE_URL,
   nav = typeof navigator !== 'undefined' ? navigator : undefined,
-  win = typeof window !== 'undefined' ? window : undefined,
+  register,
 }: RegisterServiceWorkerOptions = {}): void {
   try {
-    const sw = nav?.serviceWorker
-    if (!sw || !win) return
-    win.addEventListener('load', () => {
-      try {
-        void sw.register(`${baseUrl}sw.js`, { scope: baseUrl }).catch(() => {})
-      } catch {
-        // best-effort; restricted environments keep running without offline cache
-      }
-    })
+    if (!nav?.serviceWorker || !register) return
   } catch {
     // accessing navigator.serviceWorker can throw SecurityError when cookies are blocked
+    return
   }
+
+  let update: () => Promise<void> = async () => {}
+  try {
+    update = register({
+      onNeedRefresh() {
+        updatePromptStore.getState().show(() => update())
+      },
+      onOfflineReady() {},
+      onRegisterError() {},
+    })
+  } catch {
+    // restricted environments keep running without the prompt
+  }
+}
+
+export function bootServiceWorker(
+  prod: boolean,
+  load: () => Promise<{ registerSW: PwaRegister }>,
+  nav?: { serviceWorker?: unknown },
+): void {
+  if (!prod) return
+  void load()
+    .then(({ registerSW }) => registerServiceWorker({ register: registerSW, nav }))
+    .catch(() => {})
 }

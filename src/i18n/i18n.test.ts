@@ -77,6 +77,17 @@ describe('dictionaries', () => {
   })
 })
 
+describe('update prompt copy', () => {
+  it('matches the spec in English and Vietnamese', () => {
+    expect(translate('en', 'update.ready')).toBe('A new version is ready.')
+    expect(translate('en', 'update.reload')).toBe('Reload')
+    expect(translate('en', 'update.later')).toBe('Later')
+    expect(translate('vi', 'update.ready')).toBe('Đã có phiên bản mới.')
+    expect(translate('vi', 'update.reload')).toBe('Tải lại')
+    expect(translate('vi', 'update.later')).toBe('Để sau')
+  })
+})
+
 describe('bindLocaleToDocument', () => {
   it('mirrors the locale to <html lang> and sets the title', () => {
     const store = createLocaleStore(memoryStorage())
