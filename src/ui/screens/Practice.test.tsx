@@ -443,7 +443,7 @@ describe('paint it mode', () => {
   test('is offered as a fourth mode and shows the painter', () => {
     renderPractice()
     chooseMode(/paint it/i)
-    expect(screen.getByRole('button', { name: /scan with camera/i })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /scan with camera/i })).toBeEnabled()
   })
 
   test('Solve it is disabled until the net is complete and valid', () => {
