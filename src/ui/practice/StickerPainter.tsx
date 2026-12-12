@@ -1,9 +1,11 @@
-import { useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useCallback, useRef, useState, type KeyboardEvent } from 'react'
 import { colorCounts, emptyPaint, isCenter, paintSticker, toCubeState, unpainted, type Paint } from '../../core/cube/paint'
 import type { Sticker } from '../../core/cube/types'
 import { validate } from '../../core/cube/validate'
 import { tm, useT, type MessageKey } from '../../i18n'
 import { STICKER_COLORS } from '../scene/cubeGeometry'
+import { CameraError, FaceScan, type CameraErrorKind } from './FaceScan'
+import { closeSession, initialSession, type ScanSession } from './scanSession'
 
 type FaceId = 'U' | 'R' | 'F' | 'D' | 'L' | 'B'
 
@@ -25,7 +27,14 @@ const faceLabel = (id: FaceId): MessageKey => `practice.painted.face.${id}`
 export function StickerPainter({ paint, onChange }: { paint: Paint; onChange(next: Paint): void }) {
   const t = useT()
   const [selected, setSelected] = useState<Sticker>('W')
-  const soonId = useId()
+  const [view, setView] = useState<'net' | 'scan'>('net')
+  const [session, setSession] = useState<ScanSession>(initialSession())
+  const [cameraError, setCameraError] = useState<CameraErrorKind | null>(null)
+  const failCamera = useCallback((kind: CameraErrorKind) => {
+    setCameraError(kind)
+    setView('net')
+    setSession((current) => closeSession(current))
+  }, [])
   const swatches = useRef<Record<string, HTMLButtonElement | null>>({})
 
   /** ARIA radio-group keyboard pattern: arrows move the selection (wrapping) and focus. */
@@ -56,15 +65,50 @@ export function StickerPainter({ paint, onChange }: { paint: Paint; onChange(nex
       <p>{t('practice.painted.intro')}</p>
 
       <div className="ct-painter-tabs">
-        <span className="ct-painter-tab ct-painter-tab-active">{t('practice.mode.painted')}</span>
-        <button type="button" className="ct-btn ct-btn-secondary" disabled aria-describedby={soonId}>
+        <button
+          type="button"
+          className={view === 'net' ? 'ct-painter-tab ct-painter-tab-active' : 'ct-btn ct-btn-secondary'}
+          aria-pressed={view === 'net'}
+          onClick={() => {
+            setView('net')
+            setSession((current) => closeSession(current))
+          }}
+        >
+          {t('practice.mode.painted')}
+        </button>
+        <button
+          type="button"
+          className={view === 'scan' ? 'ct-painter-tab ct-painter-tab-active' : 'ct-btn ct-btn-secondary'}
+          aria-pressed={view === 'scan'}
+          onClick={() => {
+            setCameraError(null)
+            setView('scan')
+          }}
+        >
           {t('practice.painted.camera')}
         </button>
-        <span id={soonId} className="ct-badge">
-          {t('practice.painted.comingSoon')}
-        </span>
       </div>
 
+      {cameraError ? (
+        <p role="status" className="ct-field-error">
+          {t(cameraError === CameraError.Denied ? 'practice.scan.permissionDenied' : 'practice.scan.unavailable')}
+        </p>
+      ) : null}
+
+      {view === 'scan' ? (
+        <FaceScan
+          paint={paint}
+          session={session}
+          onSession={setSession}
+          onPaint={onChange}
+          onClose={() => {
+            setView('net')
+            setSession((current) => closeSession(current))
+          }}
+          onError={failCamera}
+        />
+      ) : (
+        <>
       <div role="radiogroup" aria-label={t('practice.painted.palette')} className="ct-painter-palette" onKeyDown={onPaletteKey}>
         {PALETTE.map((c) => (
           <button
@@ -126,10 +170,15 @@ export function StickerPainter({ paint, onChange }: { paint: Paint; onChange(nex
       </p>
 
       <div className="ct-actions">
-        <button type="button" className="ct-btn ct-btn-secondary" onClick={() => onChange(emptyPaint())}>
+        <button type="button" className="ct-btn ct-btn-secondary" onClick={() => {
+            onChange(emptyPaint())
+            setSession(initialSession())
+          }}>
           {t('practice.painted.clear')}
         </button>
       </div>
+        </>
+      )}
     </div>
   )
 }
