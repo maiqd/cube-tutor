@@ -233,6 +233,8 @@ a.ct-node:hover { border-color: var(--ct-accent); }
 .ct-card-locked .ct-move { opacity: 0.6; }
 
 .ct-header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ct-space-sm) var(--ct-space-md); padding: var(--ct-space-sm) var(--ct-space-md); background: var(--ct-surface); border-bottom: var(--ct-bw) solid var(--ct-border); }
+.ct-update { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ct-space-sm) var(--ct-space-md); padding: var(--ct-space-sm) var(--ct-space-md); background: var(--ct-surface); border-bottom: var(--ct-bw) solid var(--ct-border); }
+.ct-update p { margin: 0; flex: 1 1 auto; }
 .ct-nav { display: flex; flex-wrap: wrap; gap: var(--ct-space-xs); }
 .ct-nav a { padding: var(--ct-space-sm) var(--ct-space-md); border-radius: var(--ct-radius); color: var(--ct-text); text-decoration: none; font-weight: 600; }
 .ct-nav a:hover { text-decoration: underline; }
@@ -274,6 +276,7 @@ h1, h2, h3, .ct-node-title { font-family: var(--ct-font-display); }
   [data-theme='toybox'] { --ct-bw: 2px; --ct-shadow: 3px 3px 0 var(--ct-border); }
   .ct-main { padding: var(--ct-space-sm); }
   .ct-header { padding: var(--ct-space-xs) var(--ct-space-sm); }
+  .ct-update { padding: var(--ct-space-xs) var(--ct-space-sm); }
   .ct-nav a { padding: var(--ct-space-sm); }
   .ct-actions .ct-btn, .ct-lesson-nav .ct-btn { flex: 1 1 auto; }
 }

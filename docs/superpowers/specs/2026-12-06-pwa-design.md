@@ -3,6 +3,8 @@
 Date: 2026-12-06
 Status: drafted, pending owner approval
 
+Silent auto-update and the "no update-available toast" non-goal are superseded by `docs/superpowers/specs/2026-12-12-update-prompt-design.md`.
+
 ## Intent and why
 
 Make Cube Tutor an installable Progressive Web App so learners can add it to their phone or desktop home screen, launch it as a standalone app, and keep learning and practicing offline.
