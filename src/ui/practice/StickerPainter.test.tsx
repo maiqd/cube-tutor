@@ -47,12 +47,22 @@ describe('StickerPainter', () => {
     expect(screen.getByRole('status')).not.toHaveTextContent(/ready to solve/i)
   })
 
-  test('the camera option is visible but locked', () => {
+  test('the camera control is enabled and has no coming-soon badge', () => {
     setup()
-    const camera = screen.getByRole('button', { name: /scan with camera/i })
-    expect(camera).toBeDisabled()
-    expect(camera).toHaveAccessibleDescription('Coming soon')
-    expect(screen.getByText('Coming soon')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /scan with camera/i })).toBeEnabled()
+    expect(screen.queryByText('Coming soon')).not.toBeInTheDocument()
+  })
+
+  test('a denied camera returns to the net with the permission message', async () => {
+    const denied = Object.assign(new Error('denied'), { name: 'NotAllowedError' })
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia: vi.fn().mockRejectedValue(denied) },
+    })
+    setup()
+    fireEvent.click(screen.getByRole('button', { name: /scan with camera/i }))
+    expect(await screen.findByText(/camera permission is blocked/i)).toBeInTheDocument()
+    expect(screen.getByText(/48 stickers left to paint/i)).toBeInTheDocument()
   })
 
   test('the palette is a roving-tabindex radio group with arrow-key navigation', () => {

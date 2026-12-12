@@ -198,6 +198,7 @@ a.ct-node:hover { border-color: var(--ct-accent); }
 .ct-field-error { font-weight: 600; border-left: 4px solid var(--ct-focus); padding-left: var(--ct-space-sm); }
 .ct-painter { display: flex; flex-direction: column; gap: var(--ct-space-md); }
 .ct-painter-tabs { display: flex; flex-wrap: wrap; gap: var(--ct-space-sm); align-items: center; }
+.ct-painter-tab { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 .ct-painter-tab-active { font-weight: 700; padding: var(--ct-space-sm) var(--ct-space-md); border-bottom: 3px solid var(--ct-accent); }
 .ct-painter-tabs button:disabled { opacity: 0.55; cursor: not-allowed; }
 .ct-painter-palette { display: flex; flex-wrap: wrap; gap: var(--ct-space-sm); }
@@ -210,6 +211,15 @@ a.ct-node:hover { border-color: var(--ct-accent); }
 .ct-net-cell:disabled { cursor: default; box-shadow: inset 0 0 0 2px var(--ct-text); }
 .ct-net-cell-empty { background: repeating-linear-gradient(135deg, transparent 0 4px, color-mix(in srgb, var(--ct-text) 15%, transparent) 4px 8px); }
 .ct-painter-counts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--ct-space-xs) var(--ct-space-md); color: var(--ct-muted); font-size: 0.9rem; }
+.ct-scan { display: flex; flex-direction: column; gap: var(--ct-space-md); }
+.ct-scan-stage { position: relative; width: 100%; max-width: 24rem; aspect-ratio: 1; margin: 0 auto; background: #111; overflow: hidden; }
+.ct-scan-stage video { width: 100%; height: 100%; object-fit: cover; }
+.ct-scan-guide { position: absolute; inset: 10%; border: 2px solid #fff; pointer-events: none; }
+.ct-scan-grid { display: grid; grid-template-columns: repeat(3, 2.5rem); gap: 4px; }
+.ct-scan-cell { width: 2.5rem; height: 2.5rem; border: 1px solid var(--ct-border); border-radius: 3px; }
+.ct-scan-dots { display: flex; gap: var(--ct-space-xs); }
+.ct-scan-dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--ct-border); }
+.ct-scan-dot-on { background: var(--ct-accent); }
 .ct-error, .ct-notice { display: flex; flex-direction: column; gap: var(--ct-space-sm); }
 .ct-error { padding: var(--ct-space-md); border: var(--ct-bw) solid var(--ct-border); border-left: 4px solid var(--ct-focus); border-radius: var(--ct-radius); background: var(--ct-surface); }
 .ct-celebrate { padding: var(--ct-space-md); border: 2px solid var(--ct-accent); border-radius: var(--ct-radius); background: var(--ct-surface); font-weight: 600; font-size: 1.1rem; }
