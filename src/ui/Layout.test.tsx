@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { Layout } from './Layout'
 import { progressStore } from './state/progressStore'
 import { themeStore } from './state/themeStore'
+import { updatePromptStore } from './state/updatePromptStore'
 import { localeStore } from '../i18n/locale'
 
 function renderLayout() {
@@ -58,4 +59,21 @@ test('in Vietnamese the nav, skip link and tool buttons are translated', () => {
   expect(screen.getByRole('button', { name: 'Âm thanh' })).toHaveAttribute('aria-pressed', 'false')
   fireEvent.click(screen.getByRole('button', { name: /Toy Box/ }))
   expect(screen.getByRole('button', { name: /Night Session/ })).toBeInTheDocument()
+})
+
+test('a dismissed update stays dismissed after a route change', () => {
+  updatePromptStore.getState().show(async () => {})
+  render(
+    <MemoryRouter initialEntries={['/']}>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<h1>Hi</h1>} />
+          <Route path="/practice" element={<h1>Practice</h1>} />
+        </Route>
+      </Routes>
+    </MemoryRouter>,
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Later' }))
+  fireEvent.click(screen.getByRole('link', { name: 'Practice' }))
+  expect(screen.queryByRole('region', { name: 'A new version is ready.' })).not.toBeInTheDocument()
 })

@@ -10,6 +10,7 @@ import { themeCss } from './theme'
 import { useT } from '../i18n'
 import { LanguageSwitch } from './LanguageSwitch'
 import { TourHost } from './tour/TourHost'
+import { UpdatePrompt } from './UpdatePrompt'
 
 export function Layout() {
   const t = useT()
@@ -66,6 +67,7 @@ export function Layout() {
             <LanguageSwitch />
           </div>
         </header>
+        <UpdatePrompt />
         <TourHost />
         <main id="main" ref={mainRef} tabIndex={-1} className="ct-main">
           {/* The fade-and-rise on a route change tells the learner a new screen has arrived. */}
