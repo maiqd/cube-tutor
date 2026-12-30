@@ -261,7 +261,7 @@ export const en = {
   'lesson.visual.daisyDrop.caption': "Turn that matching face 180° (here F2) to send the white edge to the bottom. Repeat steps 2 and 3 for the other three edges.",
   'lesson.visual.daisyDrop.label': "White-green edge rotated down to the bottom face, matching white below and green in front",
   'lesson.visual.flSetup.title': "Place corner above its slot",
-  'lesson.visual.flSetup.caption': "With the white cross on the bottom, turn U so a white corner sits at the front-right top, directly above the slot between its matching side centers (green and orange here).",
+  'lesson.visual.flSetup.caption': "With the white cross on the bottom, hold the target slot at front-right (between green and orange in this example), then turn U so the matching white corner sits directly above it at top front-right.",
   'lesson.visual.flSetup.label': "White cross on bottom with a white-green-orange corner sitting at front-right on the top layer",
   'lesson.visual.flGoal.title': "Whole first layer solved",
   'lesson.visual.flGoal.caption': "After repeating R U R' U' until white faces down for all four corners, the entire bottom face is white and every side's bottom row matches its center.",

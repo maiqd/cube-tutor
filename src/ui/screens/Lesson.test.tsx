@@ -64,7 +64,7 @@ describe('stage and lesson content', () => {
     expect(screen.getByRole('heading', { level: 1, name: enText.stages[stage.id].title })).toBeInTheDocument()
     expect(screen.getByText(enText.stages[stage.id].goal)).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: enText.lessons[stage.lessons[0].id].title })).toBeInTheDocument()
-    expect(screen.getByText(/Put a white corner on the top layer/)).toBeInTheDocument()
+    expect(screen.getByText(/Every white corner has three colors/)).toBeInTheDocument()
   })
 
   test('algorithm notation renders move-by-move as separate tokens', () => {
