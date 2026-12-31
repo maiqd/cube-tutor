@@ -439,7 +439,7 @@ export const en = {
   'guide.fl.beat.3.title': 'Down',
   'guide.fl.beat.3.desc': 'Pulls the corner down into the bottom layer.',
   'guide.fl.beat.4.title': 'Back',
-  'guide.fl.beat.4.desc': 'Resets the top layer for the next repeat.',
+  'guide.fl.beat.4.desc': 'Returns the top layer for the next repeat.',
 
   // Lesson 5: second-layer-right
   'guide.slr.s1.a': 'Find a ',
