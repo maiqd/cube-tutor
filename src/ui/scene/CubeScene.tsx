@@ -49,9 +49,11 @@ interface Props {
   controller: TwistController
   /** Slowly orbit the camera (Home hero). Suppressed under prefers-reduced-motion. */
   autoRotate?: boolean
+  /** Optional facelet indices (`0..53`) to spotlight on the 3D cube. */
+  highlight?: readonly number[]
 }
 
-export function CubeScene({ controller, autoRotate = false }: Props) {
+export function CubeScene({ controller, autoRotate = false, highlight }: Props) {
   const cube = useSyncExternalStore(controller.subscribe, () => controller.cube)
   const [ready, setReady] = useState(false)
   const hint = useTransientHint()
@@ -122,7 +124,14 @@ export function CubeScene({ controller, autoRotate = false }: Props) {
   const spin = autoRotate && !reduced
 
   return (
-    <div className="cube-scene" data-tour="cube" data-scene-ready={ready || undefined} data-auto-rotate={spin || undefined} data-scene-bg={bg}>
+    <div
+      className="cube-scene"
+      data-tour="cube"
+      data-scene-ready={ready || undefined}
+      data-auto-rotate={spin || undefined}
+      data-scene-bg={bg}
+      data-highlight-count={highlight && highlight.length > 0 ? highlight.length : undefined}
+    >
       {/* No scene background: the page, sun disc or spotlight behind the canvas shows through. */}
       <Canvas camera={{ position: [4.2, 3.6, 5.4], fov: 40 }} dpr={[1, 2]} gl={{ alpha: true }}>
         <ambientLight intensity={1.4} />
@@ -130,7 +139,7 @@ export function CubeScene({ controller, autoRotate = false }: Props) {
         <directionalLight position={[-6, -4, -5]} intensity={0.6} />
         <Ticker controller={controller} />
         <FirstFrame onReady={() => setReady(true)} />
-        <CubeMesh controller={controller} cube={cube} onMiddleDrag={() => showHint()} />
+        <CubeMesh controller={controller} cube={cube} highlight={highlight} onMiddleDrag={() => showHint()} />
         <OrbitControls makeDefault enablePan={false} enableZoom={false} autoRotate={spin} autoRotateSpeed={1} />
       </Canvas>
       <MiddleLayerHint visible={hint.visible} onDismiss={hint.dismiss} onPause={hint.pause} onResume={hint.resume} />
