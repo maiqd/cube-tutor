@@ -173,7 +173,32 @@ a.ct-node:hover { border-color: var(--ct-accent); }
 .ct-lesson-body { display: flex; flex-direction: column; gap: var(--ct-space-sm); line-height: 1.55; }
 .ct-notice { margin: 0; padding: var(--ct-space-sm) var(--ct-space-md); border: 1px dashed var(--ct-border); border-left: 4px solid var(--ct-focus); border-radius: var(--ct-radius); background: var(--ct-surface); }
 .ct-demo { display: flex; flex-direction: column; gap: var(--ct-space-md); }
+.ct-lesson-stage { display: flex; flex-direction: column; gap: var(--ct-space-sm); }
 .ct-lesson-scene { width: 100%; height: min(50vh, 24rem); min-height: 16rem; border: var(--ct-bw) solid var(--ct-border); border-radius: var(--ct-radius); background: var(--ct-surface); overflow: hidden; }
+.ct-front-toggle { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ct-space-xs) var(--ct-space-sm); padding: var(--ct-space-xs) var(--ct-space-sm); border: var(--ct-bw) solid var(--ct-border); border-radius: var(--ct-radius); background: var(--ct-surface); font-size: 0.9rem; }
+.ct-front-toggle-label { font-weight: 600; color: var(--ct-text); }
+.ct-btn-sm { padding: 0.3rem 0.7rem; font-size: 0.85rem; }
+.ct-case-bar { display: flex; flex-direction: column; gap: var(--ct-space-xs); padding: var(--ct-space-sm); border: var(--ct-bw) solid var(--ct-border); border-radius: var(--ct-radius); background: var(--ct-surface); }
+.ct-case-heading, .ct-beats-heading { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ct-muted); }
+.ct-case-pills { display: flex; flex-wrap: wrap; gap: var(--ct-space-xs); }
+.ct-case-pill { font: inherit; font-size: 0.88rem; font-weight: 600; padding: 0.32rem 0.7rem; border: var(--ct-bw) solid var(--ct-border); border-radius: 999px; background: var(--ct-bg); color: var(--ct-text); cursor: pointer; }
+.ct-case-pill-on { background: var(--ct-accent); color: var(--ct-accent-text); border-color: var(--ct-accent); }
+.ct-case-note { margin: 0; font-size: 0.9rem; color: var(--ct-text); line-height: 1.45; }
+.ct-guide-steps { display: flex; flex-direction: column; gap: var(--ct-space-xs); }
+.ct-guide-step-list { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: var(--ct-space-sm); }
+.ct-guide-step { line-height: 1.6; }
+.ct-spotlight-chip { display: inline-flex; align-items: center; font: inherit; font-size: 0.92em; font-weight: 600; padding: 0.05rem 0.45rem; margin: 0 0.1rem; border: 1px solid var(--ct-accent); border-radius: 0.45rem; background: color-mix(in srgb, var(--ct-accent) 12%, var(--ct-surface)); color: var(--ct-accent); cursor: pointer; vertical-align: baseline; }
+.ct-spotlight-chip-on { background: var(--ct-accent); color: var(--ct-accent-text); }
+.ct-spotlight-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ct-space-sm); font-size: 0.85rem; color: var(--ct-muted); padding: var(--ct-space-xs) var(--ct-space-sm); border-radius: var(--ct-radius); background: var(--ct-surface); border: 1px dashed var(--ct-border); }
+.ct-link-btn { font: inherit; font-weight: 600; background: none; border: 0; padding: 0; color: var(--ct-accent); cursor: pointer; text-decoration: underline; }
+.ct-beats { display: flex; flex-direction: column; gap: var(--ct-space-xs); }
+.ct-beats-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ct-space-xs); }
+.ct-beats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--ct-space-xs); }
+.ct-beat-card { display: flex; flex-direction: column; gap: 0.15rem; text-align: left; font: inherit; padding: var(--ct-space-sm); border: var(--ct-bw) solid var(--ct-border); border-radius: var(--ct-radius); background: var(--ct-bg); color: var(--ct-text); cursor: pointer; }
+.ct-beat-card-on { border-color: var(--ct-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ct-accent) 30%, transparent); }
+.ct-beat-moves { font-family: var(--ct-mono); font-weight: 700; font-size: 0.95rem; color: var(--ct-accent); }
+.ct-beat-title { font-weight: 700; font-size: 0.9rem; }
+.ct-beat-desc { font-size: 0.82rem; color: var(--ct-muted); line-height: 1.35; }
 .ct-algorithm, .ct-tryit { display: flex; flex-direction: column; gap: var(--ct-space-sm); padding: var(--ct-space-md); border: var(--ct-bw) solid var(--ct-border); border-radius: var(--ct-radius); background: var(--ct-surface); }
 .ct-algorithm p, .ct-tryit p { margin: 0; }
 .ct-moves { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--ct-space-xs); }
@@ -554,8 +579,8 @@ button.ct-move-btn:focus-visible { outline: 2px solid var(--ct-accent); outline-
   .ct-home h1 { font-size: clamp(3rem, 6vw, 3.6rem); }
   [data-theme='night'] .ct-home h1 { font-size: 5rem; }
   .ct-demo { grid-template-columns: 1fr 1fr; gap: var(--ct-space-lg) var(--ct-space-xl); align-items: start; }
-  .ct-demo > .ct-lesson-scene { grid-column: 1; grid-row: 1 / span 4; position: sticky; top: var(--ct-space-md); }
-  .ct-demo > :not(.ct-lesson-scene) { grid-column: 2; }
+  .ct-demo > .ct-lesson-scene, .ct-demo > .ct-lesson-stage { grid-column: 1; grid-row: 1 / span 6; position: sticky; top: var(--ct-space-md); }
+  .ct-demo > :not(.ct-lesson-scene):not(.ct-lesson-stage) { grid-column: 2; }
   .ct-lesson-head h1 { font-size: 2.6rem; }
   [data-theme='night'] .ct-lesson-head h1 { font-size: 3.2rem; }
 }
@@ -564,6 +589,7 @@ button.ct-move-btn:focus-visible { outline: 2px solid var(--ct-accent); outline-
   .ct-tile-state { font-size: 0.75rem; }
   [data-theme='night'] .ct-home-copy { padding-inline: 0; }
   /* Keep the cube pinned in view while the learner scrolls to buttons below it. */
+  .ct-lesson-stage { display: contents; }
   .ct-lesson-scene { position: sticky; top: var(--ct-space-sm); z-index: 5; height: 38vh; min-height: 13rem; max-height: 18rem; display: flex; flex-direction: column; }
   .ct-lesson-scene .cube-scene { flex: 1 1 0; min-height: 0; height: auto; }
   /* Caption sits below the cube instead of covering it. */

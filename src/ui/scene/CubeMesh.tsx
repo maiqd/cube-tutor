@@ -6,6 +6,8 @@ import { Group, Mesh, MeshStandardMaterial, Plane, Quaternion, Raycaster, Shape,
 import type { Vec } from '../../core/cube/cube3'
 import type { CubeState, Move } from '../../core/cube/types'
 import { CUBIES, dragToMove, inLayer, layerRotation, STICKER_COLORS } from './cubeGeometry'
+import { useReducedMotion } from './reducedMotion'
+import { computeStickerHighlight } from './stickerHighlight'
 import type { TwistController } from './twistController'
 import { themeStore } from '../state/themeStore'
 import { themes } from '../theme'
@@ -47,6 +49,8 @@ interface Props {
   onMiddleDrag?: () => void
   /** Latest cube from useSyncExternalStore; useFrame also repaints straight from controller.cube. */
   cube: CubeState
+  /** Optional facelet indices (`0..53`) to spotlight on the 3D cube while dimming the rest. */
+  highlight?: readonly number[]
 }
 
 /**
@@ -57,22 +61,41 @@ interface Props {
  * rotation — no snap. Subscribers are not notified for mid-turn progress, which is
  * why progress/current are read here rather than via React state.
  */
-export function CubeMesh({ controller, cube, onMiddleDrag }: Props) {
+export function CubeMesh({ controller, cube, onMiddleDrag, highlight }: Props) {
   const look = themes[useStore(themeStore, (t) => t.theme)].cube
+  const reducedMotion = useReducedMotion()
   const stickerGeometry = useMemo(() => roundedSticker(look.sticker, look.stickerRadius), [look])
+  const highlightSet = useMemo(() => (highlight && highlight.length > 0 ? new Set(highlight) : null), [highlight])
   const middleDrag = useRef(onMiddleDrag)
   middleDrag.current = onMiddleDrag
   const cubieRefs = useRef<(Group | null)[]>([])
   const materials = useRef<(MeshStandardMaterial | null)[]>([])
   const painted = useRef<CubeState | null>(null)
+  const paintedHighlight = useRef<ReadonlySet<number> | null>(null)
+  const pulsePhase = useRef(Math.PI / 2)
   const { camera, gl, controls } = useThree()
   const gesture = useRef<{ normal: Vec; pos: Vec; start: Vector3; plane: Plane } | null>(null)
 
-  useFrame(() => {
+  useFrame((_, delta) => {
     const state = controller.cube
-    if (painted.current !== state) {
-      for (let i = 0; i < 54; i++) materials.current[i]?.color.set(STICKER_COLORS[state[i]] ?? GHOST_STICKER_COLOR)
+    const stateChanged = painted.current !== state
+    const highlightChanged = paintedHighlight.current !== highlightSet
+    const pulsing = highlightSet !== null && !reducedMotion
+    if (pulsing) pulsePhase.current += delta * 4
+    else pulsePhase.current = Math.PI / 2
+
+    if (stateChanged || highlightChanged || pulsing) {
+      for (let i = 0; i < 54; i++) {
+        const mat = materials.current[i]
+        if (!mat) continue
+        const base = STICKER_COLORS[state[i]] ?? GHOST_STICKER_COLOR
+        const vis = computeStickerHighlight(i, base, highlightSet, pulsePhase.current)
+        mat.color.set(vis.color)
+        mat.emissive.set(vis.emissive)
+        mat.emissiveIntensity = vis.emissiveIntensity
+      }
       painted.current = state
+      paintedHighlight.current = highlightSet
     }
     const move: Readonly<Move> | null = controller.current
     let q: Quaternion | null = null

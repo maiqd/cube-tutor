@@ -13,11 +13,16 @@ import { localeStore } from '../../i18n/locale'
 import { enText } from '../../test-utils/enText'
 
 // jsdom has no WebGL: a stub scene that hands the controller to the test so it can drive moves.
-const scene = vi.hoisted(() => ({ controller: undefined as TwistController | undefined, mounts: 0 }))
+const scene = vi.hoisted(() => ({
+  controller: undefined as TwistController | undefined,
+  highlight: undefined as readonly number[] | undefined,
+  mounts: 0,
+}))
 vi.mock('../scene/CubeScene', () => ({
-  CubeScene: ({ controller }: { controller: TwistController }) => {
+  CubeScene: ({ controller, highlight }: { controller: TwistController; highlight?: readonly number[] }) => {
     scene.controller = controller
-    return <div data-testid="cube-scene" />
+    scene.highlight = highlight
+    return <div data-testid="cube-scene" data-highlight-count={highlight?.length || undefined} />
   },
 }))
 
@@ -55,6 +60,7 @@ const moves = (name: string) => within(screen.getByRole('list', { name: new RegE
 
 beforeEach(() => {
   scene.controller = undefined
+  scene.highlight = undefined
 })
 
 describe('stage and lesson content', () => {
@@ -64,7 +70,7 @@ describe('stage and lesson content', () => {
     expect(screen.getByRole('heading', { level: 1, name: enText.stages[stage.id].title })).toBeInTheDocument()
     expect(screen.getByText(enText.stages[stage.id].goal)).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: enText.lessons[stage.lessons[0].id].title })).toBeInTheDocument()
-    expect(screen.getByText(/Every white corner has three colors/)).toBeInTheDocument()
+    expect(screen.getByText(/Drop each white corner into its bottom front-right slot/)).toBeInTheDocument()
   })
 
   test('algorithm notation renders move-by-move as separate tokens', () => {
@@ -92,7 +98,7 @@ describe('stage and lesson content', () => {
 
   test('a lesson with no algorithm still has a cube to look at, but no Play or Try-it', () => {
     renderLesson('notation', [])
-    expect(screen.getByText(/white center on the bottom/)).toBeInTheDocument()
+    expect(screen.getByText(/Keep yellow on top and white on bottom/i)).toBeInTheDocument()
     expect(screen.getByTestId('cube-scene')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^play/i })).toBeNull()
     expect(screen.queryByRole('button', { name: /try it/i })).toBeNull()
@@ -156,12 +162,12 @@ describe('lessons without an algorithm have a visual', () => {
 
 describe('visual guides on algorithm and final lessons', () => {
   test.each([
-    ['first-layer', 2],
-    ['second-layer', 2],
-    ['yellow-cross', 4],
-    ['orient-corners', 2],
-    ['permute-corners', 2],
-  ] as const)('%s renders its step and expected-result diagrams', (stageId, expectedImgs) => {
+    ['first-layer', 1],
+    ['second-layer', 1],
+    ['yellow-cross', 1],
+    ['orient-corners', 1],
+    ['permute-corners', 1],
+  ] as const)('%s renders its expected-result diagram alongside the interactive 3D cases', (stageId, expectedImgs) => {
     renderLesson(stageId)
     expect(screen.getAllByRole('img')).toHaveLength(expectedImgs)
   })
@@ -422,5 +428,114 @@ describe('Vietnamese', () => {
     renderLesson('nope')
     expect(screen.getByRole('heading', { name: 'Không tìm thấy chặng học' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Quay lại lộ trình' })).toHaveAttribute('href', '/path')
+  })
+})
+
+describe('interactive lesson visuals (Approach B)', () => {
+  beforeEach(() => localeStore.getState().setLocale('en'))
+
+  test('clicking a spotlight chip highlights those stickers on the 3D cube and toggling or clearing restores normal', () => {
+    renderLesson('second-layer')
+    const chip = screen.getByRole('button', { name: /top edge with no yellow/i })
+    fireEvent.click(chip)
+    expect(chip).toHaveAttribute('aria-pressed', 'true')
+    expect(scene.highlight).toEqual([7, 19])
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear highlight' }))
+    expect(chip).toHaveAttribute('aria-pressed', 'false')
+    expect(scene.highlight).toEqual([])
+  })
+
+  test('switching cases on Right hook to 3× plays 12 moves with a repeat badge while keeping 4 beat cards', () => {
+    renderLesson('first-layer')
+    fireEvent.click(screen.getByRole('button', { name: 'White up (3×)' }))
+    expect(screen.getByText(/repeat Right hook 3 times/i)).toBeInTheDocument()
+    expect(screen.getByText('12 moves')).toBeInTheDocument()
+
+    // Beat cards remain 4 (one cycle) and show Repeat 1 of 3 once playing
+    fireEvent.click(screen.getByRole('button', { name: /^play/i }))
+    expect(screen.getByText('Repeat 1 of 3')).toBeInTheDocument()
+  })
+
+  test('clicking a beat card from a non-canonical case switches back to canonical 1× and plays that beat', () => {
+    renderLesson('first-layer')
+    fireEvent.click(screen.getByRole('button', { name: 'Stuck at bottom' }))
+    expect(screen.getByRole('button', { name: 'Stuck at bottom' })).toHaveAttribute('aria-pressed', 'true')
+
+    fireEvent.click(screen.getByRole('button', { name: /Away/i }))
+    expect(screen.getByRole('button', { name: 'White right (1×)' })).toHaveAttribute('aria-pressed', 'true')
+    expect(controller().queue).toHaveLength(1)
+  })
+
+  test('rotating Front (F) cycles Front/Right labels and resets active playback cleanly to the rotated state', () => {
+    renderLesson('first-layer')
+    expect(screen.getByText(/Front \(F\): Green · Right \(R\): Orange/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /^play/i }))
+    expect(controller().queue).toHaveLength(1)
+
+    fireEvent.click(screen.getByRole('button', { name: /Rotate Front/i }))
+    expect(screen.getByText(/Front \(F\): Orange · Right \(R\): Blue/)).toBeInTheDocument()
+    expect(controller().cube[22]).toBe('O') // F center is now Orange
+    expect(controller().queue).toHaveLength(0)
+  })
+
+  test('entering Try it yourself clears spotlight, resets Front rotation to Green, and uses canonical tryInitial', () => {
+    renderLesson('first-layer')
+    fireEvent.click(screen.getByRole('button', { name: /white corner on top/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Rotate Front/i }))
+    expect(controller().cube[22]).toBe('O')
+
+    fireEvent.click(screen.getByRole('button', { name: /try it yourself/i }))
+    expect(scene.highlight).toBeUndefined()
+    expect(controller().cube[22]).toBe('G')
+  })
+
+  test('permute-corners-edges renders a 3D scene, Case Switcher, 4 beats, and PlayerBar', () => {
+    renderLesson('permute-corners')
+    fireEvent.click(screen.getByRole('button', { name: /next lesson/i }))
+    expect(screen.getByRole('heading', { level: 2, name: 'Placing the top edges' })).toBeInTheDocument()
+    expect(screen.getByTestId('cube-scene')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '1 solved side (at Back)' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /1\. Sune/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /3\. Mirror sune/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^play/i })).toBeInTheDocument()
+  })
+
+  test('rotating Front, entering Try it, then returning via Play keeps Green in front (no stale Orange playback)', () => {
+    renderLesson('first-layer')
+    fireEvent.click(screen.getByRole('button', { name: /Rotate Front/i }))
+    expect(controller().cube[22]).toBe('O')
+    fireEvent.click(screen.getByRole('button', { name: /try it yourself/i }))
+    fireEvent.click(screen.getByRole('button', { name: /^play/i }))
+    expect(controller().cube[22]).toBe('G')
+  })
+
+  test('clicking a spotlight chip while playback is paused activates that chip and highlights its stickers', () => {
+    renderLesson('second-layer')
+    fireEvent.click(screen.getByRole('button', { name: /^play/i }))
+    fireEvent.click(screen.getByRole('button', { name: /^pause/i }))
+    const chip = screen.getByRole('button', { name: /top edge with no yellow/i })
+    fireEvent.click(chip)
+    expect(chip).toHaveAttribute('aria-pressed', 'true')
+    expect(scene.highlight).toEqual([7, 19])
+  })
+
+  test('spotlight chips do not show pressed state or banner during Try it yourself', () => {
+    renderLesson('second-layer')
+    fireEvent.click(screen.getByRole('button', { name: /try it yourself/i }))
+    const chip = screen.getByRole('button', { name: /top edge with no yellow/i })
+    fireEvent.click(chip)
+    expect(chip).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.queryByRole('button', { name: 'Clear highlight' })).toBeNull()
+    expect(scene.highlight).toBeUndefined()
+  })
+
+  test('clicking a beat card after pausing on the canonical case resets main playback so Play starts fresh', () => {
+    renderLesson('first-layer')
+    fireEvent.click(screen.getByRole('button', { name: /next move/i }))
+    drain()
+    fireEvent.click(screen.getByRole('button', { name: /Away/i }))
+    fireEvent.click(screen.getByRole('button', { name: /^play/i }))
+    expect(screen.getByText('Move 1 of 4')).toBeInTheDocument()
   })
 })
