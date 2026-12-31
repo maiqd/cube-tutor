@@ -61,20 +61,52 @@ function faceletIndex(pos: Vec, normal: Vec): number {
 
 /** CW_PERM[f][dest] = source index: the sticker at source moves to dest. */
 const CW_PERM: Record<Face, number[]> = {} as Record<Face, number[]>
+/** CW_DEST[f][src] = dest index: where the sticker at src lands after one clockwise turn of f. */
+const CW_DEST: Record<Face, number[]> = {} as Record<Face, number[]>
 for (const face of FACE_ORDER) {
   const n = NORMAL[face]
   const perm = Array.from({ length: 54 }, (_, i) => i)
+  const dest = Array.from({ length: 54 }, (_, i) => i)
   FACELETS.forEach((f, src) => {
     if (dot(f.pos, n) !== 1) return
-    perm[faceletIndex(rotateCw(f.pos, n), rotateCw(f.normal, n))] = src
+    const d = faceletIndex(rotateCw(f.pos, n), rotateCw(f.normal, n))
+    perm[d] = src
+    dest[src] = d
   })
   CW_PERM[face] = perm
+  CW_DEST[face] = dest
 }
+
+/** Whole-cube clockwise rotation about U (y move: R → F → L → B → R, keeping U top and D bottom). */
+const Y_PERM: number[] = Array.from({ length: 54 }, (_, i) => i)
+FACELETS.forEach((f, src) => {
+  const d = faceletIndex(rotateCw(f.pos, NORMAL.U), rotateCw(f.normal, NORMAL.U))
+  Y_PERM[d] = src
+})
 
 function applyPerm(state: string, perm: number[]): string {
   let out = ''
   for (let i = 0; i < 54; i++) out += state[perm[i]]
   return out
+}
+
+/** Rotate the whole cube horizontally (clockwise seen from U) by `quarterTurns` 90° steps. */
+export function rotateCubeY(state: CubeState, quarterTurns: number): CubeState {
+  const times = ((quarterTurns % 4) + 4) % 4
+  let s = state
+  for (let k = 0; k < times; k++) s = applyPerm(s, Y_PERM)
+  return s
+}
+
+/** Track where facelet indices `0..53` land after applying `moves` in order. */
+export function permuteIndices(indices: readonly number[], moves: readonly Move[]): number[] {
+  let cur = [...indices]
+  for (const { face, turn } of moves) {
+    const times = turn === '' ? 1 : turn === '2' ? 2 : 3
+    const table = CW_DEST[face]
+    for (let k = 0; k < times; k++) cur = cur.map((i) => table[i])
+  }
+  return cur
 }
 
 function applyMoves(state: CubeState, moves: Move[]): CubeState {
