@@ -351,8 +351,9 @@ function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: Less
     const targetCase = canonicalCase
     if (targetCase && activeCase?.id !== targetCase.id) {
       setActiveCaseId(targetCase.id)
-      setPlaybacks(buildPlaybacks(targetCase, frontRot))
     }
+    // Always rebuild main playbacks cleanly so Play/Next never resumes a stale paused index.
+    setPlaybacks(buildPlaybacks(targetCase, frontRot))
     const base = startStateFor(alg, targetCase, frontRot)
     const beforeMoves = algBeats.slice(0, beatIndex).flatMap((b) => [...b.moves])
     const beatStart = engine3x3.applyMoves(base, beforeMoves)
@@ -366,6 +367,7 @@ function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: Less
   }
 
   const toggleSpotlight = (id: string) => {
+    if (mode === 'try') return
     beatPlayback?.playback.pause()
     setBeatPlayback(null)
     setSpotlightSource((cur) => (cur.kind === 'chip' && cur.id === id ? { kind: 'none' } : { kind: 'chip', id }))
@@ -382,6 +384,8 @@ function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: Less
     setBeatPlayback(null)
     setFrontRot(0)
     setSpotlightSource({ kind: 'none' })
+    // Rebuild playbacks at frontRot = 0 so returning to watch mode via Play matches Green-front.
+    setPlaybacks(buildPlaybacks(activeCase, 0))
     setController(createTwistController({ initial: tryInitial }))
     setMode('try')
     setVerdict(null)
@@ -396,6 +400,7 @@ function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: Less
 
   // Until an algorithm or beat is started the learner's own cube is on screen (free to twist).
   const engaged = mode === 'watch' && !beatPlayback && shown && shownSnap && shownSnap.status !== 'idle'
+  const isPlaying = engaged && shownSnap.status === 'playing'
   const sceneController = beatPlayback ? beatPlayback.playback.view : engaged ? shown.view : controller
   const shownAlg = algorithms.find((a) => a.id === shownId)
   const shownBeats = shownAlg ? guide?.beats?.[shownAlg.id] : undefined
@@ -411,6 +416,7 @@ function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: Less
   const caption = nowMove ? describeMove(nowMove, t) : null
 
   // Compute live 3D highlight (tracking moving stickers through multi-move beats).
+  // When paused/idle, an explicit spotlight chip overrides the paused beat highlight.
   let highlight: readonly number[] | undefined
   if (mode === 'try') {
     highlight = undefined
@@ -420,6 +426,8 @@ function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: Less
       const landed = beatSnap ? (beatSnap.status === 'finished' ? b.moves.length : beatSnap.done) : 0
       highlight = permuteIndices(b.highlight, b.moves.slice(0, landed))
     }
+  } else if (!isPlaying && spotlightSource.kind === 'chip') {
+    highlight = guide?.spotlights[spotlightSource.id]?.stickers ?? []
   } else if (engaged && shownIndex >= 0 && shownBeats) {
     const loc = locateMove(shownSteps, shownIndex)
     if (loc) {
@@ -427,15 +435,13 @@ function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: Less
       const landedInBeat = shownSnap && !shownSnap.busy ? loc.move + 1 : loc.move
       highlight = permuteIndices(b.highlight, b.moves.slice(0, landedInBeat))
     }
-  } else if (spotlightSource.kind === 'chip') {
-    highlight = guide?.spotlights[spotlightSource.id]?.stickers ?? []
   } else if (spotlightSource.kind === 'case') {
     highlight = activeCase?.highlight ?? []
   } else {
     highlight = []
   }
 
-  const activeChipId = !beatPlayback && !engaged && spotlightSource.kind === 'chip' ? spotlightSource.id : null
+  const activeChipId = mode !== 'try' && !beatPlayback && !isPlaying && spotlightSource.kind === 'chip' ? spotlightSource.id : null
   const visualCards = cases.length > 0 ? lessonVisuals(lesson.id).filter((c) => c.kind === 'goal') : lessonVisuals(lesson.id)
 
   return (

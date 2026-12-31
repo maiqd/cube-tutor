@@ -143,8 +143,8 @@ function ComboLesson({ lessonId, guide, copy }: { lessonId: string; guide: Lesso
     const targetCase = canonicalCase
     if (targetCase && activeCase?.id !== targetCase.id) {
       setActiveCaseId(targetCase.id)
-      setPlayback(makeComboPlayback(targetCase, frontRot))
     }
+    setPlayback(makeComboPlayback(targetCase, frontRot))
     const base = rotateCubeY(targetCase?.state ?? SOLVED_3x3, frontRot)
     const before = beats.slice(0, beatIndex).flatMap((x) => [...x.moves])
     const start = engine3x3.applyMoves(base, before)
@@ -159,6 +159,7 @@ function ComboLesson({ lessonId, guide, copy }: { lessonId: string; guide: Lesso
   }
 
   const engaged = !beatPlay && snap.status !== 'idle'
+  const isPlaying = engaged && snap.status === 'playing'
   const sceneController = beatPlay ? beatPlay.playback.view : engaged ? playback.view : controller
   const shownIndex = engaged ? currentMoveIndex(snap) : -1
   const beatMoveIdx = beatPlay && beatSnap ? currentMoveIndex(beatSnap) : -1
@@ -172,17 +173,17 @@ function ComboLesson({ lessonId, guide, copy }: { lessonId: string; guide: Lesso
     const b = beats[beatPlay.beatIndex]
     const landed = beatSnap ? (beatSnap.status === 'finished' ? b.moves.length : beatSnap.done) : 0
     highlight = permuteIndices(b.highlight, b.moves.slice(0, landed))
+  } else if (!isPlaying && spotlightSource.kind === 'chip') {
+    highlight = guide.spotlights[spotlightSource.id]?.stickers ?? []
   } else if (engaged && loc) {
     const b = beats[loc.step]
     const landed = !snap.busy ? loc.move + 1 : loc.move
     highlight = permuteIndices(b.highlight, b.moves.slice(0, landed))
-  } else if (spotlightSource.kind === 'chip') {
-    highlight = guide.spotlights[spotlightSource.id]?.stickers ?? []
   } else if (spotlightSource.kind === 'case') {
     highlight = activeCase?.highlight ?? []
   }
 
-  const activeChipId = !beatPlay && !engaged && spotlightSource.kind === 'chip' ? spotlightSource.id : null
+  const activeChipId = !beatPlay && !isPlaying && spotlightSource.kind === 'chip' ? spotlightSource.id : null
 
   return (
     <div className="ct-demo">

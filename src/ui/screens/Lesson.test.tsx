@@ -500,4 +500,42 @@ describe('interactive lesson visuals (Approach B)', () => {
     expect(screen.getByRole('button', { name: /3\. Mirror sune/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /^play/i })).toBeInTheDocument()
   })
+
+  test('rotating Front, entering Try it, then returning via Play keeps Green in front (no stale Orange playback)', () => {
+    renderLesson('first-layer')
+    fireEvent.click(screen.getByRole('button', { name: /Rotate Front/i }))
+    expect(controller().cube[22]).toBe('O')
+    fireEvent.click(screen.getByRole('button', { name: /try it yourself/i }))
+    fireEvent.click(screen.getByRole('button', { name: /^play/i }))
+    expect(controller().cube[22]).toBe('G')
+  })
+
+  test('clicking a spotlight chip while playback is paused activates that chip and highlights its stickers', () => {
+    renderLesson('second-layer')
+    fireEvent.click(screen.getByRole('button', { name: /^play/i }))
+    fireEvent.click(screen.getByRole('button', { name: /^pause/i }))
+    const chip = screen.getByRole('button', { name: /top edge with no yellow/i })
+    fireEvent.click(chip)
+    expect(chip).toHaveAttribute('aria-pressed', 'true')
+    expect(scene.highlight).toEqual([7, 19])
+  })
+
+  test('spotlight chips do not show pressed state or banner during Try it yourself', () => {
+    renderLesson('second-layer')
+    fireEvent.click(screen.getByRole('button', { name: /try it yourself/i }))
+    const chip = screen.getByRole('button', { name: /top edge with no yellow/i })
+    fireEvent.click(chip)
+    expect(chip).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.queryByRole('button', { name: 'Clear highlight' })).toBeNull()
+    expect(scene.highlight).toBeUndefined()
+  })
+
+  test('clicking a beat card after pausing on the canonical case resets main playback so Play starts fresh', () => {
+    renderLesson('first-layer')
+    fireEvent.click(screen.getByRole('button', { name: /next move/i }))
+    drain()
+    fireEvent.click(screen.getByRole('button', { name: /Away/i }))
+    fireEvent.click(screen.getByRole('button', { name: /^play/i }))
+    expect(screen.getByText('Move 1 of 4')).toBeInTheDocument()
+  })
 })

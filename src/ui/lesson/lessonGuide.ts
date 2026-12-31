@@ -1,4 +1,4 @@
-import { engine3x3, SOLVED_3x3 } from '../../core/cube/cube3'
+import { engine3x3, permuteIndices, SOLVED_3x3 } from '../../core/cube/cube3'
 import { invertMoves, parseNotation } from '../../core/cube/moves'
 import type { CubeState, Move } from '../../core/cube/types'
 import type { MessageKey } from '../../i18n'
@@ -105,17 +105,31 @@ const sllStuck = engine3x3.applyMoves(sllGoal, [...SL_L, ...parseNotation('U2'),
 
 const ycLine = engine3x3.applyMoves(ycGoal, invertMoves(YC))
 const ycL = engine3x3.applyMoves(ycGoal, invertMoves(repeat(YC, 2)))
-const ycDot = engine3x3.applyMoves(ycGoal, invertMoves(repeat(YC, 3)))
+// Dot (0 yellow top edges): rotate L by U2 so YC⁻¹ flips the remaining 2 yellow edges off U, and 1× YC makes an L.
+const ycDot = engine3x3.applyMoves(ycL, [...parseNotation('U2'), ...invertMoves(YC)])
 
 const suneFish = engine3x3.applyMoves(suneGoal, invertMoves(SUNE))
 const suneOther = engine3x3.applyMoves(suneGoal, invertMoves([...SUNE, ...parseNotation('U'), ...SUNE]))
 const msuneFish = engine3x3.applyMoves(msuneGoal, invertMoves(MSUNE))
 
 const pc1Match = engine3x3.applyMoves(pcGoal, invertMoves(CC))
-const pc0Match = engine3x3.applyMoves(pcGoal, [...invertMoves(CC), ...parseNotation('U')])
+// U' shifts the 3-cycled corners so 0 corners match their side centers.
+const pc0Match = engine3x3.applyMoves(pcGoal, [...invertMoves(CC), ...parseNotation("U'")])
 
 const pe1Solved = engine3x3.applyMoves(SOLVED_3x3, invertMoves(EDGE_COMBO))
-const pe0Solved = engine3x3.applyMoves(SOLVED_3x3, [...invertMoves(EDGE_COMBO), ...parseNotation('U'), ...invertMoves(EDGE_COMBO)])
+// Conjugate the second inverse by U ... U' so all 4 U corners stay aligned with centers while 0 sides are solved.
+const pe0Solved = engine3x3.applyMoves(SOLVED_3x3, [
+  ...invertMoves(EDGE_COMBO),
+  ...parseNotation('U'),
+  ...invertMoves(EDGE_COMBO),
+  ...parseNotation("U'"),
+])
+
+const CC_CORNERS = [...UFR, ...UBR, ...UBL]
+const CC_BEAT1_HL = permuteIndices(CC_CORNERS, parseNotation("R' F R' B2"))
+const CC_BEAT2_HL = permuteIndices(CC_CORNERS, parseNotation("R' F R' B2 R F' R' B2"))
+// Track the exact 5 stickers that form the completed yellow cross (U1, U3, U4, U5, U7) backwards to Beat 2's start:
+const YC_BEAT2_HL = permuteIndices([idx('U', 1), idx('U', 3), idx('U', 4), idx('U', 5), idx('U', 7)], parseNotation('F'))
 
 const GUIDES: Record<string, LessonGuide> = {
   'notation-hold': {
@@ -217,7 +231,7 @@ const GUIDES: Record<string, LessonGuide> = {
       'second-layer-right': [
         { moves: parseNotation('U'), titleKey: 'guide.slr.beat.1.title', descKey: 'guide.slr.beat.1.desc', highlight: UF },
         { moves: parseNotation("R U' R'"), titleKey: 'guide.slr.beat.2.title', descKey: 'guide.slr.beat.2.desc', highlight: [...DFR, idx('U', 3), idx('L', 1)] },
-        { moves: parseNotation("U' F' U F"), titleKey: 'guide.slr.beat.3.title', descKey: 'guide.slr.beat.3.desc', highlight: [...UFR, ...UR] },
+        { moves: parseNotation("U' F' U F"), titleKey: 'guide.slr.beat.3.title', descKey: 'guide.slr.beat.3.desc', highlight: [...UFR, ...UF] },
       ],
     },
   },
@@ -242,7 +256,7 @@ const GUIDES: Record<string, LessonGuide> = {
       'second-layer-left': [
         { moves: parseNotation("U'"), titleKey: 'guide.sll.beat.1.title', descKey: 'guide.sll.beat.1.desc', highlight: UR },
         { moves: parseNotation("F' U F"), titleKey: 'guide.sll.beat.2.title', descKey: 'guide.sll.beat.2.desc', highlight: [...DFR, idx('U', 1), idx('B', 1)] },
-        { moves: parseNotation("U R U' R'"), titleKey: 'guide.sll.beat.3.title', descKey: 'guide.sll.beat.3.desc', highlight: [...UFR, ...UF] },
+        { moves: parseNotation("U R U' R'"), titleKey: 'guide.sll.beat.3.title', descKey: 'guide.sll.beat.3.desc', highlight: [...UFR, ...UR] },
       ],
     },
   },
@@ -266,7 +280,7 @@ const GUIDES: Record<string, LessonGuide> = {
       'yellow-cross': [
         { moves: parseNotation('F'), titleKey: 'guide.yc.beat.1.title', descKey: 'guide.yc.beat.1.desc', highlight: [idx('U', 4), ...TOP_EDGES] },
         { moves: HOOK, titleKey: 'guide.yc.beat.2.title', descKey: 'guide.yc.beat.2.desc', highlight: [idx('U', 1), idx('U', 3), idx('U', 5), idx('R', 3)] },
-        { moves: parseNotation("F'"), titleKey: 'guide.yc.beat.3.title', descKey: 'guide.yc.beat.3.desc', highlight: [idx('U', 4), ...TOP_EDGES] },
+        { moves: parseNotation("F'"), titleKey: 'guide.yc.beat.3.title', descKey: 'guide.yc.beat.3.desc', highlight: YC_BEAT2_HL },
       ],
     },
   },
@@ -334,9 +348,9 @@ const GUIDES: Record<string, LessonGuide> = {
     ],
     beats: {
       'corner-cycle': [
-        { moves: parseNotation("R' F R' B2"), titleKey: 'guide.pc.beat.1.title', descKey: 'guide.pc.beat.1.desc', highlight: [...UFR, ...UBR, ...UBL] },
-        { moves: parseNotation("R F' R' B2"), titleKey: 'guide.pc.beat.2.title', descKey: 'guide.pc.beat.2.desc', highlight: [...UFR, ...UBR, ...UBL] },
-        { moves: parseNotation('R2'), titleKey: 'guide.pc.beat.3.title', descKey: 'guide.pc.beat.3.desc', highlight: [...UFR, ...UBR, ...UBL] },
+        { moves: parseNotation("R' F R' B2"), titleKey: 'guide.pc.beat.1.title', descKey: 'guide.pc.beat.1.desc', highlight: CC_CORNERS },
+        { moves: parseNotation("R F' R' B2"), titleKey: 'guide.pc.beat.2.title', descKey: 'guide.pc.beat.2.desc', highlight: CC_BEAT1_HL },
+        { moves: parseNotation('R2'), titleKey: 'guide.pc.beat.3.title', descKey: 'guide.pc.beat.3.desc', highlight: CC_BEAT2_HL },
       ],
     },
   },

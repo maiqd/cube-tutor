@@ -94,4 +94,69 @@ describe('lessonGuide', () => {
       }
     }
   })
+
+  it('yc-dot has 0 yellow top edges (true dot) and 1 run of YC produces an L shape (2 yellow top edges)', () => {
+    const ycDot = lessonGuideFor('yellow-cross-cases')!.cases!.find((c) => c.id === 'yc-dot')!
+    const topEdges = (s: string) => [1, 3, 5, 7].filter((i) => s[i] === 'Y').length
+    expect(topEdges(ycDot.state)).toBe(0)
+    const after = engine3x3.applyMoves(ycDot.state, [...ycDot.moves])
+    expect(topEdges(after)).toBe(2)
+  })
+
+  it('pc-0match has 0 corners matching their side centers', () => {
+    const pc0 = lessonGuideFor('permute-corners-cycle')!.cases!.find((c) => c.id === 'pc-0match')!
+    const corners: [number, number, number, number][] = [
+      [20, 22, 9, 13],   // UFR: F2 vs F4, R0 vs R4
+      [11, 13, 45, 49],  // UBR: R2 vs R4, B0 vs B4
+      [47, 49, 36, 40],  // UBL: B2 vs B4, L0 vs L4
+      [38, 40, 18, 22],  // UFL: L2 vs L4, F0 vs F4
+    ]
+    const matching = corners.filter(([a, ca, b, cb]) => pc0.state[a] === pc0.state[ca] && pc0.state[b] === pc0.state[cb]).length
+    expect(matching).toBe(0)
+  })
+
+  it('pe-0solved keeps all 4 U-layer corners aligned with their side centers and has 0 solved sides', () => {
+    const pe0 = lessonGuideFor('permute-corners-edges')!.cases!.find((c) => c.id === 'pe-0solved')!
+    // Every top corner sticker matches its face center
+    expect(pe0.state[18]).toBe(pe0.state[22]) // F0 === F4
+    expect(pe0.state[20]).toBe(pe0.state[22]) // F2 === F4
+    expect(pe0.state[9]).toBe(pe0.state[13])  // R0 === R4
+    expect(pe0.state[11]).toBe(pe0.state[13]) // R2 === R4
+    // No top edge matches its face center yet
+    expect(pe0.state[19]).not.toBe(pe0.state[22]) // F1 !== F4
+    expect(pe0.state[10]).not.toBe(pe0.state[13]) // R1 !== R4
+    expect(pe0.state[46]).not.toBe(pe0.state[49]) // B1 !== B4
+    expect(pe0.state[37]).not.toBe(pe0.state[40]) // L1 !== L4
+  })
+
+  it('second-layer-right and second-layer-left Beat 2 highlight the paired G-O edge (no yellow)', () => {
+    for (const [lessonId, algId] of [
+      ['second-layer-right', 'second-layer-right'],
+      ['second-layer-left', 'second-layer-left'],
+    ] as const) {
+      const guide = lessonGuideFor(lessonId)!
+      const start = guide.cases!.find((c) => c.canonical)!.state
+      const beats = guide.beats![algId]
+      const beforeBeat2 = engine3x3.applyMoves(start, [...beats[0].moves, ...beats[1].moves])
+      const colors = beats[2].highlight.map((i) => beforeBeat2[i])
+      expect(colors, `${lessonId} beat 2 no ghost`).not.toContain('_')
+      expect(colors, `${lessonId} beat 2 has W`).toContain('W')
+      expect(colors.filter((c) => c === 'G' || c === 'O').length, `${lessonId} beat 2 has corner+edge G/O`).toBe(4)
+    }
+  })
+
+  it('yellow-cross Beat 2 highlights the yellow stickers that land on the completed top cross', () => {
+    const guide = lessonGuideFor('yellow-cross-cases')!
+    const start = guide.cases!.find((c) => c.canonical)!.state
+    const beats = guide.beats!['yellow-cross']
+    const beforeBeat2 = engine3x3.applyMoves(start, [...beats[0].moves, ...beats[1].moves])
+    const colors = beats[2].highlight.map((i) => beforeBeat2[i])
+    expect(colors.every((c) => c === 'Y')).toBe(true)
+  })
+
+  it('corner-cycle Beats 1 and 2 track the exact 3 cycling corners from Beat 0', () => {
+    const beats = lessonGuideFor('permute-corners-cycle')!.beats!['corner-cycle']
+    expect(beats[1].highlight).not.toEqual(beats[0].highlight)
+    expect(beats[2].highlight).not.toEqual(beats[0].highlight)
+  })
 })
