@@ -1,5 +1,5 @@
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { engine3x3, permuteIndices, rotateCubeY, SOLVED_3x3 } from '../../core/cube/cube3'
+import { engine3x3, permuteIndices, recolorCubeY, SOLVED_3x3 } from '../../core/cube/cube3'
 import { formatMoves, parseNotation } from '../../core/cube/moves'
 import type { CubeState, Face, Move } from '../../core/cube/types'
 import { crossSolver, isCrossSolved } from '../../core/solver/cross'
@@ -39,9 +39,9 @@ const CROSS_PRACTICE = parseNotation("F R U' L' D2 B R2 U")
 const SLOW_MS = 500
 
 function makeController(kind: Kind, frontRot = 0): TwistController {
-  if (kind === 'moves') return createTwistController({ initial: rotateCubeY(SOLVED_3x3, frontRot), durationMs: SLOW_MS })
+  if (kind === 'moves') return createTwistController({ initial: recolorCubeY(SOLVED_3x3, frontRot), durationMs: SLOW_MS })
   if (kind === 'cross') return createTwistController({ initial: engine3x3.applyMoves(SOLVED_3x3, CROSS_PRACTICE) })
-  return createTwistController({ initial: rotateCubeY(SOLVED_3x3, frontRot) })
+  return createTwistController({ initial: recolorCubeY(SOLVED_3x3, frontRot) })
 }
 
 /**
@@ -88,14 +88,14 @@ function ComboLesson({ lessonId, guide, copy }: { lessonId: string; guide: Lesso
   const activeCase = cases.find((c) => c.id === activeCaseId) ?? cases[0]
 
   const makeComboPlayback = (c: GuideCase | undefined, rot: number) =>
-    createPlayback(createTwistController({ initial: rotateCubeY(c?.state ?? SOLVED_3x3, rot) }), beatSteps, {
+    createPlayback(createTwistController({ initial: recolorCubeY(c?.state ?? SOLVED_3x3, rot) }), beatSteps, {
       instant: reducedMotion,
       speed: COMBO_SPEED,
       gapMs: COMBO_GAP_MS,
     })
 
   const [controller, setController] = useState<TwistController>(() =>
-    createTwistController({ initial: rotateCubeY(activeCase?.state ?? SOLVED_3x3, 0) }),
+    createTwistController({ initial: recolorCubeY(activeCase?.state ?? SOLVED_3x3, 0) }),
   )
   const [playback, setPlayback] = useState<Playback>(() => makeComboPlayback(activeCase, 0))
   const [beatPlay, setBeatPlay] = useState<{ beatIndex: number; playback: Playback } | null>(null)
@@ -112,7 +112,7 @@ function ComboLesson({ lessonId, guide, copy }: { lessonId: string; guide: Lesso
     setActiveCaseId(next.id)
     setSpotlightSource({ kind: 'case' })
     setPlayback(makeComboPlayback(next, frontRot))
-    setController(createTwistController({ initial: rotateCubeY(next.state, frontRot) }))
+    setController(createTwistController({ initial: recolorCubeY(next.state, frontRot) }))
   }
 
   const rotateFront = () => {
@@ -122,7 +122,7 @@ function ComboLesson({ lessonId, guide, copy }: { lessonId: string; guide: Lesso
     setBeatPlay(null)
     setFrontRot(nextRot)
     setPlayback(makeComboPlayback(activeCase, nextRot))
-    setController(createTwistController({ initial: rotateCubeY(activeCase?.state ?? SOLVED_3x3, nextRot) }))
+    setController(createTwistController({ initial: recolorCubeY(activeCase?.state ?? SOLVED_3x3, nextRot) }))
   }
 
   const restart = (autoplay: boolean) => {
@@ -132,7 +132,7 @@ function ComboLesson({ lessonId, guide, copy }: { lessonId: string; guide: Lesso
     const fresh = makeComboPlayback(activeCase, frontRot)
     if (autoplay) fresh.play()
     setPlayback(fresh)
-    setController(createTwistController({ initial: rotateCubeY(activeCase?.state ?? SOLVED_3x3, frontRot) }))
+    setController(createTwistController({ initial: recolorCubeY(activeCase?.state ?? SOLVED_3x3, frontRot) }))
   }
 
   const selectBeat = (beatIndex: number) => {
@@ -145,7 +145,7 @@ function ComboLesson({ lessonId, guide, copy }: { lessonId: string; guide: Lesso
       setActiveCaseId(targetCase.id)
     }
     setPlayback(makeComboPlayback(targetCase, frontRot))
-    const base = rotateCubeY(targetCase?.state ?? SOLVED_3x3, frontRot)
+    const base = recolorCubeY(targetCase?.state ?? SOLVED_3x3, frontRot)
     const before = beats.slice(0, beatIndex).flatMap((x) => [...x.moves])
     const start = engine3x3.applyMoves(base, before)
     const p = createPlayback(createTwistController({ initial: start }), [b.moves], {

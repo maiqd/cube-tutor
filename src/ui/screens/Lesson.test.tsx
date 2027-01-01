@@ -538,4 +538,13 @@ describe('interactive lesson visuals (Approach B)', () => {
     fireEvent.click(screen.getByRole('button', { name: /^play/i }))
     expect(screen.getByText('Move 1 of 4')).toBeInTheDocument()
   })
+
+  test('rotating Front (F) on second-layer keeps the target UF edge visible (recolored Orange/Blue, not ghosted)', () => {
+    renderLesson('second-layer')
+    fireEvent.click(screen.getByRole('button', { name: /Rotate Front/i }))
+    expect(controller().cube[22]).toBe('O') // F center Orange
+    expect(controller().cube[13]).toBe('B') // R center Blue
+    expect(controller().cube[19]).toBe('O') // F1 edge sticker matches F (Orange), not '_'
+    expect(controller().cube[7]).toBe('B')  // U7 edge sticker matches R (Blue), not '_'
+  })
 })

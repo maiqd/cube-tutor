@@ -98,6 +98,35 @@ export function rotateCubeY(state: CubeState, quarterTurns: number): CubeState {
   return s
 }
 
+const SIDE_RING_UPPER = ['G', 'O', 'B', 'R'] as const
+const SIDE_RING_LOWER = ['g', 'o', 'b', 'r'] as const
+
+/**
+ * Recolor the 4 side colors horizontally (G → O → B → R → G per quarter turn) while
+ * preserving every sticker's spatial position and masked/ghost status. Equivalent to
+ * setting up the same lesson pattern with a different side face as Front (F).
+ */
+export function recolorCubeY(state: CubeState, quarterTurns: number): CubeState {
+  const shift = ((quarterTurns % 4) + 4) % 4
+  if (shift === 0) return state
+  let out = ''
+  for (let i = 0; i < state.length; i++) {
+    const ch = state[i]
+    const ui = SIDE_RING_UPPER.indexOf(ch as (typeof SIDE_RING_UPPER)[number])
+    if (ui >= 0) {
+      out += SIDE_RING_UPPER[(ui + shift) % 4]
+      continue
+    }
+    const li = SIDE_RING_LOWER.indexOf(ch as (typeof SIDE_RING_LOWER)[number])
+    if (li >= 0) {
+      out += SIDE_RING_LOWER[(li + shift) % 4]
+      continue
+    }
+    out += ch
+  }
+  return out
+}
+
 /** Track where facelet indices `0..53` land after applying `moves` in order. */
 export function permuteIndices(indices: readonly number[], moves: readonly Move[]): number[] {
   let cur = [...indices]

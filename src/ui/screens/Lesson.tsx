@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useStore } from 'zustand'
-import { engine3x3, permuteIndices, rotateCubeY } from '../../core/cube/cube3'
+import { engine3x3, permuteIndices, recolorCubeY } from '../../core/cube/cube3'
 import { formatMoves } from '../../core/cube/moves'
 import type { CubeState, Move } from '../../core/cube/types'
 import { beginnerCurriculum } from '../../core/curriculum/beginner'
@@ -245,7 +245,7 @@ function LessonDemo({ stage, lesson, store, copy }: { stage: Stage; lesson: Less
   /** The learner's own cube, used before playback starts and during Try-it. */
   const goal = goalStateFor(lesson.id)
   const startStateFor = (alg: Algorithm, c: GuideCase | undefined, rot: number) =>
-    rotateCubeY(c ? c.state : setupStateFor(alg, goal), rot)
+    recolorCubeY(c ? c.state : setupStateFor(alg, goal), rot)
   const tryInitial = challenge ? setupStateFor(challenge, goal) : goal
 
   const buildPlaybacks = (c: GuideCase | undefined, rot: number) =>

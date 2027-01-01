@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { engine3x3, permuteIndices, rotateCubeY, SOLVED_3x3 } from './cube3'
+import { engine3x3, permuteIndices, recolorCubeY, rotateCubeY, SOLVED_3x3 } from './cube3'
 import { invertMoves, parseNotation } from './moves'
 import type { Move } from './types'
 
@@ -96,6 +96,23 @@ describe('rotateCubeY', () => {
     const r = rotateCubeY(masked, -1)
     expect(r.length).toBe(54)
     expect(r.slice(9, 18)).toBe('G'.repeat(9)) // F rotated counter-clockwise to R
+  })
+})
+
+describe('recolorCubeY', () => {
+  it('cycles side colors G→O→B→R→G in place without moving masked sticker positions', () => {
+    const masked = '_'.repeat(7) + 'O' + '_'.repeat(11) + 'G' + '_'.repeat(34)
+    const r = recolorCubeY(masked, 1)
+    expect(r[7]).toBe('B')  // U7 stays at U7, O → B
+    expect(r[19]).toBe('O') // F1 stays at F1, G → O
+    expect(r[0]).toBe('_')  // ghosts stay ghost
+  })
+
+  it('commutes with applyMoves so algorithms solve recolored setups cleanly', () => {
+    const moves = parseNotation("U R U' R' U' F' U F")
+    const setup = engine3x3.applyMoves(SOLVED_3x3, invertMoves(moves))
+    const solved = engine3x3.applyMoves(recolorCubeY(setup, 1), moves)
+    expect(solved).toBe(recolorCubeY(SOLVED_3x3, 1))
   })
 })
 
